@@ -154,7 +154,7 @@ export function LiveFeatures() {
             <img src="/themes/royal-palace-maroon-night.jpg" alt="" className="h-28 w-full object-cover object-[50%_42%]" loading="lazy" />
             <div className="px-2.5 py-2">
               <p className="font-serif text-sm font-medium leading-tight text-ink">Rohan weds Ananya 💐</p>
-              <p className="text-[0.65rem] text-ink-soft">weddings.softmond.com</p>
+              <p className="text-[0.65rem] text-ink-soft">wedding-invitation.softmond.com</p>
               <p className="mt-1 text-right text-[0.6rem] text-ink-soft">7:42 PM ✓✓</p>
             </div>
           </div>

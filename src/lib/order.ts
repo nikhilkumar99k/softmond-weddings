@@ -138,7 +138,7 @@ export function summary(o: Order): { title: string; rows: [string, string][] }[]
         ["Theme", theme?.name ?? o.theme],
         ["Colour", (theme && colorOf(theme, o.color).name) || "—"],
         ["Plan", o.video ? `Website + video — ${inr(amount(o))}` : `Website — ${inr(amount(o))}`],
-        ["Page address", `weddings.softmond.com/${slugFor(o)}`],
+        ["Page address", `wedding-invitation.softmond.com/${slugFor(o)}`],
       ],
     },
     {

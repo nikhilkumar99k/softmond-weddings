@@ -24,7 +24,7 @@ export const BUSINESS = {
 export const ORDER_ENDPOINT = process.env.NEXT_PUBLIC_ORDER_ENDPOINT ?? "";
 
 /** Public address of the site */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://weddings.softmond.com";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wedding-invitation.softmond.com";
 
 export function whatsappOrderUrl(message: string) {
   return `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;

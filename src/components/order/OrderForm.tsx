@@ -241,7 +241,7 @@ const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; 
             ]}
           />
           <p className="font-serif text-base text-ink-soft">
-            Your link: <span className="whitespace-nowrap text-maroon">weddings.softmond.com/{slugFor(o)}</span>
+            Your link: <span className="whitespace-nowrap text-maroon">wedding-invitation.softmond.com/{slugFor(o)}</span>
           </p>
         </Card>
         <Card title="Blessings of grandparents (optional)">

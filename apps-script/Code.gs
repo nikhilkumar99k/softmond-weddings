@@ -21,7 +21,7 @@ const CONFIG = {
   DELIVERY_DAYS: 7,
   PRICE_SITE: 1500,
   PRICE_VIDEO: 500,
-  SITE: "weddings.softmond.com",
+  SITE: "wedding-invitation.softmond.com",
   FOLDER: "Softmond Orders",
   SHEET: "Orders",
 };

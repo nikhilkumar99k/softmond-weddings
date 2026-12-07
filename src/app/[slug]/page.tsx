@@ -3,7 +3,7 @@ import Invitation from "@/components/Invitation";
 import { couples } from "@/data/couples";
 import { invitationMetadata } from "@/lib/meta";
 
-/** A real couple's invitation: weddings.softmond.com/<slug> (one entry per order in src/data/couples.ts). */
+/** A real couple's invitation: wedding-invitation.softmond.com/<slug> (one entry per order in src/data/couples.ts). */
 export const dynamicParams = false;
 
 export function generateStaticParams() {

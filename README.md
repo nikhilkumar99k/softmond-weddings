@@ -1,6 +1,6 @@
 # Softmond Weddings
 
-Wedding invitation websites as a service: `weddings.softmond.com`.
+Wedding invitation websites as a service: `wedding-invitation.softmond.com`.
 It is a static Next.js site (₹0 to host), with:
 
 | Page | What it is |
@@ -64,7 +64,7 @@ To give one its own look:
 4. With the dev server running, refresh the gallery pictures:
    `node --experimental-websocket scripts/shoot-previews.mjs`
 
-## Hosting (₹0) — live at https://weddings.softmond.com
+## Hosting (₹0) — live at https://wedding-invitation.softmond.com
 
 Cloudflare Pages project `softmond-weddings` (free plan, commercial use allowed — Vercel's free plan isn't).
 Deploy a change:
@@ -76,4 +76,4 @@ npx wrangler pages deploy out --project-name softmond-weddings --branch main
 
 - `NEXT_PUBLIC_ORDER_ENDPOINT` (the Apps Script `/exec` URL, see `apps-script/README.md`) goes in `.env.local` before building.
   Without it, orders go by WhatsApp: the customer's phone downloads the order PDF and sends it with the payment screenshot.
-- DNS: GoDaddy CNAME `weddings` → `softmond-weddings.pages.dev`.
+- DNS: GoDaddy CNAME `wedding-invitation` → `softmond-weddings.pages.dev`.
