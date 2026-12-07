@@ -1,0 +1,79 @@
+# Softmond Weddings
+
+Wedding invitation websites as a service: `weddings.softmond.com`.
+It is a static Next.js site (₹0 to host), with:
+
+| Page | What it is |
+| --- | --- |
+| `/` | Landing page: theme gallery, how it works, pricing, FAQ, WhatsApp button |
+| `/demo/<theme>` | Live demo of each of the 20 templates (made-up couples) |
+| `/order` | 7-step order form, UPI QR for `softmond@upi`, payment-screenshot upload |
+| `/<slug>` | A paying couple's invitation, e.g. `/aarav-weds-isha` |
+| `/policies` | Refund, privacy and terms |
+
+## Run locally
+
+```bash
+npm install
+npm run dev -- -p 3100      # http://localhost:3100
+npm run build               # static site in /out
+```
+
+## Where things live
+
+| What | File |
+| --- | --- |
+| Business details (email, WhatsApp, UPI, prices, delivery days) | `src/lib/site.ts` |
+| The 20 templates: artwork, layout, flowers, colours (order = gallery order; the first is the hero product) | `src/lib/themes.ts` |
+| Demo couples (made up) | `src/data/demos.ts` |
+| **Real couples (one per order)** | `src/data/couples.ts` |
+| Turns a short description into a full invitation (dates, Hindi labels, story…) | `src/data/make.ts` |
+| Invitation sections | `src/components/sections/*` |
+| Order form | `src/components/order/OrderForm.tsx`, `src/lib/order.ts` |
+| Order backend (Google Sheet + emails) | `apps-script/` (see its README) |
+
+## Faiths & languages
+
+| Kind | Templates | Blessing | Second language |
+| --- | --- | --- | --- |
+| Hindu / North Indian | Royal Palace, Varmala, Haldi Marigold, Royal Peacock, Heirloom… | Shri Ganeshaya Namah | हिंदी |
+| South Indian | Kalyanam, Kasavu | Shri Ganeshaya Namah | हिंदी |
+| Nikah | Noor, Mehfil, Qubool Hai, Shab-e-Noor | Bismillah | हिंदी — Nikah artwork only, roses & jasmine (no marigold, kalash or thali) |
+| Punjabi / Sikh | Phulkari (Anand Karaj), Kaleera | ੴ (Sikh) or Ganesh | ਪੰਜਾਬੀ — set `lang: "pa"` and write every `…Hi` field in Gurmukhi |
+| Christian | Chapel, Ever After, Cathedral | 1 Corinthians 13:4 | none — `lang: "en"` hides the language switch |
+
+UI labels are written once in Hindi; on Punjabi invitations `src/lib/punjabi.ts` turns them into proper Punjabi.
+Art that no painting exists for (chapel window, cross wreath, bells, phulkari) was drawn by `design-assets/tools/draw-art.mjs` (kept on this Mac only).
+
+## Delivering an order
+
+1. Open the order email (or the Google Sheet row).
+2. In `src/data/couples.ts`, copy the example entry and fill it in. The slug is the page address (`rohan-weds-ananya`) and the theme is the one the couple chose.
+3. Optionally add the couple's song as `public/audio/<slug>.mp3` and set `music: "/audio/<slug>.mp3"`.
+4. Run `npm run dev` and check `http://localhost:3100/<slug>` on phone size.
+5. Build and deploy, then use **Softmond → Mark delivered** in the sheet to email the link.
+
+## Adding a theme's own artwork
+
+Themes 2–6 currently use the Royal Palace artwork in their own colours (shown as "New art soon").
+To give one its own look:
+
+1. Put that theme's JPEGs in `design-assets/<theme-id>/`: gate, name plaque, corners, divider, small florals and event pictures.
+2. Cut them out to transparent WebP in `public/art/` (same as the Royal Palace art) and register them in `src/components/Art.tsx`.
+3. Point the theme at its art, then set `placeholder: false` in `src/lib/themes.ts`.
+4. With the dev server running, refresh the gallery pictures:
+   `node --experimental-websocket scripts/shoot-previews.mjs`
+
+## Hosting (₹0) — live at https://weddings.softmond.com
+
+Cloudflare Pages project `softmond-weddings` (free plan, commercial use allowed — Vercel's free plan isn't).
+Deploy a change:
+
+```bash
+npm run build
+npx wrangler pages deploy out --project-name softmond-weddings --branch main
+```
+
+- `NEXT_PUBLIC_ORDER_ENDPOINT` (the Apps Script `/exec` URL, see `apps-script/README.md`) goes in `.env.local` before building.
+  Without it, orders go by WhatsApp: the customer's phone downloads the order PDF and sends it with the payment screenshot.
+- DNS: GoDaddy CNAME `weddings` → `softmond-weddings.pages.dev`.

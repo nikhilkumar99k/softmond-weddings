@@ -1,0 +1,70 @@
+import { SiteFooter, SiteHeader } from "@/components/site/Chrome";
+import { BUSINESS, inr } from "@/lib/site";
+
+export const metadata = { title: "Refund, privacy & terms · Softmond Weddings" };
+
+const SECTIONS = [
+  {
+    title: "Refunds",
+    items: [
+      "Changed your mind before we start designing (within 24 hours of payment)? Full refund.",
+      "After we've shared the first preview, the payment is non-refundable — but we keep making corrections until you're happy.",
+      `If we miss the ${BUSINESS.deliveryDays}-day delivery promise, you can ask for a full refund.`,
+      "Refunds go back to the same UPI account within 5–7 working days.",
+    ],
+  },
+  {
+    title: "Payments",
+    items: [
+      "Pay the exact amount shown by UPI, then upload the payment screenshot with your order.",
+      "One payment counts for one order. A payment screenshot is counted for the first order it is submitted with.",
+      "If the same screenshot is submitted again with another order, it is marked as a duplicate and that order is not confirmed until a new payment is made.",
+      "Every order is confirmed only after we see the money in our UPI account.",
+    ],
+  },
+  {
+    title: "Your privacy",
+    items: [
+      "We only use your details to make your invitation and to contact you about your order.",
+      "Invitation pages are hidden from Google and other search engines; only people with the link can open them.",
+      "Order details and photos are deleted 3 months after the wedding date (or earlier on request).",
+      "We never sell or share your data.",
+    ],
+  },
+  {
+    title: "Terms",
+    items: [
+      `Price: ${inr(BUSINESS.priceSite)} for the website, ${inr(BUSINESS.priceVideo)} extra for the video. Paid in advance by UPI.`,
+      "Small corrections (names, timings, venues) are free until the wedding day.",
+      "Your invitation stays online for at least 6 months after the wedding.",
+      "Please only send photos and music you have the right to use.",
+    ],
+  },
+];
+
+export default function Policies() {
+  return (
+    <div className="site-theme theme-root min-h-screen">
+      <SiteHeader />
+      <main className="texture-buti px-4 pb-24 pt-12 sm:px-6">
+        <div className="mx-auto max-w-3xl">
+          <h1 className="font-script text-[clamp(2.6rem,9vw,3.8rem)] text-maroon">Refund, privacy &amp; terms</h1>
+          {SECTIONS.map((s) => (
+            <section key={s.title} className="mt-8 rounded-2xl border border-gold/30 bg-ivory/80 p-6">
+              <h2 className="font-script text-3xl text-maroon">{s.title}</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 font-serif text-lg text-ink-soft">
+                {s.items.map((i) => (
+                  <li key={i}>{i}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p className="mt-8 font-serif text-lg text-ink-soft">
+            Questions? Email {BUSINESS.email} or WhatsApp {BUSINESS.whatsappLabel}.
+          </p>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

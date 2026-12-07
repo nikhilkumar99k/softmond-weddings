@@ -1,0 +1,973 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import QRCode from "qrcode";
+import { ArrowLeft, ArrowRight, Check, Download, ImageUp, Loader2, Plus, Trash2 } from "lucide-react";
+import WhatsAppIcon from "../WhatsAppIcon";
+import { BUSINESS, inr, ORDER_ENDPOINT, whatsappOrderUrl } from "@/lib/site";
+import { downloadOrderPdf } from "@/lib/pdf";
+import { colorOf, hex, themes, themeById } from "@/lib/themes";
+import type { ThemeId } from "@/lib/types";
+import { amount, UPI_APPS, upiAppLink, emptyEvent, emptyOrder, faithDefaults, newOrderId, orderPdfHtml, orderWhatsapp, slugFor, summary, upiLink, WHATSAPP_TEMPLATE, type Order, type OrderPerson } from "@/lib/order";
+
+const STORE = "softmond-order-v1";
+
+/* ---------------- small form pieces ---------------- */
+
+const inputCls =
+  "w-full rounded-xl border border-gold/40 bg-ivory-deep px-4 py-3 font-serif text-lg text-ink placeholder:text-ink-soft/45 transition focus:border-maroon/60 focus:bg-sand focus:outline-none focus:ring-2 focus:ring-gold/30";
+
+function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block font-display text-[0.7rem] uppercase tracking-[0.16em] text-gold-deep">
+        {label}
+        {required && <span className="text-maroon"> *</span>}
+      </span>
+      {children}
+      {hint && <span className="mt-1 block font-serif text-sm italic text-ink-soft">{hint}</span>}
+    </label>
+  );
+}
+
+function Text({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
+  return <input {...rest} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls} />;
+}
+
+function Area({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">) {
+  return <textarea rows={3} {...rest} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} resize-y`} />;
+}
+
+function Pills<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string }[] }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="radiogroup">
+      {options.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          role="radio"
+          aria-checked={value === o.v}
+          onClick={() => onChange(o.v)}
+          className={`rounded-full border px-4 py-2.5 font-serif text-base transition ${value === o.v ? "border-maroon bg-maroon text-ivory" : "border-gold/50 bg-ivory-deep text-ink hover:border-maroon/60"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Card({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-gold/30 bg-ivory/70 p-5 sm:p-6">
+      {title && <h3 className="mb-4 font-script text-3xl text-maroon">{title}</h3>}
+      <div className="space-y-4">{children}</div>
+    </div>
+  );
+}
+
+/* ---------------- steps ---------------- */
+
+type StepProps = { o: Order; set: (fn: (o: Order) => void) => void };
+
+function PersonFields({ who, p, set }: { who: "groom" | "bride"; p: OrderPerson; set: StepProps["set"] }) {
+  const up = (k: keyof OrderPerson) => (v: string) => set((o) => void (o[who][k] = v));
+  const isGroom = who === "groom";
+  return (
+    <Card title={isGroom ? "Groom" : "Bride"}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={`${isGroom ? "Groom" : "Bride"}'s name`} required>
+          <Text value={p.name} onChange={up("name")} placeholder={isGroom ? "e.g. Rohan" : "e.g. Ananya"} autoComplete="off" />
+        </Field>
+        <Field label="Name in Hindi" hint="Optional — we can write it for you">
+          <Text value={p.nameHi} onChange={up("nameHi")} placeholder={isGroom ? "रोहन" : "अनन्या"} lang="hi" />
+        </Field>
+        <Field label="Mother's name">
+          <Text value={p.mother} onChange={up("mother")} placeholder="Smt. …" />
+        </Field>
+        <Field label="Father's name">
+          <Text value={p.father} onChange={up("father")} placeholder="Shri …" />
+        </Field>
+        <Field label="Home address" hint="Shown under the name (optional)">
+          <Text value={p.address} onChange={up("address")} placeholder="House / area" />
+        </Field>
+        <Field label="City" required>
+          <Text value={p.city} onChange={up("city")} placeholder="e.g. Jaipur" />
+        </Field>
+      </div>
+    </Card>
+  );
+}
+
+/**
+ * The chosen design, shown big — with its colours and live demo — so a visitor who arrived from a template
+ * sees exactly what they picked. The full collection opens only when they ask to change it.
+ */
+function DesignPicker({ o, set }: StepProps) {
+  const [browsing, setBrowsing] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const t = themeById(o.theme) ?? themes[0];
+  const c = colorOf(t, o.color);
+  const choose = (id: ThemeId) => {
+    const n = themeById(id)!;
+    set((x) => {
+      x.theme = n.id;
+      x.color = n.colors[0].id;
+      Object.assign(x, faithDefaults(n.tags));
+    });
+    setBrowsing(false);
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div ref={top} className="scroll-mt-24 space-y-5">
+      {/* the selected design */}
+      <div className="ornate-card overflow-hidden p-5 sm:p-7">
+        <div className="grid items-center gap-6 sm:grid-cols-[13rem_1fr]">
+          <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" className="group relative mx-auto block w-44 sm:w-full" aria-label={`Open the ${t.name} live demo`}>
+            <div className="overflow-hidden rounded-[1.8rem] border-[5px] border-[#1a1412] bg-[#1a1412] shadow-[0_22px_44px_-24px_rgba(86,20,32,.6)] transition duration-500 group-hover:-translate-y-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img key={`${t.id}-${c.id}`} src={`/themes/${t.id}-${c.id}.jpg`} alt={`${t.name} · ${c.name}`} className="block aspect-[9/17] w-full object-cover object-top" />
+            </div>
+            <span className="absolute -right-2 -top-2 flex items-center gap-1 rounded-full bg-maroon px-3 py-1 font-display text-[0.6rem] uppercase tracking-[0.16em] text-ivory shadow-card">
+              <Check className="h-3 w-3" /> Selected
+            </span>
+          </Link>
+          <div className="text-center sm:text-left">
+            <p className="eyebrow">Your design</p>
+            <h3 className="mt-1 font-script text-[2.6rem] leading-tight text-maroon">{t.name}</h3>
+            <p className="font-serif text-lg leading-snug text-ink-soft">{t.tagline}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:justify-start">
+              {t.tags.map((g) => (
+                <span key={g} className="rounded-full bg-champagne/70 px-2.5 py-1 font-display text-[0.58rem] uppercase tracking-[0.16em] text-ink-soft">{g}</span>
+              ))}
+            </div>
+
+            <p className="mt-5 font-display text-[0.65rem] uppercase tracking-[0.18em] text-ink-soft">Colour · <span className="text-maroon">{c.name}</span></p>
+            <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start" role="radiogroup" aria-label="Colour">
+              {t.colors.map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={x.id === c.id}
+                  aria-label={x.name}
+                  title={x.name}
+                  onClick={() => set((o2) => void (o2.color = x.id))}
+                  className={`h-9 w-9 rounded-full border-2 shadow-sm transition ${x.id === c.id ? "scale-110 border-maroon" : "border-white/80 hover:scale-105"}`}
+                  style={{ background: `linear-gradient(135deg, ${hex(x.palette.paper)} 0 48%, ${hex(x.palette.primary)} 52% 100%)` }}
+                />
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" className="btn-outline !px-5 !py-2.5 !text-[0.68rem]">
+                Open live demo ↗
+              </Link>
+              <button type="button" onClick={() => setBrowsing((b) => !b)} aria-expanded={browsing} className="btn-outline !border-transparent !bg-transparent !px-5 !py-2.5 !text-[0.68rem] underline decoration-gold/60 underline-offset-4">
+                {browsing ? "Keep this design" : `Change design (${themes.length})`}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* the rest of the collection — only when asked for */}
+      {browsing && (
+        <div className="rounded-2xl border border-gold/30 bg-ivory/70 p-4 sm:p-5">
+          <p className="mb-4 text-center font-serif text-base text-ink-soft">Tap a design to switch to it.</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {themes.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                onClick={() => choose(x.id)}
+                aria-pressed={o.theme === x.id}
+                className={`group overflow-hidden rounded-2xl border-2 bg-ivory text-left transition ${o.theme === x.id ? "border-maroon shadow-card" : "border-gold/30 hover:border-gold"}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/themes/${x.id}.jpg`} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
+                <span className="flex items-center justify-between gap-2 px-3 py-2">
+                  <span className="font-serif text-sm leading-tight text-ink">{x.name}</span>
+                  {o.theme === x.id && <Check className="h-4 w-4 shrink-0 text-maroon" aria-hidden="true" />}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; check: (o: Order) => string | null }[] = [
+  {
+    title: "Design & plan",
+    sub: "Your chosen design — pick its colour, or change it.",
+    render: ({ o, set }) => (
+      <div className="space-y-6">
+        <DesignPicker o={o} set={set} />
+        <Card title="Plan">
+          <Pills
+            value={o.video ? "v" : "s"}
+            onChange={(v) => set((x) => void (x.video = v === "v"))}
+            options={[
+              { v: "s", label: `Website · ${inr(BUSINESS.priceSite)}` },
+              { v: "v", label: `Website + video · ${inr(BUSINESS.priceSite + BUSINESS.priceVideo)}` },
+            ]}
+          />
+          <p className="font-serif text-base text-ink-soft">The video is a vertical recording of your invitation for WhatsApp status and Instagram.</p>
+        </Card>
+      </div>
+    ),
+    check: () => null,
+  },
+  {
+    title: "The couple",
+    sub: "Names and parents, exactly as they should appear.",
+    render: ({ o, set }) => (
+      <div className="space-y-5">
+        <PersonFields who="groom" p={o.groom} set={set} />
+        <PersonFields who="bride" p={o.bride} set={set} />
+        <Card title="Whose name comes first?">
+          <Pills
+            value={o.first}
+            onChange={(v) => set((x) => void (x.first = v))}
+            options={[
+              { v: "groom", label: `${o.groom.name || "Groom"} weds ${o.bride.name || "Bride"}` },
+              { v: "bride", label: `${o.bride.name || "Bride"} weds ${o.groom.name || "Groom"}` },
+            ]}
+          />
+          <p className="font-serif text-base text-ink-soft">
+            Your link: <span className="whitespace-nowrap text-maroon">weddings.softmond.com/{slugFor(o)}</span>
+          </p>
+        </Card>
+        <Card title="Blessings of grandparents (optional)">
+          <Field label="Grandparents' names" hint="e.g. Late Smt. Kamla Devi & Late Shri Ramesh Sharma">
+            <Text value={o.grandparents} onChange={(v) => set((x) => void (x.grandparents = v))} placeholder="Leave empty to skip" />
+          </Field>
+          <div className="flex flex-wrap items-center gap-3">
+            <Pills
+              value={o.grandparentsOf}
+              onChange={(v) => set((x) => void (x.grandparentsOf = v))}
+              options={[
+                { v: "groom", label: "Groom's side" },
+                { v: "bride", label: "Bride's side" },
+              ]}
+            />
+            <label className="flex items-center gap-2 font-serif text-base text-ink">
+              <input type="checkbox" checked={o.grandparentsLate} onChange={(e) => set((x) => void (x.grandparentsLate = e.target.checked))} className="h-5 w-5 accent-[rgb(var(--c-maroon))]" />
+              In loving memory (late)
+            </label>
+          </div>
+        </Card>
+      </div>
+    ),
+    check: (o) => (!o.groom.name.trim() || !o.bride.name.trim() ? "Please enter the groom's and the bride's names." : !o.groom.city.trim() || !o.bride.city.trim() ? "Please enter both cities." : null),
+  },
+  {
+    title: "Events",
+    sub: "Every ceremony guests are invited to — add or remove as you like.",
+    render: ({ o, set }) => (
+      <div className="space-y-5">
+        {o.events.map((e, i) => {
+          const up = (k: keyof typeof e) => (v: string) => set((x) => void (x.events[i][k] = v));
+          return (
+            <Card key={i}>
+              <div className="flex items-center justify-between">
+                <h3 className="font-script text-3xl text-maroon">Event {i + 1}</h3>
+                {o.events.length > 1 && (
+                  <button type="button" onClick={() => set((x) => void x.events.splice(i, 1))} className="flex items-center gap-1 font-display text-xs uppercase tracking-[0.14em] text-ink-soft hover:text-maroon">
+                    <Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Event name" required>
+                  <Text value={e.name} onChange={up("name")} placeholder="Haldi, Sangeet, Wedding, Reception…" list="event-names" />
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Date" required>
+                    <Text type="date" value={e.date} onChange={up("date")} />
+                  </Field>
+                  <Field label="Time" required>
+                    <Text type="time" value={e.time} onChange={up("time")} />
+                  </Field>
+                </div>
+                <Field label="Venue name" required>
+                  <Text value={e.venue} onChange={up("venue")} placeholder="Hotel / lawn / home" />
+                </Field>
+                <Field label="Venue address">
+                  <Text value={e.venueAddress} onChange={up("venueAddress")} placeholder="Area, city" />
+                </Field>
+                <Field label="Google Maps link" hint="Open the place in Google Maps → Share → Copy link">
+                  <Text value={e.mapsLink} onChange={up("mapsLink")} placeholder="https://maps.app.goo.gl/…" inputMode="url" />
+                </Field>
+                <Field label="Note for guests">
+                  <Text value={e.note} onChange={up("note")} placeholder="Dress code, colour theme…" />
+                </Field>
+              </div>
+            </Card>
+          );
+        })}
+        <datalist id="event-names">
+          {["Haldi", "Mehendi", "Haldi · Mehendi", "Sangeet", "Ring Ceremony", "Tilak", "Wedding", "Reception"].map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
+        {o.events.length < 6 && (
+          <button type="button" onClick={() => set((x) => void x.events.push(emptyEvent()))} className="btn-outline w-full">
+            <Plus className="h-4 w-4" aria-hidden="true" /> Add another event
+          </button>
+        )}
+      </div>
+    ),
+    check: (o) => {
+      const bad = o.events.findIndex((e) => !e.name.trim() || !e.date || !e.time || !e.venue.trim());
+      return bad >= 0 ? `Please fill the name, date, time and venue of event ${bad + 1}.` : null;
+    },
+  },
+  {
+    title: "Family & contacts",
+    sub: "Who invites the guests, and whom they can call.",
+    render: ({ o, set }) => (
+      <div className="space-y-5">
+        <Card title="Lovingly invited by">
+          <Field label="Names" hint="Usually the parents, e.g. Smt. Kavita & Shri Mahesh Sharma">
+            <Text value={o.hosts} onChange={(v) => set((x) => void (x.hosts = v))} />
+          </Field>
+        </Card>
+        <Card title="Phone numbers on the invitation">
+          {o.contacts.map((c, i) => (
+            <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+              <Field label="Name">
+                <Text value={c.name} onChange={(v) => set((x) => void (x.contacts[i].name = v))} />
+              </Field>
+              <Field label="Mobile">
+                <Text value={c.phone} onChange={(v) => set((x) => void (x.contacts[i].phone = v.replace(/[^\d+ ]/g, "")))} inputMode="tel" type="tel" autoComplete="tel" placeholder="98xxx xxxxx" />
+              </Field>
+              <button type="button" aria-label="Remove number" onClick={() => set((x) => void x.contacts.splice(i, 1))} className="mb-3 text-ink-soft hover:text-maroon" disabled={o.contacts.length === 1}>
+                <Trash2 className="h-5 w-5" />
+              </button>
+            </div>
+          ))}
+          {o.contacts.length < 3 && (
+            <button type="button" onClick={() => set((x) => void x.contacts.push({ name: "", phone: "" }))} className="font-display text-xs uppercase tracking-[0.14em] text-maroon">
+              + Add a number
+            </button>
+          )}
+        </Card>
+        <Card title="Relatives (optional)">
+          <Field label="Eager to welcome you" hint="e.g. brother / cousin">
+            <Area value={o.welcome} onChange={(v) => set((x) => void (x.welcome = v))} rows={2} />
+          </Field>
+          <Field label="Awaiting your presence" hint="Elders — one name per line">
+            <Area value={o.elders} onChange={(v) => set((x) => void (x.elders = v))} />
+          </Field>
+          <Field label="With affection" hint="Little ones of the family">
+            <Area value={o.affection} onChange={(v) => set((x) => void (x.affection = v))} rows={2} />
+          </Field>
+        </Card>
+      </div>
+    ),
+    check: (o) => (o.contacts.some((c) => c.phone && c.phone.replace(/\D/g, "").length < 10) ? "Please check the phone numbers (10 digits)." : null),
+  },
+  {
+    title: "Style",
+    sub: "Language, blessing and anything else you'd like.",
+    render: ({ o, set }) => (
+      <div className="space-y-5">
+        <Card title="Language">
+          <Pills value={o.language} onChange={(v) => set((x) => void (x.language = v))} options={[{ v: "both", label: "English + हिंदी" }, { v: "pa", label: "English + ਪੰਜਾਬੀ" }, { v: "en", label: "English only" }, { v: "hi", label: "हिंदी only" }]} />
+        </Card>
+        <Card title="Blessing at the top">
+          <Pills value={o.invocation} onChange={(v) => set((x) => void (x.invocation = v))} options={[{ v: "ganesh", label: "॥ श्री गणेशाय नमः ॥" }, { v: "bismillah", label: "Bismillah" }, { v: "ikonkar", label: "ੴ Ik Onkar" }, { v: "verse", label: "Bible verse" }, { v: "none", label: "None" }]} />
+        </Card>
+        <Card title="Anything else?">
+          <Field label="Notes for us">
+            <Area value={o.notes} onChange={(v) => set((x) => void (x.notes = v))} placeholder="Colours, wording, a special line for guests…" />
+          </Field>
+        </Card>
+      </div>
+    ),
+    check: () => null,
+  },
+  {
+    title: "Review",
+    sub: "Check everything once — you can go back to any step.",
+    render: ({ o }) => <Summary o={o} />,
+    check: () => null,
+  },
+];
+
+function Summary({ o }: { o: Order }) {
+  return (
+    <div className="space-y-4">
+      {summary(o)
+        .filter((s) => s.title !== "Customer & payment")
+        .map((s) => (
+          <Card key={s.title} title={s.title}>
+            <dl className="divide-y divide-gold/15">
+              {s.rows.map(([k, v]) => (
+                <div key={k} className="grid gap-1 py-2 sm:grid-cols-[13rem_1fr]">
+                  <dt className="font-display text-[0.7rem] uppercase tracking-[0.14em] text-gold-deep">{k}</dt>
+                  <dd className="whitespace-pre-line break-words font-serif text-base text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        ))}
+    </div>
+  );
+}
+
+/* ---------------- payment step ---------------- */
+
+/** shrink a phone screenshot to a light JPEG before sending */
+async function compress(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+type Extra = { name: string; data: string };
+
+const pdfName = (o: Order) => `Softmond-order-${o.id}.pdf`;
+
+
+/** A small app-style tile for each UPI app (simple marks in each app's colours, not their logos) */
+function AppBadge({ a, size = "h-9 w-9" }: { a: (typeof UPI_APPS)[number]; size?: string }) {
+  const tile = `flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-xl leading-none shadow-sm`;
+  switch (a.id) {
+    case "phonepe":
+      return <span className={tile} style={{ background: "#5F259F" }} aria-hidden="true"><span className="font-sans text-[1.05rem] font-bold text-white">पे</span></span>;
+    case "gpay":
+      return (
+        <span className={`${tile} border border-black/10 bg-white`} aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-[60%] w-[60%]">
+            <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" />
+            <path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" />
+            <path d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z" fill="#FBBC05" />
+            <path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z" fill="#EA4335" />
+          </svg>
+        </span>
+      );
+    case "paytm":
+      return <span className={`${tile} border border-black/10 bg-white`} aria-hidden="true"><span className="font-sans text-[0.62rem] font-extrabold tracking-tight"><span style={{ color: "#002E6E" }}>pay</span><span style={{ color: "#00BAF2" }}>tm</span></span></span>;
+    case "cred":
+      return (
+        <span className={tile} style={{ background: "#111" }} aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-[58%] w-[58%]" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z" /><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6" strokeLinecap="round" /></svg>
+        </span>
+      );
+    case "amazonpay":
+      return (
+        <span className={`${tile} flex-col`} style={{ background: "#232F3E" }} aria-hidden="true">
+          <span className="-mt-1 font-sans text-[1.05rem] font-bold text-white">a</span>
+          <svg viewBox="0 0 24 8" className="-mt-1 w-[62%]"><path d="M2 2.5c5.5 3.6 13.5 3.6 19 0" fill="none" stroke="#FF9900" strokeWidth="2.2" strokeLinecap="round" /><path d="m18.5 1 3 1.4-1.3 3" fill="none" stroke="#FF9900" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
+      );
+    case "bhim":
+      return (
+        <span className={`${tile} border border-black/10 bg-white`} aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-[62%] w-[62%]"><path d="M9 3 4 12l5 9h3l-5-9 5-9z" fill="#F47920" /><path d="M15 3l-5 9 5 9h3l-5-9 5-9z" fill="#138808" /></svg>
+        </span>
+      );
+    default:
+      // any other UPI app: the UPI mark — "UPI" with the tricolour arrow
+      return (
+        <span className={`${tile} flex-col gap-0.5 border border-black/10 bg-white`} aria-hidden="true">
+          <span className="font-sans text-[0.68rem] font-extrabold italic tracking-tight text-[#5B5B5B]">UPI</span>
+          <svg viewBox="0 0 20 6" className="w-[55%]"><path d="M2 0h9l3 3-3 3H2l3-3z" fill="#F47920" /><path d="M8 0h7l3 3-3 3H8l3-3z" fill="#138808" opacity=".9" /></svg>
+        </span>
+      );
+  }
+}
+
+/** SHA-256 of the original screenshot file — the same picture sent with a second order is caught as a duplicate */
+async function fingerprint(f: File) {
+  try {
+    const d = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
+    return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return "";
+  }
+}
+
+function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras }: StepProps & { shot: string; setShot: (s: string) => void; agree: boolean; setAgree: (b: boolean) => void; extras: Extra[]; setExtras: (e: Extra[]) => void }) {
+  const [qr, setQr] = useState("");
+  const [ios, setIos] = useState(false);
+  const [opened, setOpened] = useState<string | null>(null); // the app they went to pay in
+  const [copied, setCopied] = useState(false);
+  const [savedQr, setSavedQr] = useState(false);
+  // save the QR to the phone: the share sheet ("Save image") where it exists — iPhones — else a plain download
+  const saveQr = async () => {
+    const name = `softmond-${o.id}-upi-qr.png`;
+    try {
+      const file = new File([await (await fetch(qr)).blob()], name, { type: "image/png" });
+      if (ios && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        setSavedQr(true);
+        setOpened("your UPI app");
+        return;
+      }
+    } catch {}
+    const a = document.createElement("a");
+    a.href = qr;
+    a.download = name;
+    a.click();
+    setSavedQr(true);
+    setOpened("your UPI app");
+  };
+  const shotCard = useRef<HTMLDivElement>(null);
+  const payCard = useRef<HTMLDivElement>(null);
+  const appsEnd = useRef<HTMLDivElement>(null);
+  // small phones: if the app buttons end under the bottom bar, scroll just enough to show them (never past the card's top)
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (window.innerWidth >= 640 || !payCard.current || !appsEnd.current) return;
+      const bar = document.querySelector<HTMLElement>("[data-order-bar]")?.getBoundingClientRect().top ?? window.innerHeight;
+      const over = appsEnd.current.getBoundingClientRect().bottom + 8 - bar;
+      const room = payCard.current.getBoundingClientRect().top - 76; // keep the card below the site header
+      if (over > 0) window.scrollBy({ top: Math.min(over, room), behavior: "smooth" });
+    }, 650);
+    return () => window.clearTimeout(t);
+  }, []);
+  const link = upiLink(o);
+  useEffect(() => {
+    QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#3B2A20", light: "#FFFFFF" } }).then(setQr).catch(() => setQr(""));
+  }, [link]);
+  useEffect(() => setIos(/iPhone|iPad|iPod/i.test(navigator.userAgent)), []);
+  // back from the UPI app → take them straight to the screenshot upload
+  useEffect(() => {
+    if (!opened) return;
+    const back = () => document.visibilityState === "visible" && window.setTimeout(() => shotCard.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [opened]);
+  const copy = async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(BUSINESS.upi);
+      ok = true;
+    } catch {
+      // plain-http pages (and some older phones) have no clipboard API — fall back to a hidden text box
+      const t = document.createElement("textarea");
+      t.value = BUSINESS.upi;
+      t.setAttribute("readonly", "");
+      t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(t);
+      t.select();
+      try { ok = document.execCommand("copy"); } catch {}
+      t.remove();
+    }
+    if (!ok) return;
+    setCopied(true);
+    setOpened("your UPI app");
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div ref={payCard} className="ornate-card overflow-hidden p-4 sm:p-7">
+        {/* amount — already filled in everywhere */}
+        <div className="flex items-center justify-between gap-3 border-b border-gold/30 pb-3 sm:items-end sm:pb-4">
+          <div>
+            <p className="font-display text-[0.65rem] uppercase tracking-[0.18em] text-ink-soft max-sm:hidden">
+              <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-maroon text-[0.6rem] text-ivory">1</span>
+              Pay
+            </p>
+            <p className="font-display text-3xl font-light leading-none text-ink sm:mt-1 sm:text-4xl">{inr(amount(o))}</p>
+          </div>
+          <div className="text-right">
+            <p className="font-serif text-sm text-ink-soft max-sm:hidden">to {BUSINESS.upiName}</p>
+            <p className="font-serif text-sm text-ink-soft sm:hidden">to {BUSINESS.upiName}</p>
+            <button type="button" onClick={copy} className="mt-1 hidden min-h-[36px] items-center gap-1.5 rounded-full border border-gold/50 bg-ivory px-3 font-serif text-sm text-maroon sm:inline-flex">
+              {BUSINESS.upi} <span className="font-display text-[0.6rem] uppercase tracking-[0.14em] text-ink-soft">{copied ? "Copied ✓" : "Copy"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* phones — both ways to pay on one screen, no scrolling */}
+        <div className="pt-3 sm:hidden">
+          {BUSINESS.upiMerchant ? (
+            <>
+              {/* merchant UPI: one tap opens the app with the amount filled in */}
+              <p className="font-serif text-base text-ink">Pay with your UPI app</p>
+              <div className="mt-2 grid grid-cols-4 gap-x-1.5 gap-y-1">
+                {UPI_APPS.map((a) => (
+                  <a key={a.id} href={upiAppLink(o, a, ios)} onClick={() => setOpened(a.name)} className={`flex flex-col items-center gap-1 rounded-xl border-2 px-0.5 py-1 transition active:scale-95 ${opened === a.name ? "border-maroon bg-ivory" : "border-transparent"}`}>
+                    <AppBadge a={a} size="h-10 w-10" />
+                    <span className="w-full truncate text-center font-serif text-[0.78rem] leading-tight text-ink">{a.name}</span>
+                  </a>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              {/* 1 · copy the UPI ID, open any app, paste and pay */}
+              <p className="font-display text-[0.62rem] uppercase tracking-[0.18em] text-ink-soft">Pay to UPI ID</p>
+              <button type="button" onClick={copy} className="mt-1.5 flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border-2 border-maroon/40 bg-ivory px-3.5 text-left active:scale-[0.99]">
+                <span className="font-serif text-lg text-maroon">{BUSINESS.upi}</span>
+                <span className="rounded-full bg-maroon px-3 py-1.5 font-display text-[0.62rem] uppercase tracking-[0.14em] text-ivory">{copied ? "Copied ✓" : "Copy"}</span>
+              </button>
+              <p className="mt-2 font-serif text-[0.9rem] leading-snug text-ink-soft">Open any UPI app, paste the ID and pay {inr(amount(o))}.</p>
+
+              <div className="my-3 flex items-center gap-3 font-display text-[0.62rem] uppercase tracking-[0.2em] text-ink-soft">
+                <span className="h-px flex-1 bg-gold/40" />or scan the QR<span className="h-px flex-1 bg-gold/40" />
+              </div>
+
+              {/* 2 · the QR: scan it, or download it and scan from the gallery */}
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {qr ? <img src={qr} alt={`UPI QR code to pay ${inr(amount(o))} to ${BUSINESS.upi}`} className="h-40 w-40 shrink-0 rounded-xl border border-gold/40 bg-white p-1.5 shadow-sm" /> : <div className="h-40 w-40 shrink-0 rounded-xl border border-gold/40 bg-white" />}
+                <div className="min-w-0 flex-1">
+                  <button type="button" onClick={saveQr} disabled={!qr} className="btn-primary w-full !px-2 !py-3 !text-[0.64rem] !tracking-[0.12em]">
+                    <Download className="h-4 w-4" aria-hidden="true" /> {savedQr ? "QR saved ✓" : "Download QR"}
+                  </button>
+                  <p className="mt-2 font-serif text-[0.85rem] leading-snug text-ink-soft">Your UPI app → Scan → Gallery → pick the QR. The amount fills in by itself.</p>
+                </div>
+              </div>
+            </>
+          )}
+          <div ref={appsEnd} />
+          {opened && (
+            <p className="mt-3 rounded-xl bg-gold/15 px-4 py-2.5 text-center font-serif text-base text-ink">
+              Paid? <b className="font-medium text-maroon">Take a screenshot</b> and upload it below.
+            </p>
+          )}
+        </div>
+
+        {/* computers: scan with the phone */}
+        <div className="hidden items-center gap-6 pt-5 sm:flex">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {qr ? <img src={qr} alt={`UPI QR code to pay ${inr(amount(o))} to ${BUSINESS.upi}`} className="h-44 w-44 rounded-xl border border-gold/40 bg-white p-2" /> : <div className="h-44 w-44 rounded-xl border border-gold/40 bg-white" />}
+          <div className="space-y-2">
+            <p className="font-serif text-xl text-ink">Scan with PhonePe, Google Pay, Paytm or any UPI app</p>
+            <p className="font-serif text-base text-ink-soft">The amount fills in by itself. Note: <span className="select-all text-ink">{o.id}</span></p>
+            {qr && (
+              <a href={qr} download={`softmond-${o.id}-upi-qr.png`} className="btn-outline !inline-flex !px-4 !py-2 !text-[0.68rem]">
+                <Download className="h-4 w-4" aria-hidden="true" /> Download QR
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div ref={shotCard} className="scroll-mt-24">
+      <Card title="2 · Payment screenshot">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gold/50 bg-ivory-deep px-4 py-6 text-center hover:border-maroon/50">
+          {shot ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shot} alt="Your payment screenshot" className="max-h-56 rounded-lg shadow-soft" />
+          ) : (
+            <ImageUp className="h-8 w-8 text-gold-deep" aria-hidden="true" />
+          )}
+          <span className="font-serif text-lg text-ink">{shot ? "Change screenshot" : "Upload the payment screenshot"}</span>
+          <span className="font-serif text-sm text-ink-soft">JPG or PNG from your phone · one screenshot per order</span>
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              setShot(await compress(f));
+              const hash = await fingerprint(f);
+              set((x) => {
+                x.payment.screenshotName = f.name;
+                x.payment.shotHash = hash;
+              });
+            }}
+          />
+        </label>
+      </Card>
+      </div>
+
+      <Card title="Other attachments (optional)">
+        <p className="font-serif text-base text-ink-soft">Couple photos, a design you like, a family list — up to 5 images. They are added to your order PDF.</p>
+        {extras.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            {extras.map((x, i) => (
+              <div key={i} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={x.data} alt={x.name} className="h-20 w-20 rounded-lg border border-gold/40 object-cover" />
+                <button type="button" aria-label={`Remove ${x.name}`} onClick={() => setExtras(extras.filter((_, j) => j !== i))} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-maroon text-ivory shadow">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {extras.length < 5 && (
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gold/50 bg-ivory-deep px-4 py-4 font-serif text-lg text-ink hover:border-maroon/50">
+            <Plus className="h-5 w-5 text-gold-deep" aria-hidden="true" /> Add images
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="sr-only"
+              onChange={async (e) => {
+                const files = [...(e.target.files ?? [])].slice(0, 5 - extras.length);
+                const added = await Promise.all(files.map(async (f) => ({ name: f.name, data: await compress(f) })));
+                setExtras([...extras, ...added]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+      </Card>
+
+      <Card title="Your contact">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Your name" required>
+            <Text value={o.customer.name} onChange={(v) => set((x) => void (x.customer.name = v))} autoComplete="name" />
+          </Field>
+          <Field label="Email (optional)" hint={ORDER_ENDPOINT ? "Your confirmation and order PDF are emailed here" : "In case we need to reach you"}>
+            <Text type="email" value={o.customer.email} onChange={(v) => set((x) => void (x.customer.email = v.trim()))} autoComplete="email" />
+          </Field>
+          <Field label="WhatsApp number" required>
+            <Text value={o.customer.whatsapp} onChange={(v) => set((x) => void (x.customer.whatsapp = v.replace(/[^\d+ ]/g, "")))} inputMode="tel" autoComplete="tel" type="tel" />
+          </Field>
+        </div>
+        <label className="flex items-start gap-3 font-serif text-base text-ink">
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[rgb(var(--c-maroon))]" />
+          <span>
+            I agree to the{" "}
+            <Link href="/policies" target="_blank" className="text-maroon underline underline-offset-4">
+              refund, privacy &amp; terms
+            </Link>
+            .
+          </span>
+        </label>
+      </Card>
+    </div>
+  );
+}
+
+/* ---------------- the form ---------------- */
+
+export default function OrderForm() {
+  const params = useSearchParams();
+  const [o, setO] = useState<Order>(() => emptyOrder());
+  const [step, setStep] = useState(0);
+  const [shot, setShot] = useState("");
+  const [extras, setExtras] = useState<Extra[]>([]);
+  const [agree, setAgree] = useState(false);
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState<null | { order: Order; shot: string; extras: Extra[] }>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const loaded = useRef(false);
+
+  // restore a saved draft; ?theme= and ?video=1 from the landing page win
+  useEffect(() => {
+    let draft = emptyOrder();
+    try {
+      const saved = localStorage.getItem(STORE);
+      if (saved) draft = { ...draft, ...JSON.parse(saved) };
+    } catch {}
+    const t = params.get("theme");
+    if (t && themeById(t)) {
+      draft.theme = t as ThemeId;
+      draft.color = themeById(t)!.colors[0].id;
+      Object.assign(draft, faithDefaults(themeById(t)!.tags));
+    }
+    const c = params.get("color");
+    const th = themeById(draft.theme);
+    if (th && c && th.colors.some((x) => x.id === c)) draft.color = c;
+    if (th && !th.colors.some((x) => x.id === draft.color)) draft.color = th.colors[0].id;
+    if (params.get("video") === "1") draft.video = true;
+    if (!draft.id) draft.id = newOrderId();
+    setO(draft);
+    loaded.current = true;
+  }, [params]);
+
+  useEffect(() => {
+    if (!loaded.current) return;
+    try {
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch {}
+  }, [o]);
+
+  const set = (fn: (o: Order) => void) =>
+    setO((prev) => {
+      const next = structuredClone(prev);
+      fn(next);
+      return next;
+    });
+
+  const total = STEPS.length + 1; // + payment
+  const go = (n: number) => {
+    setError("");
+    setStep(n);
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const next = () => {
+    const msg = STEPS[step].check(o);
+    if (msg) return setError(msg);
+    go(step + 1);
+  };
+
+  const submit = async () => {
+    const all = [...STEPS.map((s) => s.check(o))].find(Boolean);
+    if (all) return setError(all);
+    if (!shot) return setError("Please upload the payment screenshot.");
+    if (!o.customer.name.trim() || o.customer.whatsapp.replace(/\D/g, "").length < 10) return setError("Please enter your name and WhatsApp number.");
+    if (o.customer.email && !/^\S+@\S+\.\S+$/.test(o.customer.email)) return setError("Please check your email address (or leave it empty).");
+    if (!agree) return setError("Please accept the refund, privacy & terms.");
+    setError("");
+    setSending(true);
+    const order: Order = { ...o, createdAt: new Date().toISOString(), payment: { ...o.payment, attachments: extras.map((x) => x.name) } };
+    // open WhatsApp's tab now (while the tap still counts), and point it at the chat once the order is in
+    const waTab = window.open("", "_blank");
+    try {
+      if (ORDER_ENDPOINT) {
+        // text/plain keeps this a "simple" request, which Google Apps Script accepts from any site
+        const res = await fetch(ORDER_ENDPOINT, { method: "POST", body: JSON.stringify({ order, screenshot: shot, attachments: extras, website: "" }) });
+        const r = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !r.ok) throw new Error(r.error || "Could not send the order");
+      }
+      // without a backend the order PDF (downloaded below) and the screenshot reach us on WhatsApp
+      setDone({ order, shot, extras });
+      try {
+        localStorage.removeItem(STORE);
+      } catch {}
+      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // the order PDF downloads on this phone straight away
+      const pdfDone = downloadOrderPdf(orderPdfHtml(order, shot, extras), pdfName(order)).catch(() => {});
+      const wa = whatsappOrderUrl(orderWhatsapp(order));
+      if (waTab) waTab.location.href = wa;
+      else pdfDone.then(() => setTimeout(() => (window.location.href = wa), 1200));
+    } catch (e) {
+      waTab?.close();
+      setError(`${(e as Error).message}. Please try again, or send your details on WhatsApp — nothing is lost.`);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const waForm = useMemo(() => whatsappOrderUrl(WHATSAPP_TEMPLATE(themeById(o.theme)?.name)), [o.theme]);
+
+  if (done) return <ThankYou order={done.order} shot={done.shot} extras={done.extras} topRef={top} />;
+
+  const isPayment = step === STEPS.length;
+  const s = isPayment ? { title: "Payment", sub: "Pay by UPI, then upload the screenshot." } : STEPS[step];
+
+  return (
+    <div ref={top} className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-28 pt-8 sm:px-6 sm:pt-12">
+      {/* WhatsApp alternative — on the first step only, so later steps stay focused */}
+      {step === 0 && (
+        <a href={waForm} target="_blank" rel="noopener noreferrer" className="mb-6 flex items-center gap-3 rounded-2xl border border-[#25D366]/50 bg-[#25D366]/10 px-4 py-3 transition hover:bg-[#25D366]/15 sm:mb-8 sm:gap-4 sm:px-5 sm:py-4">
+          <WhatsAppIcon className="h-7 w-7 shrink-0 text-[#25D366] sm:h-8 sm:w-8" />
+          <span className="font-serif text-base leading-snug text-ink sm:text-lg">
+            <b className="font-medium">Prefer chatting?</b> Send details on WhatsApp — we&apos;ll fill the form.
+          </span>
+          <ArrowRight className="ml-auto h-5 w-5 shrink-0 text-[#25D366]" aria-hidden="true" />
+        </a>
+      )}
+
+      {/* progress */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between font-display text-[0.7rem] uppercase tracking-[0.16em] text-ink-soft">
+          <span>
+            Step {step + 1} of {total}
+          </span>
+          <span>{inr(amount(o))}</span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gold/20">
+          <div className="h-full rounded-full bg-maroon transition-all duration-500" style={{ width: `${((step + 1) / total) * 100}%` }} />
+        </div>
+      </div>
+
+      <h1 className={`font-script leading-tight text-maroon ${isPayment ? "text-[2.2rem] sm:text-[3.6rem]" : "text-[clamp(2.6rem,9vw,3.6rem)]"}`}>{s.title}</h1>
+      <p className={`mb-7 mt-1 font-serif text-lg text-ink-soft ${isPayment ? "max-sm:hidden" : ""}`}>{s.sub}</p>
+
+      {isPayment ? <Payment o={o} set={set} shot={shot} setShot={setShot} agree={agree} setAgree={setAgree} extras={extras} setExtras={setExtras} /> : STEPS[step].render({ o, set })}
+
+      {error && (
+        <p role="alert" className="mt-6 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-3 font-serif text-base text-maroon">
+          {error}
+        </p>
+      )}
+
+      <div data-order-bar className="sticky bottom-0 z-30 -mx-4 mt-8 flex gap-3 border-t border-gold/30 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        {step > 0 && (
+          <button type="button" onClick={() => go(step - 1)} className="btn-outline">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Back</span>
+          </button>
+        )}
+        {isPayment ? (
+          <button type="button" onClick={submit} disabled={sending} className="btn-primary flex-1">
+            {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+            {sending ? "Sending…" : "Place order"}
+          </button>
+        ) : (
+          <button type="button" onClick={next} className="btn-primary flex-1">
+            {step === STEPS.length - 1 ? "Continue to payment" : "Continue"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <p className="mt-4 text-center font-serif text-sm italic text-ink-soft">Your answers are saved on this phone as you type.</p>
+    </div>
+  );
+}
+
+/* ---------------- after ordering ---------------- */
+
+function ThankYou({ order, shot, extras, topRef }: { order: Order; shot: string; extras: Extra[]; topRef: React.RefObject<HTMLDivElement | null> }) {
+  const wa = whatsappOrderUrl(orderWhatsapp(order));
+  const [making, setMaking] = useState(false);
+  const pdf = async () => {
+    setMaking(true);
+    await downloadOrderPdf(orderPdfHtml(order, shot, extras), pdfName(order)).catch(() => {});
+    setMaking(false);
+  };
+  return (
+    <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-28 pt-12 text-center sm:px-6">
+      <p className="eyebrow">Order received</p>
+      <h1 className="mt-2 font-script text-[clamp(2.8rem,10vw,4rem)] leading-tight text-maroon">Thank you!</h1>
+      <p className="mx-auto mt-3 max-w-xl font-serif text-xl text-ink-soft">
+        Your order ID is <b className="select-all whitespace-nowrap text-ink">{order.id}</b>.{" "}
+        Your order PDF has downloaded to this phone{ORDER_ENDPOINT && order.customer.email ? <>, and a copy is on its way to {order.customer.email}</> : null}.{" "}
+        {ORDER_ENDPOINT ? "WhatsApp is opening with your order ID — just press send." : "WhatsApp is opening — send the message, then attach the order PDF and your payment screenshot."}
+      </p>
+      <ol className="mx-auto mt-8 max-w-md space-y-3 text-left font-serif text-lg text-ink">
+        {["We verify your payment and confirm on WhatsApp within 24 hours.", "We design your invitation and send a private preview.", `Your final link${order.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.`].map((t, i) => (
+          <li key={t} className="flex gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-maroon font-display text-sm text-ivory">{i + 1}</span>
+            {t}
+          </li>
+        ))}
+      </ol>
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <button type="button" onClick={pdf} className="btn-outline">
+          {making ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} Download order PDF again
+        </button>
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline !border-[#25D366]">
+          <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> Send on WhatsApp
+        </a>
+        <Link href="/" className="btn-primary">
+          Back to home
+        </Link>
+      </div>
+
+    </div>
+  );
+}

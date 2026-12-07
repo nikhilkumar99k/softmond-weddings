@@ -1,0 +1,420 @@
+import type { ArtName } from "@/components/Art";
+import type { ThemeId } from "./types";
+
+/** Which artwork a theme uses — this is what makes the themes look different, not just their colours. */
+export type ThemeArt = {
+  /** how the couple's names are framed in the first section */
+  frame:
+    | { kind: "inside"; art: ArtName; ratio: string; box: [number, number, number, number]; shape: "wide" | "tall" | "square"; round?: boolean; fill?: boolean; nameCqw: number; onDark?: boolean }
+    | { kind: "below"; art: ArtName; ratio: string; photo?: boolean }
+    /** no artwork: large light serif names between hairlines (Minimal) */
+    | { kind: "type" };
+  /** names sit on cream painted into the artwork, so they use the "on art" colours in every palette */
+  onArt?: boolean;
+  /** hangings at the top corners of the first section (null = none) */
+  hang: ArtName | null;
+  /** a full-width toran / string of lights across the top of the first section */
+  toran?: ArtName;
+  /** pieces at the bottom corners of the first section */
+  feet: [ArtName, ArtName] | null;
+  /** above "The Festivities" heading (null = none) */
+  garland: ArtName | null;
+  /** section corner ornaments (mirrored for the right side) */
+  corner: ArtName;
+  /** bride & groom pictures for the family section (default: the Royal Palace pair) */
+  figures?: { bride: ArtName; groom: ArtName };
+  /** the small round symbols on the family cards (null = none) */
+  symbols?: null;
+  /** event pictures by kind of ceremony (default: the Royal Palace set) */
+  eventArt?: Partial<Record<"haldi" | "rings" | "vivah", ArtName[]>>;
+  /** the theme's flowers: the first marks section tops, badges and card corners; all of them fall as petals and in the flower shower (default includes marigold) */
+  flowers?: ArtName[];
+  /** three pieces in the footer's closing band (default: shagun thali, kalash, mithai); null = none */
+  closing?: [ArtName, ArtName, ArtName] | null;
+  /** the three story-card pictures */
+  pillars?: [ArtName, ArtName, ArtName];
+  /** how each part is presented — this is what makes the themes feel different, not only look different */
+  layout: {
+    /** palace doors · an invitation card that lifts away · an envelope sealed with wax */
+    opening: "gate" | "card" | "minimal";
+    countdown: "arches" | "circles" | "panels" | "minimal";
+    events: "cards" | "timeline" | "tiles" | "list";
+    family: "figures" | "medallions" | "names";
+    /** overall finish: card shapes, textures, ornaments (see globals.css [data-skin]) */
+    skin: "royal" | "festive" | "temple" | "minimal" | "regal" | "garden" | "crimson" | "kasavu" | "mughal" | "midnight" | "postcard";
+  };
+};
+
+/** "R G B" channels, so Tailwind can add opacity (bg-maroon/40). */
+export type Palette = {
+  primaryLight: string;
+  primary: string;
+  primaryDeep: string;
+  accentLight: string;
+  accent: string;
+  accentDeep: string;
+  ivory: string;
+  ivoryDeep: string;
+  champagne: string;
+  sand: string;
+  paper: string;
+  wash: string;
+  ink: string;
+  inkSoft: string;
+  /** text and fill where words sit on cream painted into the artwork (name frames) */
+  onArt: string;
+  onArtFill: string;
+};
+
+/** One colour option of a theme. */
+export type ThemeColor = { id: string; name: string; dark: boolean; palette: Palette };
+
+export type Theme = {
+  id: ThemeId;
+  name: string;
+  tagline: string;
+  tier: "Signature" | "Premium";
+  /** gallery filters */
+  tags: string[];
+  /** true until the theme's own artwork is added (shows a small "preview" badge on the demo) */
+  placeholder: boolean;
+  art: ThemeArt;
+  /** 2–4 colour options; the first is the default */
+  colors: ThemeColor[];
+};
+
+/** marigold, rose, jasmine — the default flowers */
+export const DEFAULT_FLOWERS: ArtName[] = ["single_marigold_flower_drop_asset", "single_pink_rose_drop_asset", "single_mogra_jasmine_drop_asset", "single_ivory_rose_bud_drop_asset"];
+/** no marigold (gende ke phool) — roses and jasmine only, for Nikah and Christian designs */
+export const ROSE_FLOWERS: ArtName[] = ["single_pink_rose_drop_asset", "single_mogra_jasmine_drop_asset", "single_ivory_rose_bud_drop_asset"];
+/**
+ * The song that plays when the doors open. Nikah, Christian and Modern designs keep the soft generated tanpura;
+ * the Punjabi and festive ones get "Kudmayi"; the rest get "Aaj Sajeya".
+ */
+export const WEDDING_SONG = "/audio/wedding-song.mp3";
+export const KUDMAYI = "/audio/kudmayi.mp3";
+const KUDMAYI_THEMES = ["varmala", "kaleera", "phulkari", "haldi-marigold"];
+export const songFor = (t: Theme) =>
+  t.tags.some((g) => g === "Muslim" || g === "Nikah" || g === "Christian" || g === "Modern") ? undefined : KUDMAYI_THEMES.includes(t.id) ? KUDMAYI : WEDDING_SONG;
+
+export const themes: Theme[] = [
+  {
+    id: "royal-palace",
+    name: "Royal Palace",
+    tagline: "Palace doors that open to your names — gold, maroon and roses.",
+    tier: "Signature",
+    tags: ["Hindu", "Royal"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "hero_crest_plaque", ratio: "1200/692", box: [31.34, 22.84, 37.23, 45.67], shape: "wide", round: true, nameCqw: 20.4 }, hang: "bridal_kaleere_hangings", feet: ["pink_gold_lotus", "rose_floral_bouquet"], garland: "floral_garland_swag", corner: "corner_floral_gold_frame", onArt: true, layout: { opening: "gate", countdown: "arches", events: "cards", family: "figures", skin: "royal" } },
+    colors: [
+      { id: "classic", name: "Classic Ivory", dark: false, palette: { primaryLight: "155 45 60", primary: "122 31 43", primaryDeep: "86 20 32", accentLight: "217 190 136", accent: "184 146 90", accentDeep: "140 106 50", ivory: "251 243 226", ivoryDeep: "238 219 180", champagne: "238 217 174", sand: "230 213 181", paper: "245 233 208", wash: "236 204 140", ink: "59 42 32", inkSoft: "107 86 70", onArt: "122 31 43", onArtFill: "251 243 226" } },
+      { id: "maroon-night", name: "Maroon Night", dark: true, palette: { primaryLight: "240 212 154", primary: "227 192 122", primaryDeep: "201 163 92", accentLight: "233 207 149", accent: "201 163 92", accentDeep: "168 131 63", ivory: "58 15 24", ivoryDeep: "74 21 32", champagne: "85 26 38", sand: "74 21 32", paper: "42 9 16", wash: "122 31 43", ink: "245 230 204", inkSoft: "216 194 160", onArt: "122 31 43", onArtFill: "251 243 226" } },
+      { id: "saffron-gold", name: "Saffron Gold", dark: false, palette: { primaryLight: "181 80 28", primary: "154 59 12", primaryDeep: "110 40 6", accentLight: "232 199 122", accent: "201 150 46", accentDeep: "143 101 18", ivory: "255 248 230", ivoryDeep: "247 227 176", champagne: "245 220 160", sand: "238 217 176", paper: "251 235 196", wash: "242 199 106", ink: "74 42 16", inkSoft: "122 86 52", onArt: "154 59 12", onArtFill: "255 248 230" } },
+      { id: "emerald-night", name: "Emerald Night", dark: true, palette: { primaryLight: "235 208 143", primary: "221 190 119", primaryDeep: "191 156 85", accentLight: "230 204 142", accent: "196 160 90", accentDeep: "158 124 58", ivory: "15 46 36", ivoryDeep: "21 57 45", champagne: "27 69 54", sand: "21 57 45", paper: "10 34 26", wash: "31 92 69", ink: "239 230 207", inkSoft: "201 188 156", onArt: "30 86 49", onArtFill: "251 243 226" } },
+    ],
+  },
+  {
+    id: "varmala",
+    name: "Varmala",
+    tagline: "A classic North Indian wedding — crimson, gold and the varmala moment.",
+    tier: "Premium",
+    tags: ["Hindu", "North Indian"],
+    placeholder: false,
+    art: { frame: { kind: "below", art: "dulha_dulhan_varmala", ratio: "776/938" }, hang: "hanging_floral_latkan_strands", feet: ["twin_kalash_stacked_brass_pots", "twin_kalash_stacked_brass_pots"], garland: "floral_garland_swag", corner: "corner_floral_gold_frame", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, eventArt: { haldi: ["haldi_couple_umbrella"], rings: ["sangeet_couple_dholak_dancers"], vivah: ["dulha_dulhan_varmala", "havan_kund_sacred_fire"] }, layout: { opening: "card", countdown: "panels", events: "cards", family: "figures", skin: "crimson" } },
+    colors: [
+      { id: "crimson", name: "Crimson", dark: false, palette: { primaryLight: "184 42 60", primary: "158 27 46", primaryDeep: "110 15 30", accentLight: "232 200 120", accent: "201 154 58", accentDeep: "154 112 32", ivory: "255 248 236", ivoryDeep: "249 230 196", champagne: "246 221 176", sand: "238 219 184", paper: "252 239 216", wash: "242 196 122", ink: "62 26 20", inkSoft: "112 72 58", onArt: "158 27 46", onArtFill: "255 248 236" } },
+      { id: "rani", name: "Rani & Gold", dark: false, palette: { primaryLight: "194 59 106", primary: "163 40 87", primaryDeep: "117 24 60", accentLight: "236 203 130", accent: "204 158 72", accentDeep: "156 114 40", ivory: "255 248 240", ivoryDeep: "248 228 214", champagne: "244 220 203", sand: "236 217 204", paper: "251 239 228", wash: "238 201 168", ink: "62 28 38", inkSoft: "116 76 86", onArt: "163 40 87", onArtFill: "255 248 240" } },
+      { id: "crimson-night", name: "Crimson Night", dark: true, palette: { primaryLight: "242 213 154", primary: "232 196 126", primaryDeep: "203 164 92", accentLight: "236 207 150", accent: "205 167 92", accentDeep: "168 132 62", ivory: "60 12 22", ivoryDeep: "74 18 32", champagne: "88 24 38", sand: "74 18 32", paper: "43 7 16", wash: "138 30 46", ink: "247 231 206", inkSoft: "218 194 162", onArt: "158 27 46", onArtFill: "255 248 236" } },
+    ],
+  },
+  {
+    id: "kaleera",
+    name: "Kaleera",
+    tagline: "A Punjabi shaadi — golden kaleere, the doli and a dhol-filled sangeet.",
+    tier: "Premium",
+    tags: ["Punjabi", "Sikh"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "floral_gold_wedding_arch", ratio: "813/944", box: [24, 36, 52, 40], shape: "tall", nameCqw: 18 }, hang: "bridal_kaleere_hangings", feet: ["bridal_doli_palanquin", "dholak_haldi_bowls"], garland: "floral_garland_swag", corner: "corner_floral_gold_frame", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, eventArt: { haldi: ["dholak_haldi_bowls"], rings: ["sangeet_couple_dholak_dancers"], vivah: ["bridal_doli_palanquin"] }, pillars: ["bridal_kaleere_hangings", "sangeet_couple_dholak_dancers", "bridal_doli_palanquin"], layout: { opening: "card", countdown: "arches", events: "tiles", family: "medallions", skin: "crimson" } },
+    colors: [
+      { id: "rani-pink", name: "Rani Pink", dark: false, palette: { primaryLight: "190 75 121", primary: "176 36 92", primaryDeep: "123 25 64", accentLight: "226 188 121", accent: "214 160 64", accentDeep: "160 120 48", ivory: "255 246 244", ivoryDeep: "248 231 212", champagne: "244 222 194", sand: "246 227 204", paper: "251 238 228", wash: "234 203 154", ink: "67 14 35", inkSoft: "116 70 88", onArt: "176 36 92", onArtFill: "255 246 244" } },
+      { id: "sarson", name: "Sarson Yellow", dark: false, palette: { primaryLight: "149 107 51", primary: "126 74 6", primaryDeep: "88 52 4", accentLight: "228 192 111", accent: "217 165 49", accentDeep: "163 124 37", ivory: "255 250 230", ivoryDeep: "248 235 197", champagne: "244 226 179", sand: "247 231 190", paper: "252 242 214", wash: "236 208 140", ink: "48 28 2", inkSoft: "99 82 60", onArt: "126 74 6", onArtFill: "255 250 230" } },
+      { id: "kaleera-night", name: "Kaleera Night", dark: true, palette: { primaryLight: "239 208 139", primary: "235 196 110", primaryDeep: "202 169 95", accentLight: "237 203 127", accent: "216 180 101", accentDeep: "176 147 82", ivory: "55 25 38", ivoryDeep: "63 34 47", champagne: "72 44 56", sand: "63 34 47", paper: "42 10 24", wash: "100 66 50", ink: "245 233 212", inkSoft: "214 196 168", onArt: "176 36 92", onArtFill: "251 243 226" } },
+    ],
+  },
+  {
+    id: "shab-e-noor",
+    name: "Shab-e-Noor",
+    tagline: "A night of light — a gilded crest, glowing lanterns and deep plum.",
+    tier: "Premium",
+    tags: ["Nikah", "Muslim", "Dark"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "oval_bow_crest_frame_dark_gold_blank", ratio: "759/1000", box: [20, 30, 60, 46], shape: "tall", nameCqw: 16, onDark: true }, hang: "mughal_fanoos_crescent_cream", feet: null, garland: "white_floral_olive_foliage_divider_dark", corner: "corner_ornament_mughal_burgundy_gold", figures: { bride: "bride_muslim_nikah_gharara_veil", groom: "groom_muslim_nikah_black_velvet_achkan" }, symbols: null, flowers: ROSE_FLOWERS, closing: ["nikah_attar_dates_dry_fruit_tray", "mughal_fanoos_crescent_cream", "nikah_arsi_mushaf_signing_tray"], eventArt: { haldi: ["mehendi_bride_friends"], rings: ["nikah_candlelit_mughal_stage"], vivah: ["nikah_dulha_dulhan"] }, pillars: ["mughal_fanoos_crescent_cream", "nikah_attar_dates_dry_fruit_tray", "nikah_arsi_mushaf_signing_tray"], layout: { opening: "card", countdown: "arches", events: "timeline", family: "names", skin: "midnight" } },
+    colors: [
+      { id: "plum-night", name: "Plum Night", dark: true, palette: { primaryLight: "232 206 150", primary: "226 194 124", primaryDeep: "194 167 107", accentLight: "229 201 140", accent: "208 178 114", accentDeep: "170 146 93", ivory: "44 28 40", ivoryDeep: "52 38 49", champagne: "62 48 58", sand: "52 38 49", paper: "30 14 26", wash: "89 68 55", ink: "245 233 212", inkSoft: "214 196 168", onArt: "90 31 60", onArtFill: "251 243 226" } },
+      { id: "emerald-noor", name: "Emerald Noor", dark: true, palette: { primaryLight: "228 204 149", primary: "221 191 122", primaryDeep: "190 164 105", accentLight: "225 199 138", accent: "203 176 112", accentDeep: "166 143 92", ivory: "27 46 42", ivoryDeep: "36 55 51", champagne: "46 64 60", sand: "36 55 51", paper: "12 33 28", wash: "75 80 56", ink: "245 233 212", inkSoft: "214 196 168", onArt: "31 94 74", onArtFill: "251 243 226" } },
+      { id: "ivory-noor", name: "Ivory Noor", dark: false, palette: { primaryLight: "120 71 95", primary: "90 31 60", primaryDeep: "63 22 42", accentLight: "210 181 132", accent: "191 149 80", accentDeep: "143 112 60", ivory: "252 246 236", ivoryDeep: "241 229 208", champagne: "235 219 192", sand: "239 225 202", paper: "247 237 222", wash: "222 198 158", ink: "34 12 23", inkSoft: "87 68 77", onArt: "90 31 60", onArtFill: "252 246 236" } },
+    ],
+  },
+  {
+    id: "heirloom",
+    name: "Heirloom",
+    tagline: "A gilded baroque frame and old-world elegance, like a family portrait.",
+    tier: "Premium",
+    tags: ["Royal", "Modern"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "red_gold_baroque_photo_frame_blank", ratio: "727/990", box: [21, 18, 58, 64], shape: "tall", nameCqw: 18, onDark: true }, hang: null, feet: null, garland: null, corner: "corner_gold_filigree_bracket", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, eventArt: { haldi: ["mehendi_bride_friends"], rings: ["reception_floral_arch_tufted_sofa"], vivah: ["dulha_dulhan_varmala"] }, pillars: ["ivory_gold_baroque_frame_hands", "burgundy_baroque_frame_hands", "couple_holding_hands_editorial_portrait"], layout: { opening: "card", countdown: "panels", events: "list", family: "medallions", skin: "regal" } },
+    colors: [
+      { id: "ivory-gold", name: "Ivory & Gold", dark: false, palette: { primaryLight: "122 34 50", primary: "94 22 38", primaryDeep: "66 14 26", accentLight: "226 198 136", accent: "194 158 82", accentDeep: "146 114 44", ivory: "255 252 245", ivoryDeep: "243 234 218", champagne: "240 228 204", sand: "230 220 203", paper: "248 243 234", wash: "228 207 162", ink: "46 34 32", inkSoft: "100 84 78", onArt: "94 22 38", onArtFill: "255 252 245" } },
+      { id: "burgundy", name: "Burgundy", dark: true, palette: { primaryLight: "240 214 160", primary: "226 194 130", primaryDeep: "198 162 94", accentLight: "232 206 152", accent: "201 166 96", accentDeep: "164 132 62", ivory: "51 16 26", ivoryDeep: "64 22 34", champagne: "76 27 42", sand: "64 22 34", paper: "36 10 18", wash: "106 32 50", ink: "244 230 214", inkSoft: "214 194 170", onArt: "94 22 38", onArtFill: "255 252 245" } },
+      { id: "noir", name: "Noir", dark: true, palette: { primaryLight: "238 220 176", primary: "226 202 146", primaryDeep: "198 172 112", accentLight: "230 210 164", accent: "200 174 116", accentDeep: "160 136 80", ivory: "30 26 24", ivoryDeep: "40 35 31", champagne: "48 42 37", sand: "40 35 31", paper: "20 18 16", wash: "62 54 48", ink: "238 232 222", inkSoft: "190 180 166", onArt: "58 46 40", onArtFill: "255 252 245" } },
+    ],
+  },
+  {
+    id: "south-temple",
+    name: "Kalyanam",
+    tagline: "A South Indian temple wedding — banana leaves, nadaswaram and kanchipuram silk.",
+    tier: "Premium",
+    tags: ["South Indian", "Hindu"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "south_indian_temple_banana_leaf_arch", ratio: "867/987", box: [27, 36, 46, 40], shape: "tall", nameCqw: 19 }, hang: null, feet: ["brass_nilavilakku_standing_lamp", "brass_nilavilakku_standing_lamp"], garland: "nadaswaram_thavil_instruments", corner: "corner_ornament_south_indian_temple_mogra", figures: { bride: "bride_south_indian_kanchipuram_saree", groom: "groom_south_indian_silk_veshti_angavastram" }, eventArt: { haldi: ["kolam_marigold_rangoli"], rings: ["nadaswaram_thavil_instruments"], vivah: ["south_indian_bride_groom_kanchipuram", "muhurtham_thaali_turmeric_tray"] }, pillars: ["twin_kalash_stacked_brass_pots", "kolam_marigold_rangoli", "brass_nilavilakku_standing_lamp"], layout: { opening: "card", countdown: "panels", events: "timeline", family: "figures", skin: "temple" } },
+    colors: [
+      { id: "temple-green", name: "Temple Green", dark: false, palette: { primaryLight: "40 110 70", primary: "28 86 52", primaryDeep: "18 60 36", accentLight: "226 190 110", accent: "199 154 43", accentDeep: "150 110 20", ivory: "255 250 234", ivoryDeep: "236 226 184", champagne: "234 222 172", sand: "226 216 176", paper: "246 240 212", wash: "214 200 120", ink: "36 48 34", inkSoft: "86 96 76", onArt: "28 86 52", onArtFill: "255 250 234" } },
+      { id: "kanjeevaram-night", name: "Kanjeevaram Night", dark: true, palette: { primaryLight: "242 214 140", primary: "232 196 106", primaryDeep: "201 162 69", accentLight: "235 203 133", accent: "212 174 85", accentDeep: "168 134 46", ivory: "44 16 41", ivoryDeep: "58 22 54", champagne: "70 27 65", sand: "58 22 54", paper: "30 10 28", wash: "107 42 95", ink: "246 233 214", inkSoft: "214 194 166", onArt: "94 26 80", onArtFill: "255 250 234" } },
+      { id: "sandalwood", name: "Sandalwood", dark: false, palette: { primaryLight: "148 83 42", primary: "122 62 26", primaryDeep: "85 42 16", accentLight: "220 187 124", accent: "185 138 62", accentDeep: "138 98 36", ivory: "255 248 238", ivoryDeep: "240 224 200", champagne: "238 219 192", sand: "229 211 184", paper: "245 232 212", wash: "226 192 140", ink: "62 42 28", inkSoft: "110 90 72", onArt: "122 62 26", onArtFill: "255 248 238" } },
+    ],
+  },
+  {
+    id: "kerala",
+    name: "Kasavu",
+    tagline: "A Kerala wedding in cream and gold — nilavilakku, mandap and a sadya feast.",
+    tier: "Premium",
+    tags: ["South Indian", "Hindu"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "dark_temple_maroon_gold_lamp_frame", ratio: "772/1000", box: [24, 30, 52, 38], shape: "tall", nameCqw: 18 }, hang: "hanging_floral_latkan_strands", feet: null, garland: "white_floral_olive_foliage_divider_dark", corner: "corner_ornament_south_indian_temple_mogra", figures: { bride: "bride_south_indian_kanchipuram_saree", groom: "groom_south_indian_silk_veshti_angavastram" }, eventArt: { haldi: ["kolam_marigold_rangoli"], rings: ["sadya_banana_leaf_wedding_feast"], vivah: ["carved_wooden_mandap_banana_leaves", "south_indian_wedding_walk_couple"] }, pillars: ["brass_nilavilakku_standing_lamp", "sadya_banana_leaf_wedding_feast", "twin_kalash_stacked_brass_pots"], layout: { opening: "card", countdown: "circles", events: "tiles", family: "medallions", skin: "kasavu" } },
+    colors: [
+      { id: "kasavu", name: "Kasavu Cream", dark: false, palette: { primaryLight: "142 42 30", primary: "116 32 26", primaryDeep: "82 20 16", accentLight: "230 201 126", accent: "201 162 74", accentDeep: "152 116 30", ivory: "255 252 242", ivoryDeep: "246 235 207", champagne: "243 228 192", sand: "234 223 196", paper: "251 245 230", wash: "233 208 142", ink: "60 42 24", inkSoft: "108 86 56", onArt: "116 32 26", onArtFill: "255 252 242" } },
+      { id: "temple-maroon", name: "Temple Maroon", dark: true, palette: { primaryLight: "240 213 148", primary: "227 194 122", primaryDeep: "198 162 87", accentLight: "234 207 149", accent: "203 168 94", accentDeep: "166 134 60", ivory: "58 18 16", ivoryDeep: "72 23 26", champagne: "84 28 32", sand: "72 23 26", paper: "42 12 11", wash: "122 42 30", ink: "246 234 210", inkSoft: "216 198 166", onArt: "116 32 26", onArtFill: "255 252 242" } },
+      { id: "banana-leaf", name: "Banana Leaf", dark: false, palette: { primaryLight: "47 107 58", primary: "34 85 44", primaryDeep: "22 61 30", accentLight: "226 200 120", accent: "196 158 68", accentDeep: "146 116 30", ivory: "253 252 242", ivoryDeep: "234 240 216", champagne: "230 236 205", sand: "220 228 198", paper: "245 247 234", wash: "201 220 154", ink: "34 48 30", inkSoft: "82 96 74", onArt: "34 85 44", onArtFill: "253 252 242" } },
+    ],
+  },
+  {
+    id: "midnight-soiree",
+    name: "Midnight Soirée",
+    tagline: "A starlit reception in midnight navy and gold, under festoon lights.",
+    tier: "Signature",
+    tags: ["Reception", "Modern"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "gilded_night_style_midnight_navy_gold", ratio: "768/1376", box: [20, 22, 60, 56], shape: "tall", nameCqw: 17, onDark: true }, hang: null, toran: "festoon_string_lights_dark_navy_gold", feet: null, garland: "white_floral_olive_foliage_divider_dark", corner: "corner_ornament_midnight_navy_baroque", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, eventArt: { haldi: ["mehendi_bride_friends"], rings: ["reception_couple_on_sofa_floral_arch"], vivah: ["dulha_dulhan_varmala"] }, pillars: ["banquet_dinner_table_line_art", "festoon_string_lights_cream", "white_floral_olive_foliage_divider_dark"], layout: { opening: "card", countdown: "minimal", events: "timeline", family: "names", skin: "midnight" } },
+    colors: [
+      { id: "midnight", name: "Midnight Navy", dark: true, palette: { primaryLight: "240 220 170", primary: "229 201 138", primaryDeep: "200 168 102", accentLight: "228 205 156", accent: "201 170 108", accentDeep: "158 132 74", ivory: "21 32 58", ivoryDeep: "28 42 72", champagne: "34 50 84", sand: "28 42 72", paper: "11 19 36", wash: "44 66 112", ink: "238 232 218", inkSoft: "191 183 166", onArt: "28 42 72", onArtFill: "253 252 248" } },
+      { id: "champagne-night", name: "Champagne Night", dark: false, palette: { primaryLight: "44 62 102", primary: "30 46 82", primaryDeep: "19 32 60", accentLight: "226 203 152", accent: "196 168 108", accentDeep: "148 120 62", ivory: "255 252 246", ivoryDeep: "242 236 222", champagne: "238 230 210", sand: "230 221 200", paper: "248 244 235", wash: "228 214 180", ink: "30 36 51", inkSoft: "92 98 116", onArt: "30 46 82", onArtFill: "255 252 246" } },
+      { id: "onyx", name: "Onyx & Gold", dark: true, palette: { primaryLight: "242 223 174", primary: "232 204 142", primaryDeep: "203 174 106", accentLight: "230 208 160", accent: "204 174 112", accentDeep: "160 134 74", ivory: "27 27 30", ivoryDeep: "37 37 42", champagne: "45 45 51", sand: "37 37 42", paper: "17 17 19", wash: "58 58 64", ink: "239 235 226", inkSoft: "189 184 174", onArt: "42 42 48", onArtFill: "253 252 248" } },
+    ],
+  },
+  {
+    id: "phulkari",
+    name: "Phulkari",
+    tagline: "A Sikh Anand Karaj — phulkari embroidery, kaleere and ੴ in Gurmukhi.",
+    tier: "Signature",
+    tags: ["Punjabi", "Sikh"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "phulkari_frame", ratio: "1600/2000", box: [21, 26, 58, 48], shape: "tall", nameCqw: 16 }, onArt: true, hang: "bridal_kaleere_hangings", feet: ["dholak_haldi_bowls", "bridal_doli_palanquin"], garland: "hanging_marigold_corner_garlands", corner: "phulkari_corner", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, closing: ["dholak_haldi_bowls", "bridal_kaleere_hangings", "indian_sweets_mithai_platter"], eventArt: { haldi: ["dholak_haldi_bowls"], rings: ["sangeet_couple_dholak_dancers"], vivah: ["bridal_doli_palanquin"] }, pillars: ["bridal_kaleere_hangings", "sangeet_couple_dholak_dancers", "bridal_doli_palanquin"], layout: { opening: "card", countdown: "circles", events: "cards", family: "figures", skin: "festive" } },
+    colors: [
+      { id: "phulkari", name: "Phulkari", dark: false, palette: { primaryLight: "180 75 93", primary: "163 36 58", primaryDeep: "114 25 41", accentLight: "233 188 110", accent: "224 160 48", accentDeep: "168 120 36", ivory: "255 248 236", ivoryDeep: "249 232 202", champagne: "246 223 183", sand: "248 229 195", paper: "252 240 219", wash: "240 204 142", ink: "62 14 22", inkSoft: "112 70 77", onArt: "142 27 43", onArtFill: "255 248 236" } },
+      { id: "mustard", name: "Mustard Field", dark: false, palette: { primaryLight: "159 107 57", primary: "138 74 14", primaryDeep: "97 52 10", accentLight: "228 192 111", accent: "217 165 49", accentDeep: "163 124 37", ivory: "255 249 232", ivoryDeep: "248 234 199", champagne: "244 225 181", sand: "247 231 192", paper: "252 241 216", wash: "236 207 140", ink: "52 28 5", inkSoft: "103 82 62", onArt: "142 27 43", onArtFill: "255 249 232" } },
+      { id: "lohri-night", name: "Lohri Night", dark: true, palette: { primaryLight: "243 205 129", primary: "240 192 98", primaryDeep: "206 165 84", accentLight: "242 200 117", accent: "221 177 90", accentDeep: "180 144 74", ivory: "49 25 30", ivoryDeep: "58 34 40", champagne: "67 44 49", sand: "58 34 40", paper: "36 10 16", wash: "97 65 41", ink: "245 233 212", inkSoft: "214 196 168", onArt: "142 27 43", onArtFill: "251 243 226" } },
+    ],
+  },
+  {
+    id: "cathedral",
+    name: "Cathedral",
+    tagline: "Grand and formal — a navy baroque frame, bells and candlelight.",
+    tier: "Signature",
+    tags: ["Christian", "Dark", "Royal"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "midnight_navy_baroque_photo_frame_blank", ratio: "736/1000", box: [24, 24, 52, 52], shape: "tall", nameCqw: 17, onDark: true }, hang: null, feet: null, garland: "wedding_bells_bow_gold", corner: "corner_ornament_midnight_navy_baroque", symbols: null, flowers: ["single_ivory_rose_bud_drop_asset", "single_pink_rose_drop_asset", "single_mogra_jasmine_drop_asset"], closing: ["wedding_rings_florals", "wedding_bells_bow_gold", "rose_floral_bouquet"], eventArt: { haldi: ["banquet_dinner_table_line_art"], rings: ["wedding_rings_florals"], vivah: ["chapel_window_gold", "wedding_bells_bow_gold"] }, pillars: ["wedding_rings_florals", "cross_olive_wreath_gold", "wedding_bells_bow_gold"], layout: { opening: "card", countdown: "panels", events: "cards", family: "names", skin: "regal" } },
+    colors: [
+      { id: "navy", name: "Navy & Gold", dark: true, palette: { primaryLight: "229 208 161", primary: "223 196 138", primaryDeep: "192 169 119", accentLight: "227 203 152", accent: "205 180 127", accentDeep: "167 147 104", ivory: "28 36 51", ivoryDeep: "38 45 60", champagne: "48 55 68", sand: "38 45 60", paper: "14 22 38", wash: "77 74 68", ink: "245 233 212", inkSoft: "214 196 168", onArt: "31 47 82", onArtFill: "251 243 226" } },
+      { id: "ivory-cathedral", name: "Ivory", dark: false, palette: { primaryLight: "75 89 120", primary: "36 52 90", primaryDeep: "25 36 63", accentLight: "205 180 140", accent: "184 148 90", accentDeep: "138 111 68", ivory: "251 248 241", ivoryDeep: "239 230 214", champagne: "232 220 199", sand: "236 226 208", paper: "245 239 227", wash: "218 198 166", ink: "14 20 34", inkSoft: "70 75 87", onArt: "36 52 90", onArtFill: "251 248 241" } },
+      { id: "wine", name: "Wine", dark: true, palette: { primaryLight: "230 205 156", primary: "224 192 131", primaryDeep: "193 165 113", accentLight: "228 200 146", accent: "206 177 121", accentDeep: "168 144 98", ivory: "44 26 32", ivoryDeep: "53 35 42", champagne: "62 45 51", sand: "53 35 42", paper: "31 11 18", wash: "89 65 52", ink: "245 233 212", inkSoft: "214 196 168", onArt: "94 26 44", onArtFill: "251 243 226" } },
+    ],
+  },
+  {
+    id: "mehfil",
+    name: "Mehfil",
+    tagline: "An emerald nikah — a floral parda arch, crescent lanterns and jasmine.",
+    tier: "Signature",
+    tags: ["Nikah", "Muslim"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "nikah_floral_parda_curtain", ratio: "893/932", box: [29, 36, 42, 40], shape: "tall", fill: true, nameCqw: 18 }, hang: "mughal_fanoos_crescent_dark_emerald", feet: ["nikah_attar_dates_dry_fruit_tray", "nikah_arsi_mushaf_signing_tray"], garland: "white_floral_olive_foliage_divider_dark", corner: "corner_vine_hanging_lantern", figures: { bride: "bride_muslim_nikah_gharara_veil", groom: "groom_muslim_nikah_black_velvet_achkan" }, symbols: null, flowers: ROSE_FLOWERS, closing: ["nikah_attar_dates_dry_fruit_tray", "mughal_fanoos_crescent_cream", "nikah_arsi_mushaf_signing_tray"], eventArt: { haldi: ["mehendi_bride_friends"], rings: ["nikah_candlelit_mughal_stage"], vivah: ["nikah_dulha_dulhan", "nikah_arsi_mushaf_signing_tray"] }, pillars: ["nikah_attar_dates_dry_fruit_tray", "mughal_fanoos_crescent_dark_emerald", "nikah_arsi_mushaf_signing_tray"], layout: { opening: "card", countdown: "circles", events: "cards", family: "figures", skin: "mughal" } },
+    colors: [
+      { id: "emerald", name: "Emerald", dark: false, palette: { primaryLight: "71 123 107", primary: "31 94 74", primaryDeep: "22 66 52", accentLight: "214 184 134", accent: "196 154 82", accentDeep: "147 116 62", ivory: "251 246 234", ivoryDeep: "241 229 207", champagne: "236 220 191", sand: "239 226 201", paper: "246 238 220", wash: "224 200 158", ink: "12 36 28", inkSoft: "68 88 82", onArt: "31 94 74", onArtFill: "251 246 234" } },
+      { id: "emerald-night", name: "Emerald Night", dark: true, palette: { primaryLight: "230 206 152", primary: "224 194 126", primaryDeep: "193 167 108", accentLight: "228 201 141", accent: "206 178 116", accentDeep: "168 146 94", ivory: "26 55 46", ivoryDeep: "35 63 55", champagne: "45 72 64", sand: "35 63 55", paper: "11 42 33", wash: "75 88 61", ink: "245 233 212", inkSoft: "214 196 168", onArt: "31 94 74", onArtFill: "251 243 226" } },
+      { id: "pearl-rose", name: "Pearl Rose", dark: false, palette: { primaryLight: "172 107 123", primary: "154 74 94", primaryDeep: "108 52 66", accentLight: "214 184 134", accent: "196 154 82", accentDeep: "147 116 62", ivory: "255 247 243", ivoryDeep: "244 230 214", champagne: "238 221 198", sand: "242 227 208", paper: "250 239 229", wash: "226 200 162", ink: "59 28 36", inkSoft: "108 82 88", onArt: "154 74 94", onArtFill: "255 247 243" } },
+    ],
+  },
+  {
+    id: "chapel",
+    name: "Chapel",
+    tagline: "Pure and simple — a gold chapel window, olive leaves and English only.",
+    tier: "Premium",
+    tags: ["Christian", "Minimal"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "chapel_window_gold", ratio: "1600/2200", box: [22, 38, 56, 40], shape: "tall", nameCqw: 16 }, onArt: true, hang: null, feet: null, garland: "wedding_bells_bow_gold", corner: "corner_gold_filigree_bracket", symbols: null, flowers: ["single_ivory_rose_bud_drop_asset", "single_mogra_jasmine_drop_asset", "single_pink_rose_drop_asset"], closing: ["rose_floral_bouquet", "wedding_bells_bow_gold", "wedding_rings_florals"], eventArt: { haldi: ["banquet_dinner_table_line_art"], rings: ["wedding_rings_florals"], vivah: ["chapel_window_gold"] }, pillars: ["wedding_rings_florals", "cross_olive_wreath_gold", "wedding_bells_bow_gold"], layout: { opening: "minimal", countdown: "minimal", events: "list", family: "names", skin: "minimal" } },
+    colors: [
+      { id: "white-gold", name: "White & Gold", dark: false, palette: { primaryLight: "121 112 98", primary: "91 81 64", primaryDeep: "64 57 45", accentLight: "205 182 140", accent: "184 151 90", accentDeep: "138 113 68", ivory: "255 254 250", ivoryDeep: "242 235 221", champagne: "235 225 205", sand: "239 231 215", paper: "249 245 236", wash: "220 202 170", ink: "35 31 24", inkSoft: "88 85 78", onArt: "91 81 64", onArtFill: "255 254 250" } },
+      { id: "sage", name: "Sage", dark: false, palette: { primaryLight: "111 125 103", primary: "79 97 70", primaryDeep: "55 68 49", accentLight: "198 184 145", accent: "174 154 98", accentDeep: "130 116 74", ivory: "251 252 247", ivoryDeep: "237 234 220", champagne: "229 225 205", sand: "234 230 214", paper: "244 243 234", wash: "212 203 172", ink: "30 37 27", inkSoft: "83 90 81", onArt: "79 97 70", onArtFill: "251 252 247" } },
+      { id: "night-chapel", name: "Night Chapel", dark: true, palette: { primaryLight: "227 208 163", primary: "220 196 140", primaryDeep: "189 169 120", accentLight: "224 203 154", accent: "202 180 129", accentDeep: "165 147 105", ivory: "35 37 42", ivoryDeep: "44 46 51", champagne: "54 55 60", sand: "44 46 51", paper: "21 23 28", wash: "81 75 62", ink: "245 233 212", inkSoft: "214 196 168", onArt: "62 58 48", onArtFill: "251 243 226" } },
+    ],
+  },
+  {
+    id: "qubool-hai",
+    name: "Qubool Hai",
+    tagline: "Ivory satin, a wax-sealed envelope and quiet gold — an elegant nikah card.",
+    tier: "Premium",
+    tags: ["Nikah", "Muslim", "Modern"],
+    placeholder: false,
+    art: { frame: { kind: "below", art: "qubool_hai_style_ivory_embossed_satin", ratio: "768/1376", photo: true }, hang: null, feet: null, garland: "floral_ribbon_scroll_banner", corner: "corner_ornament_mughal_burgundy_gold", figures: { bride: "bride_muslim_nikah_gharara_veil", groom: "groom_muslim_nikah_black_velvet_achkan" }, symbols: null, flowers: ROSE_FLOWERS, closing: ["nikah_attar_dates_dry_fruit_tray", "mughal_fanoos_crescent_cream", "nikah_arsi_mushaf_signing_tray"], eventArt: { haldi: ["mehendi_bride_friends"], rings: ["nikah_candlelit_mughal_stage"], vivah: ["nikah_dulha_dulhan"] }, pillars: ["nikah_attar_dates_dry_fruit_tray", "mughal_fanoos_crescent_cream", "nikah_arsi_mushaf_signing_tray"], layout: { opening: "minimal", countdown: "panels", events: "list", family: "medallions", skin: "regal" } },
+    colors: [
+      { id: "satin", name: "Ivory Satin", dark: false, palette: { primaryLight: "136 107 84", primary: "110 75 46", primaryDeep: "77 52 32", accentLight: "205 179 140", accent: "184 146 90", accentDeep: "138 110 68", ivory: "251 247 240", ivoryDeep: "239 229 213", champagne: "232 219 198", sand: "236 225 207", paper: "245 238 226", wash: "218 196 165", ink: "42 28 17", inkSoft: "94 82 73", onArt: "110 75 46", onArtFill: "251 247 240" } },
+      { id: "rosewood", name: "Rosewood", dark: false, palette: { primaryLight: "146 84 94", primary: "122 46 59", primaryDeep: "85 32 41", accentLight: "212 184 140", accent: "194 154 90", accentDeep: "146 116 68", ivory: "253 245 242", ivoryDeep: "242 229 215", champagne: "236 220 199", sand: "240 225 209", paper: "248 237 228", wash: "224 200 166", ink: "46 17 22", inkSoft: "98 73 77", onArt: "122 46 59", onArtFill: "253 245 242" } },
+      { id: "noir-gold", name: "Noir & Gold", dark: true, palette: { primaryLight: "225 201 152", primary: "217 188 126", primaryDeep: "187 162 108", accentLight: "222 196 141", accent: "200 173 116", accentDeep: "163 141 94", ivory: "34 32 30", ivoryDeep: "44 42 40", champagne: "53 51 49", sand: "44 42 40", paper: "20 18 16", wash: "79 69 49", ink: "245 233 212", inkSoft: "214 196 168", onArt: "110 75 46", onArtFill: "251 243 226" } },
+    ],
+  },
+  {
+    id: "nikah",
+    name: "Noor — Nikah",
+    tagline: "A Mughal-inspired nikah — mehrab arches, lanterns and a crescent moon.",
+    tier: "Signature",
+    tags: ["Nikah", "Muslim"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "mughal_mehrab_arch_frame_dark_burgundy", ratio: "765/1000", box: [20, 38, 60, 46], shape: "tall", nameCqw: 17, onDark: true }, hang: "mughal_fanoos_crescent_cream", feet: ["nikah_attar_dates_dry_fruit_tray", "nikah_arsi_mushaf_signing_tray"], garland: "white_floral_olive_foliage_divider_dark", corner: "corner_ornament_mughal_burgundy_gold", figures: { bride: "bride_muslim_nikah_gharara_veil", groom: "groom_muslim_nikah_black_velvet_achkan" }, symbols: null, flowers: ROSE_FLOWERS, closing: ["nikah_attar_dates_dry_fruit_tray", "mughal_fanoos_crescent_cream", "nikah_arsi_mushaf_signing_tray"], eventArt: { haldi: ["mehendi_bride_friends"], rings: ["nikah_candlelit_mughal_stage"], vivah: ["nikah_dulha_dulhan", "nikah_arsi_mushaf_signing_tray"] }, pillars: ["nikah_attar_dates_dry_fruit_tray", "mughal_fanoos_crescent_cream", "nikah_arsi_mushaf_signing_tray"], layout: { opening: "card", countdown: "arches", events: "tiles", family: "medallions", skin: "mughal" } },
+    colors: [
+      { id: "ivory-noor", name: "Ivory Noor", dark: false, palette: { primaryLight: "138 42 64", primary: "110 26 46", primaryDeep: "78 16 32", accentLight: "228 199 136", accent: "196 158 82", accentDeep: "148 116 44", ivory: "255 251 243", ivoryDeep: "245 232 214", champagne: "242 226 204", sand: "234 218 202", paper: "250 243 232", wash: "233 207 160", ink: "58 32 38", inkSoft: "110 82 88", onArt: "110 26 46", onArtFill: "255 251 243" } },
+      { id: "burgundy-noor", name: "Burgundy Noor", dark: true, palette: { primaryLight: "242 215 160", primary: "230 196 130", primaryDeep: "201 165 94", accentLight: "235 208 154", accent: "205 168 98", accentDeep: "168 134 62", ivory: "58 14 26", ivoryDeep: "72 20 35", champagne: "84 26 43", sand: "72 20 35", paper: "41 8 18", wash: "122 30 54", ink: "246 232 214", inkSoft: "217 195 168", onArt: "110 26 46", onArtFill: "255 251 243" } },
+      { id: "emerald-noor", name: "Emerald Noor", dark: true, palette: { primaryLight: "239 214 156", primary: "226 196 126", primaryDeep: "196 163 90", accentLight: "232 206 150", accent: "200 166 94", accentDeep: "162 132 60", ivory: "14 46 37", ivoryDeep: "19 58 47", champagne: "24 70 58", sand: "19 58 47", paper: "8 33 26", wash: "30 90 71", ink: "238 233 214", inkSoft: "198 190 160", onArt: "30 86 49", onArtFill: "255 251 243" } },
+    ],
+  },
+  {
+    id: "ever-after",
+    name: "Ever After",
+    tagline: "A garden wedding — a ribboned crest, roses and soft dusty blue.",
+    tier: "Premium",
+    tags: ["Christian", "Garden"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "oval_bow_crest_frame_cream_blank", ratio: "760/1000", box: [22, 32, 56, 46], shape: "tall", nameCqw: 17 }, hang: null, toran: "festoon_string_lights_cream", feet: ["rose_floral_bouquet", "rose_floral_bouquet"], garland: "floral_garland_swag", corner: "corner_ornament_ivory_blush_floral", symbols: null, flowers: ["single_pink_rose_drop_asset", "single_ivory_rose_bud_drop_asset", "single_mogra_jasmine_drop_asset"], closing: ["rose_floral_bouquet", "wedding_rings_florals", "rose_floral_bouquet"], eventArt: { haldi: ["banquet_dinner_table_line_art"], rings: ["wedding_rings_florals"], vivah: ["modern_wedding_venue_glass_pavilion_terrace", "wedding_bells_bow_gold"] }, pillars: ["wedding_rings_florals", "cross_olive_wreath_gold", "wedding_bells_bow_gold"], layout: { opening: "card", countdown: "circles", events: "timeline", family: "names", skin: "garden" } },
+    colors: [
+      { id: "dusty-blue", name: "Dusty Blue", dark: false, palette: { primaryLight: "98 120 144", primary: "63 90 120", primaryDeep: "44 63 84", accentLight: "205 184 145", accent: "184 154 98", accentDeep: "138 116 74", ivory: "248 250 252", ivoryDeep: "236 233 224", champagne: "230 223 209", sand: "234 229 218", paper: "242 241 238", wash: "216 202 175", ink: "24 34 46", inkSoft: "78 87 97", onArt: "63 90 120", onArtFill: "248 250 252" } },
+      { id: "blush", name: "Blush", dark: false, palette: { primaryLight: "173 111 123", primary: "155 79 94", primaryDeep: "108 55 66", accentLight: "211 188 151", accent: "192 160 106", accentDeep: "144 120 80", ivory: "255 248 246", ivoryDeep: "244 232 221", champagne: "237 223 207", sand: "241 229 215", paper: "249 240 233", wash: "224 204 176", ink: "59 30 36", inkSoft: "109 83 88", onArt: "155 79 94", onArtFill: "255 248 246" } },
+      { id: "twilight", name: "Twilight", dark: true, palette: { primaryLight: "227 206 165", primary: "220 194 142", primaryDeep: "189 167 122", accentLight: "224 201 156", accent: "202 178 131", accentDeep: "165 146 106", ivory: "34 41 51", ivoryDeep: "44 50 60", champagne: "53 59 68", sand: "44 50 60", paper: "20 27 38", wash: "80 77 69", ink: "245 233 212", inkSoft: "214 196 168", onArt: "63 90 120", onArtFill: "251 243 226" } },
+    ],
+  },
+  {
+    id: "royal-peacock",
+    name: "Royal Peacock",
+    tagline: "Rajasthani jharokhas and peacock blues with antique gold.",
+    tier: "Premium",
+    tags: ["Hindu", "Royal"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "jharokha_arch_window", ratio: "728/1100", box: [31.1, 33.7, 37.6, 37.4], shape: "tall", round: false, fill: true, nameCqw: 23 }, hang: null, toran: "royal_peacock_pair_scroll", feet: ["bridal_chhatri_umbrella", "sindoor_box_bridal_bangles"], garland: "royal_peacock_pair_scroll", corner: "corner_ornament_emerald_peacock_gold", onArt: true, layout: { opening: "gate", countdown: "panels", events: "timeline", family: "medallions", skin: "regal" } },
+    colors: [
+      { id: "peacock-teal", name: "Peacock Teal", dark: false, palette: { primaryLight: "26 104 124", primary: "15 76 92", primaryDeep: "8 50 64", accentLight: "226 196 116", accent: "201 162 39", accentDeep: "150 116 20", ivory: "250 247 238", ivoryDeep: "222 230 222", champagne: "226 232 214", sand: "214 222 208", paper: "234 240 234", wash: "176 210 200", ink: "26 44 50", inkSoft: "76 96 100", onArt: "15 76 92", onArtFill: "250 247 238" } },
+      { id: "midnight-peacock", name: "Midnight Peacock", dark: true, palette: { primaryLight: "240 217 152", primary: "230 200 115", primaryDeep: "200 168 78", accentLight: "230 202 134", accent: "205 169 79", accentDeep: "160 131 48", ivory: "11 46 58", ivoryDeep: "16 58 72", champagne: "20 69 86", sand: "16 58 72", paper: "6 32 42", wash: "27 92 110", ink: "237 238 228", inkSoft: "191 202 196", onArt: "15 76 92", onArtFill: "250 247 238" } },
+      { id: "royal-jade", name: "Royal Jade", dark: false, palette: { primaryLight: "46 122 98", primary: "31 94 74", primaryDeep: "20 63 50", accentLight: "224 199 126", accent: "194 160 70", accentDeep: "142 116 38", ivory: "251 250 242", ivoryDeep: "226 235 223", champagne: "228 235 216", sand: "216 226 210", paper: "238 243 234", wash: "191 216 200", ink: "30 48 42", inkSoft: "90 110 102", onArt: "31 94 74", onArtFill: "251 250 242" } },
+    ],
+  },
+  {
+    id: "haldi-marigold",
+    name: "Haldi Marigold",
+    tagline: "Sunny turmeric yellow, marigold torans and a haldi-ready mood.",
+    tier: "Premium",
+    tags: ["Hindu", "Haldi & Mehendi"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "floral_rangoli_mandala", ratio: "991/976", box: [27, 27, 46, 46], shape: "square", round: true, fill: true, nameCqw: 19 }, onArt: true, hang: null, toran: "marigold_mango_leaf_toran", feet: ["haldi_couple_umbrella", "mehendi_bride_friends"], garland: "hanging_marigold_corner_garlands", corner: "corner_ornament_haldi_marigold_bells", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, eventArt: { haldi: ["haldi_couple_umbrella"], rings: ["mehendi_bride_friends"], vivah: ["dulha_dulhan_varmala"] }, layout: { opening: "card", countdown: "circles", events: "timeline", family: "medallions", skin: "festive" } },
+    colors: [
+      { id: "sunshine", name: "Sunshine", dark: false, palette: { primaryLight: "196 84 28", primary: "168 62 14", primaryDeep: "120 42 8", accentLight: "240 196 92", accent: "222 150 20", accentDeep: "170 108 8", ivory: "255 248 226", ivoryDeep: "252 228 160", champagne: "250 222 150", sand: "240 214 160", paper: "253 238 190", wash: "250 200 90", ink: "70 40 18", inkSoft: "120 78 40", onArt: "168 62 14", onArtFill: "255 248 226" } },
+      { id: "marigold-dusk", name: "Marigold Dusk", dark: true, palette: { primaryLight: "247 199 102", primary: "242 179 61", primaryDeep: "217 150 30", accentLight: "240 199 122", accent: "224 163 58", accentDeep: "184 122 24", ivory: "58 29 8", ivoryDeep: "71 36 11", champagne: "82 41 13", sand: "71 36 11", paper: "43 21 5", wash: "138 74 16", ink: "252 235 208", inkSoft: "224 197 158", onArt: "168 62 14", onArtFill: "255 248 226" } },
+      { id: "mango-leaf", name: "Mango Leaf", dark: false, palette: { primaryLight: "85 127 44", primary: "63 107 30", primaryDeep: "42 74 18", accentLight: "237 198 106", accent: "212 154 30", accentDeep: "156 111 14", ivory: "255 251 234", ivoryDeep: "242 235 192", champagne: "239 230 180", sand: "230 221 178", paper: "247 240 204", wash: "220 210 122", ink: "46 58 28", inkSoft: "94 106 68", onArt: "63 107 30", onArtFill: "255 251 234" } },
+    ],
+  },
+  {
+    id: "garden-pastel",
+    name: "Garden Reception",
+    tagline: "A garden reception — a floral arch, a tufted sofa and soft festoon lights.",
+    tier: "Premium",
+    tags: ["Reception", "Modern"],
+    placeholder: false,
+    art: { frame: { kind: "below", art: "reception_floral_arch_tufted_sofa", ratio: "942/852" }, hang: null, toran: "festoon_string_lights_cream", feet: ["rose_floral_bouquet", "rose_floral_bouquet"], garland: "floral_garland_swag", corner: "corner_ornament_ivory_blush_floral", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, eventArt: { haldi: ["mehendi_bride_friends"], rings: ["reception_couple_on_sofa_floral_arch"], vivah: ["dulha_dulhan_varmala"] }, layout: { opening: "card", countdown: "circles", events: "tiles", family: "medallions", skin: "garden" } },
+    colors: [
+      { id: "blush", name: "Blush Garden", dark: false, palette: { primaryLight: "176 98 118", primary: "150 72 94", primaryDeep: "108 46 64", accentLight: "222 200 170", accent: "190 160 120", accentDeep: "140 112 76", ivory: "255 251 250", ivoryDeep: "246 230 228", champagne: "244 226 220", sand: "236 222 216", paper: "251 243 241", wash: "244 214 212", ink: "60 44 48", inkSoft: "112 92 96", onArt: "150 72 94", onArtFill: "255 251 250" } },
+      { id: "lavender", name: "Lavender", dark: false, palette: { primaryLight: "132 102 166", primary: "106 76 140", primaryDeep: "75 51 102", accentLight: "220 203 174", accent: "185 160 122", accentDeep: "138 116 82", ivory: "253 251 255", ivoryDeep: "236 228 244", champagne: "238 230 242", sand: "226 218 234", paper: "246 241 250", wash: "220 205 235", ink: "52 40 62", inkSoft: "110 98 120", onArt: "106 76 140", onArtFill: "253 251 255" } },
+      { id: "wine-rose-night", name: "Wine Rose Night", dark: true, palette: { primaryLight: "247 214 218", primary: "240 194 200", primaryDeep: "217 160 168", accentLight: "235 207 166", accent: "215 176 124", accentDeep: "174 134 84", ivory: "58 20 34", ivoryDeep: "71 25 42", champagne: "84 30 50", sand: "71 25 42", paper: "42 14 24", wash: "122 42 68", ink: "248 232 234", inkSoft: "217 192 196", onArt: "138 46 74", onArtFill: "255 251 250" } },
+    ],
+  },
+  {
+    id: "destination",
+    name: "Destination",
+    tagline: "A destination wedding — painted hills, a winding road and a vintage car.",
+    tier: "Premium",
+    tags: ["Modern", "Destination"],
+    placeholder: false,
+    art: { frame: { kind: "below", art: "rihla_style_vintage_car_painted_hills", ratio: "768/1376", photo: true }, hang: null, feet: null, garland: null, corner: "corner_ornament_ivory_blush_floral", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, eventArt: { haldi: ["mehendi_bride_friends"], rings: ["sangeet_couple_dholak_dancers"], vivah: ["reception_couple_on_sofa_floral_arch"] }, layout: { opening: "card", countdown: "minimal", events: "timeline", family: "names", skin: "postcard" } },
+    colors: [
+      { id: "riviera", name: "Riviera", dark: false, palette: { primaryLight: "62 114 102", primary: "47 93 80", primaryDeep: "30 64 54", accentLight: "220 199 154", accent: "194 162 106", accentDeep: "142 116 68", ivory: "255 253 248", ivoryDeep: "238 241 232", champagne: "236 235 221", sand: "226 228 214", paper: "247 245 238", wash: "207 224 212", ink: "35 48 44", inkSoft: "90 104 98", onArt: "47 93 80", onArtFill: "255 253 248" } },
+      { id: "terracotta", name: "Terracotta", dark: false, palette: { primaryLight: "194 100 62", primary: "168 79 44", primaryDeep: "122 58 30", accentLight: "232 200 144", accent: "201 158 94", accentDeep: "152 116 58", ivory: "255 250 244", ivoryDeep: "246 230 216", champagne: "242 221 204", sand: "234 216 202", paper: "251 241 231", wash: "239 201 168", ink: "58 38 28", inkSoft: "110 84 70", onArt: "168 79 44", onArtFill: "255 250 244" } },
+      { id: "dusk", name: "Dusk", dark: true, palette: { primaryLight: "242 207 168", primary: "232 185 140", primaryDeep: "201 154 108", accentLight: "235 205 168", accent: "208 168 120", accentDeep: "168 132 90", ivory: "36 30 48", ivoryDeep: "46 38 60", champagne: "54 45 70", sand: "46 38 60", paper: "24 20 31", wash: "74 58 92", ink: "239 230 234", inkSoft: "194 182 194", onArt: "46 38 60", onArtFill: "255 253 248" } },
+    ],
+  },
+  {
+    id: "minimal-ivory",
+    name: "Minimal Ivory",
+    tagline: "Calm, modern and airy — just your names, beautifully set.",
+    tier: "Premium",
+    tags: ["Modern"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_gold_filigree_bracket", layout: { opening: "minimal", countdown: "minimal", events: "list", family: "names", skin: "minimal" } },
+    colors: [
+      { id: "sage", name: "Sage", dark: false, palette: { primaryLight: "96 116 98", primary: "70 88 74", primaryDeep: "46 60 50", accentLight: "212 198 164", accent: "176 158 116", accentDeep: "130 114 80", ivory: "253 252 248", ivoryDeep: "236 232 220", champagne: "236 230 214", sand: "226 220 204", paper: "246 244 238", wash: "226 220 200", ink: "44 48 44", inkSoft: "104 108 100", onArt: "70 88 74", onArtFill: "253 252 248" } },
+      { id: "blush", name: "Blush", dark: false, palette: { primaryLight: "163 100 114", primary: "138 76 88", primaryDeep: "100 53 66", accentLight: "224 203 174", accent: "194 162 126", accentDeep: "142 114 84", ivory: "255 252 251", ivoryDeep: "243 230 230", champagne: "242 228 224", sand: "234 219 216", paper: "250 244 242", wash: "238 214 214", ink: "58 44 48", inkSoft: "122 106 110", onArt: "138 76 88", onArtFill: "255 252 251" } },
+      { id: "charcoal-night", name: "Charcoal Night", dark: true, palette: { primaryLight: "240 226 192", primary: "230 211 168", primaryDeep: "200 178 130", accentLight: "227 211 176", accent: "201 180 138", accentDeep: "156 136 98", ivory: "31 33 35", ivoryDeep: "42 44 47", champagne: "48 51 54", sand: "42 44 47", paper: "20 21 22", wash: "58 61 64", ink: "237 234 227", inkSoft: "189 184 174", onArt: "58 61 64", onArtFill: "253 252 248" } },
+      { id: "midnight-navy", name: "Midnight Navy", dark: true, palette: { primaryLight: "240 220 170", primary: "229 201 138", primaryDeep: "200 168 102", accentLight: "228 205 156", accent: "201 170 108", accentDeep: "158 132 74", ivory: "21 32 58", ivoryDeep: "28 42 72", champagne: "34 50 84", sand: "28 42 72", paper: "13 21 38", wash: "44 66 112", ink: "238 232 218", inkSoft: "191 183 166", onArt: "28 42 72", onArtFill: "253 252 248" } },
+    ],
+  },
+];
+
+export const themeById = (id: string) => themes.find((t) => t.id === id);
+
+/** a theme's colour option by id (falls back to its default) */
+export const colorOf = (t: Theme, id?: string | null) => t.colors.find((c) => c.id === id) ?? t.colors[0];
+
+/** "#rrggbb" of a palette entry, for swatches */
+export const hex = (rgb: string) => "#" + rgb.split(" ").map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+
+/** CSS variables for one colour option, applied on the invitation's root element. */
+export function themeVars(c: ThemeColor): Record<string, string> {
+  const p = c.palette;
+  return {
+    "--c-maroon-light": p.primaryLight,
+    "--c-maroon": p.primary,
+    "--c-maroon-deep": p.primaryDeep,
+    "--c-gold-light": p.accentLight,
+    "--c-gold": p.accent,
+    "--c-gold-deep": p.accentDeep,
+    "--c-ivory": p.ivory,
+    "--c-ivory-deep": p.ivoryDeep,
+    "--c-champagne": p.champagne,
+    "--c-sand": p.sand,
+    "--c-paper": p.paper,
+    "--c-wash": p.wash,
+    "--c-ink": p.ink,
+    "--c-ink-soft": p.inkSoft,
+    "--c-on-art": p.onArt,
+    "--c-on-art-fill": p.onArtFill,
+  };
+}
+
+export const flowersOf = (t: Theme) => t.art.flowers ?? DEFAULT_FLOWERS;
+export const DEFAULT_CLOSING: [ArtName, ArtName, ArtName] = ["shagun_thali_with_coconut_pan", "mangal_kalash", "indian_sweets_mithai_platter"];
+
+/** every theme × colour, for the gallery */
+export const allDesigns = themes.flatMap((t) => t.colors.map((c) => ({ theme: t, color: c })));

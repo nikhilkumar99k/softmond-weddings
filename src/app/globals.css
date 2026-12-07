@@ -1,0 +1,321 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  /* default palette = Royal Palace; each invitation overrides these (src/lib/themes.ts) */
+  --c-maroon-light: 155 45 60;
+  --c-maroon: 122 31 43;
+  --c-maroon-deep: 86 20 32;
+  --c-gold-light: 217 190 136;
+  --c-gold: 184 146 90;
+  --c-gold-deep: 140 106 50;
+  --c-ivory: 251 243 226;
+  --c-ivory-deep: 238 219 180;
+  --c-champagne: 238 217 174;
+  --c-sand: 230 213 181;
+  --c-paper: 245 233 208;
+  --c-wash: 236 204 140;
+  --c-ink: 59 42 32;
+  --c-ink-soft: 107 86 70;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+
+/* ---------- textures: handmade paper, buti print, jaali lattice ---------- */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.85%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .085 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23n%29%27/%3E%3C/svg%3E");
+  --fibers: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27420%27 height=%27420%27%3E%3Cfilter id=%27f%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.008 .22%27 numOctaves=%272%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .07 -.012%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23f%29%27/%3E%3C/svg%3E");
+  --buti: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2776%27 height=%2776%27%3E%3Cg transform=%27translate%2819 19%29%27 fill=%27%23B8925A%27 fill-opacity=%270.15%27%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%280%29%27/%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%2845%29%27/%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%2890%29%27/%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%28135%29%27/%3E%3Ccircle r=%271.5%27 fill=%27%23C9A46A%27 fill-opacity=%270.3%27/%3E%3C/g%3E%3Cg transform=%27translate%2857 57%29%27 fill=%27%23E3A23A%27 fill-opacity=%270.14%27%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%280%29%27/%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%2845%29%27/%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%2890%29%27/%3E%3Cellipse cx=%270%27 cy=%270%27 rx=%271.6%27 ry=%275.4%27 transform=%27rotate%28135%29%27/%3E%3Ccircle r=%271.5%27 fill=%27%23C4501F%27 fill-opacity=%270.28%27/%3E%3C/g%3E%3Cg fill=%27%239B2335%27 fill-opacity=%27.16%27%3E%3Ccircle cx=%2757%27 cy=%2719%27 r=%271.2%27/%3E%3Ccircle cx=%2719%27 cy=%2757%27 r=%271.2%27/%3E%3C/g%3E%3C/svg%3E");
+  --jaali: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2748%27 height=%2748%27%3E%3Cg fill=%27none%27 stroke=%27%23B8925A%27 stroke-opacity=%27.14%27 stroke-width=%27.8%27%3E%3Ccircle cx=%270%27 cy=%270%27 r=%2724%27/%3E%3Ccircle cx=%2748%27 cy=%270%27 r=%2724%27/%3E%3Ccircle cx=%270%27 cy=%2748%27 r=%2724%27/%3E%3Ccircle cx=%2748%27 cy=%2748%27 r=%2724%27/%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%2724%27/%3E%3C/g%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%271.4%27 fill=%27%23B8925A%27 fill-opacity=%27.2%27/%3E%3C/svg%3E");
+}
+
+body,
+.theme-root {
+  background-color: rgb(var(--c-paper));
+  color: rgb(var(--c-ink));
+  /* handmade paper: soft warm wash + fibres + fine grain */
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%, rgb(var(--c-wash) / 0.55), transparent 70%),
+    var(--fibers),
+    var(--grain);
+  overflow-x: hidden;
+  /* clip, not hidden, where supported: no sideways scroll, and sticky bars still stick to the screen */
+  overflow-x: clip;
+}
+
+/* ---------- English / Hindi ---------- */
+html:not([lang="hi"]) .lang-hi,
+html[lang="hi"] .lang-en {
+  display: none !important;
+}
+/* Devanagari must not be letter-spaced (it breaks the shirorekha line) */
+html[lang="hi"] body * {
+  letter-spacing: normal !important;
+}
+html[lang="hi"] .font-script {
+  line-height: 1.35;
+}
+/* Devanagari reads small at label sizes — enlarge Hindi in labels, buttons and menu */
+html[lang="hi"] .eyebrow .lang-hi,
+html[lang="hi"] .eyebrow.lang-hi,
+html[lang="hi"] .font-display .lang-hi,
+html[lang="hi"] .btn .lang-hi,
+html[lang="hi"] .btn-primary .lang-hi,
+html[lang="hi"] .btn-outline .lang-hi {
+  font-size: 1.22em;
+}
+
+section[id] {
+  scroll-margin-top: 72px;
+}
+
+::selection {
+  background: #efc9c3;
+  color: #561420;
+}
+
+@layer components {
+  /* small gold flower (buti) print on paper */
+  .texture-buti {
+    background-image: var(--buti), var(--fibers), var(--grain);
+    background-size: 76px 76px, 420px 420px, 180px 180px;
+  }
+  /* interlocking jaali lattice on paper */
+  .texture-jaali {
+    background-image: var(--jaali), var(--fibers), var(--grain);
+    background-size: 48px 48px, 420px 420px, 180px 180px;
+  }
+  /* gold double rule with a centre diamond at the top of a section */
+  /* the rule runs only between the corner ornaments — never through them */
+  .ornate-top::before {
+    content: "";
+    position: absolute;
+    left: calc(7rem + 12px);
+    right: calc(7rem + 12px);
+    top: 12px;
+    height: 5px;
+    border-top: 1px solid rgba(155, 35, 53, 0.35);
+    border-bottom: 1px solid rgba(184, 146, 90, 0.25);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+  @media (min-width: 640px) {
+    .ornate-top::before {
+      left: calc(10rem + 16px);
+      right: calc(10rem + 16px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .ornate-top::before {
+      left: calc(12rem + 24px);
+      right: calc(12rem + 24px);
+    }
+  }
+  .ornate-top::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+    transform: translateX(-50%);
+    background: center / contain no-repeat;
+    background-image: var(--flower, url("/art/single_marigold_flower_drop_asset.webp"));
+    filter: drop-shadow(0 2px 3px rgba(150, 80, 10, 0.25));
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .gold-text {
+    background: linear-gradient(100deg, #8c6a32 0%, #c9a46a 30%, #e9d3a1 50%, #b8925a 70%, #8c6a32 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .font-script {
+    font-weight: 400;
+    line-height: 1.15;
+  }
+  .eyebrow {
+    @apply font-display text-xs font-normal uppercase tracking-[0.28em] text-maroon-light sm:text-[0.8rem];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-display text-[0.8rem] font-normal uppercase tracking-[0.2em] transition duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-maroon text-ivory shadow-soft hover:bg-maroon-deep hover:-translate-y-0.5;
+  }
+  .btn-outline {
+    @apply btn border border-gold/70 bg-ivory/70 text-maroon hover:border-maroon hover:bg-ivory hover:-translate-y-0.5;
+  }
+  .ornate-card {
+    @apply relative rounded-[1.75rem] border border-gold/40 bg-ivory/90 shadow-card;
+    background-image: radial-gradient(120% 80% at 50% 0%, rgb(var(--c-ivory) / 0.97), rgb(var(--c-champagne) / 0.72)), var(--grain);
+  }
+  .ornate-card::before {
+    content: "";
+    @apply pointer-events-none absolute inset-[7px] rounded-[1.35rem] border border-gold/25;
+  }
+  .field {
+    @apply w-full rounded-xl border border-sand bg-white/70 px-4 py-3 font-serif text-lg text-ink placeholder:text-ink-soft/50 transition focus:border-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/30;
+  }
+  .label {
+    @apply mb-1.5 block font-display text-xs uppercase tracking-[0.2em] text-gold-deep;
+  }
+}
+
+/* falling flowers */
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -10vh, 0); opacity: 0; }
+  6% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translate3d(0, 108vh, 0); opacity: 0; }
+}
+@keyframes petal-sway {
+  from { transform: translateX(calc(var(--sway) * -1)); }
+  to { transform: translateX(var(--sway)); }
+}
+@keyframes petal-tumble {
+  from { transform: rotate3d(var(--rx), var(--ry), 1, 0deg); }
+  to { transform: rotate3d(var(--rx), var(--ry), 1, 360deg); }
+}
+.petal-fall { animation: petal-fall linear infinite; will-change: transform; }
+.petal-sway { animation: petal-sway ease-in-out infinite alternate; }
+.petal-tumble { animation: petal-tumble linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* maroon lettering with a gold glint that sweeps across now and then */
+.text-shine {
+  background: linear-gradient(105deg, rgb(var(--c-maroon)) 0%, rgb(var(--c-maroon)) 42%, rgb(var(--c-gold-deep)) 47%, rgb(var(--c-gold-light)) 50%, rgb(var(--c-gold-deep)) 53%, rgb(var(--c-maroon)) 58%, rgb(var(--c-maroon)) 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 6s ease-in-out 1.6s infinite;
+}
+@keyframes text-shine {
+  0% { background-position: 100% 0; }
+  45%, 100% { background-position: 0% 0; }
+}
+
+/* Softmond shop pages (landing, order, policies): a light wedding look — sindoor red, gold and soft haldi yellow */
+.site-theme {
+  --c-maroon-light: 184 44 52;
+  --c-maroon: 158 27 36;
+  --c-maroon-deep: 116 16 24;
+  --c-gold-light: 232 200 120;
+  --c-gold: 201 154 58;
+  --c-gold-deep: 154 112 32;
+  --c-ivory: 255 251 239;
+  --c-ivory-deep: 251 240 206;
+  --c-champagne: 248 231 184;
+  --c-sand: 241 225 184;
+  --c-paper: 255 246 220;
+  --c-wash: 246 213 126;
+  --c-ink: 58 31 20;
+  --c-ink-soft: 110 78 58;
+  --c-on-art: 122 31 43;
+  --c-on-art-fill: 251 243 226;
+}
+
+/* ---------- invitation skins: each theme presents itself differently (layout.skin in src/lib/themes.ts) ---------- */
+
+/* Minimal Ivory — quiet and clean: no ornaments, no textures, serif type, hairlines */
+[data-skin="minimal"] .deco { display: none !important; }
+[data-skin="minimal"] .hosts-plain { display: block !important; }
+[data-skin="minimal"] .texture-buti,
+[data-skin="minimal"] .texture-jaali { background-image: none !important; }
+[data-skin="minimal"].theme-root { background-image: none; }
+[data-skin="minimal"] .ornate-top::before,
+[data-skin="minimal"] .ornate-top::after { display: none; }
+[data-skin="minimal"] .font-script { font-family: var(--font-serif), var(--font-deva), serif; letter-spacing: 0.02em; }
+[data-skin="minimal"] .ornate-card { border-radius: 2px; background: rgb(var(--c-ivory)); box-shadow: none; border-color: rgb(var(--c-gold) / 0.35); }
+[data-skin="minimal"] .ornate-card::before { display: none; }
+[data-skin="minimal"] .eyebrow { color: rgb(var(--c-ink-soft)); letter-spacing: 0.4em; }
+[data-skin="minimal"] img.gold-divider { opacity: 0; height: 1px !important; background: rgb(var(--c-gold)); }
+[data-skin="minimal"] .btn-primary { border-radius: 2px; }
+[data-skin="minimal"] .btn-outline { border-radius: 2px; }
+
+/* Haldi Marigold — festive and round: dashed marigold borders, pill shapes */
+[data-skin="festive"] .ornate-card { border-radius: 2rem; border: 1.5px dashed rgb(var(--c-gold) / 0.8); }
+[data-skin="festive"] .ornate-card::before { border-radius: 1.6rem; border-style: dotted; }
+
+/* South Indian Temple — temple doorways: pointed tops, double borders, a red band */
+[data-skin="temple"] .ornate-card { border-radius: 0.5rem; border-top: 4px solid rgb(var(--c-maroon)); box-shadow: 0 0 0 4px rgb(var(--c-ivory)), 0 0 0 5px rgb(var(--c-gold) / 0.6), 0 18px 40px -24px rgba(0, 0, 0, 0.35); }
+[data-skin="temple"] .ornate-card::before { border-radius: 0.3rem; }
+
+/* Royal Peacock — regal: sharp corners and a double gold frame */
+[data-skin="regal"] .ornate-card { border-radius: 2px; outline: 1px solid rgb(var(--c-gold) / 0.55); outline-offset: -8px; }
+[data-skin="regal"] .ornate-card::before { display: none; }
+[data-skin="regal"] .btn-primary,
+[data-skin="regal"] .btn-outline { border-radius: 2px; }
+
+/* Garden Pastel — soft and airy: very round, no borders, gentle shadows */
+[data-skin="garden"] .ornate-card { border-radius: 2.5rem; border-color: transparent; box-shadow: 0 24px 50px -30px rgb(var(--c-maroon) / 0.35); }
+[data-skin="garden"] .ornate-card::before { display: none; }
+[data-skin="garden"] .texture-jaali { background-image: none; }
+
+/* dark colour options: accents that sit on the (now light) hashtag card switch to the deep "on art" colour */
+[data-dark] .on-card-accent {
+  color: rgb(var(--c-on-art)) !important;
+}
+[data-dark] .on-card-text {
+  color: rgb(var(--c-on-art) / 0.85);
+}
+
+/* Varmala — crimson: a deep red band on top of every card */
+[data-skin="crimson"] .ornate-card { border-radius: 1rem; border-top: 5px solid rgb(var(--c-maroon)); }
+[data-skin="crimson"] .ornate-card::before { border-radius: 0.7rem; }
+
+/* Kasavu — Kerala saree: cream cards with a gold double border along the bottom */
+[data-skin="kasavu"] .ornate-card { border-radius: 0.75rem; border-color: rgb(var(--c-gold) / 0.5); box-shadow: inset 0 -6px 0 rgb(var(--c-gold) / 0.85), inset 0 -10px 0 rgb(var(--c-ivory)), inset 0 -12px 0 rgb(var(--c-gold) / 0.6), 0 18px 40px -26px rgba(0, 0, 0, 0.35); }
+[data-skin="kasavu"] .ornate-card::before { display: none; }
+[data-skin="kasavu"] .texture-buti { background-image: none; }
+
+/* Noor — Mughal: cards with an arched (mehrab) top */
+[data-skin="mughal"] .ornate-card { border-radius: 48% 48% 1rem 1rem / 9rem 9rem 1rem 1rem; padding-top: 2.5rem; }
+[data-skin="mughal"] .ornate-card::before { border-radius: 48% 48% 0.75rem 0.75rem / 8.5rem 8.5rem 0.75rem 0.75rem; }
+[data-skin="mughal"] .texture-buti { background-image: var(--jaali), var(--fibers), var(--grain); }
+
+/* Midnight Soirée — glassy cards with a hairline gold edge */
+[data-skin="midnight"] .ornate-card { border-radius: 1.25rem; background: rgb(var(--c-ivory) / 0.72); backdrop-filter: blur(6px); border-color: rgb(var(--c-gold) / 0.45); }
+[data-skin="midnight"] .ornate-card::before { display: none; }
+[data-skin="midnight"] .texture-jaali,
+[data-skin="midnight"] .texture-buti { background-image: radial-gradient(rgb(var(--c-gold) / 0.25) 1px, transparent 1.5px); background-size: 34px 34px; }
+
+/* Destination — postcards: white cards, a stamp-like dashed inner edge, a slight tilt */
+[data-skin="postcard"] .ornate-card { border-radius: 4px; background: rgb(var(--c-ivory)); box-shadow: 0 20px 40px -26px rgba(0, 0, 0, 0.45); }
+[data-skin="postcard"] .ornate-card::before { border-radius: 2px; border-style: dashed; border-color: rgb(var(--c-gold) / 0.55); }
+[data-skin="postcard"] .texture-buti,
+[data-skin="postcard"] .texture-jaali { background-image: none; }
+
+/* landing: the gliding strip of templates */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-rev {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
