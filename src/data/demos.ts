@@ -1,5 +1,5 @@
 import type { ThemeId, Venue, Wedding } from "@/lib/types";
-import { makeWedding } from "./make";
+import { makeWedding, type WeddingInput } from "./make";
 
 /**
  * Demo invitations for the theme gallery. Every name, number and address here is made up.
@@ -26,8 +26,9 @@ const circles = (welcome: string, welcomeHi: string, phone: string, elders: [str
   { english: "With Affection", englishHi: "स्नेह सहित", hindi: "स्नेहाकांक्षी", names: [kids[0]], namesHi: [kids[1]] },
 ];
 
-export const demos: Record<ThemeId, Wedding> = {
-  "royal-palace": makeWedding({
+/** the short descriptions behind every demo (the order form's live preview fills its empty fields from these) */
+export const demoInputs: Record<ThemeId, WeddingInput> = {
+  "royal-palace": {
     slug: "demo/royal-palace",
     theme: "royal-palace",
     first: "groom",
@@ -51,9 +52,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "ring-sangeet", date: "2027-11-20", start: "17:00", venue: "palace" },
       { kind: "wedding", date: "2027-11-21", start: "19:00", venue: "palace" },
     ],
-  }),
+  },
 
-  "haldi-marigold": makeWedding({
+  "haldi-marigold": {
     slug: "demo/haldi-marigold",
     theme: "haldi-marigold",
     first: "groom",
@@ -73,9 +74,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "sangeet", date: "2027-12-04", start: "18:30", venue: "lawns" },
       { kind: "wedding", date: "2027-12-05", start: "11:30", venue: "lawns" },
     ],
-  }),
+  },
 
-  "south-temple": makeWedding({
+  "south-temple": {
     slug: "demo/south-temple",
     theme: "south-temple",
     first: "groom",
@@ -93,9 +94,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "nalangu", date: "2028-01-26", start: "18:00", venue: "mandapam" },
       { kind: "muhurtham", date: "2028-01-27", start: "07:30", venue: "mandapam" },
     ],
-  }),
+  },
 
-  "minimal-ivory": makeWedding({
+  "minimal-ivory": {
     slug: "demo/minimal-ivory",
     theme: "minimal-ivory",
     first: "bride",
@@ -114,9 +115,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "wedding", date: "2028-02-12", start: "17:30", venue: "beach" },
       { kind: "reception", date: "2028-02-12", start: "20:30", venue: "beach" },
     ],
-  }),
+  },
 
-  "royal-peacock": makeWedding({
+  "royal-peacock": {
     slug: "demo/royal-peacock",
     theme: "royal-peacock",
     first: "groom",
@@ -137,9 +138,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "sangeet", date: "2028-02-24", start: "19:30", venue: "haveli" },
       { kind: "wedding", date: "2028-02-25", start: "20:00", venue: "haveli" },
     ],
-  }),
+  },
 
-  "garden-pastel": makeWedding({
+  "garden-pastel": {
     slug: "demo/garden-pastel",
     theme: "garden-pastel",
     first: "groom",
@@ -159,9 +160,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "ring-sangeet", date: "2028-03-10", start: "18:00", venue: "garden" },
       { kind: "wedding", date: "2028-03-11", start: "19:30", venue: "garden" },
     ],
-  }),
+  },
 
-  varmala: makeWedding({
+  varmala: {
     slug: "demo/varmala",
     theme: "varmala",
     first: "groom",
@@ -182,9 +183,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "sangeet", date: "2027-11-25", start: "19:00", venue: "farm" },
       { kind: "wedding", date: "2027-11-26", start: "20:00", venue: "farm" },
     ],
-  }),
+  },
 
-  kerala: makeWedding({
+  kerala: {
     slug: "demo/kerala",
     theme: "kerala",
     first: "groom",
@@ -200,9 +201,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "muhurtham", date: "2028-04-20", start: "10:30", venue: "auditorium" },
       { kind: "reception", date: "2028-04-20", start: "18:30", venue: "auditorium", title: "Sadya & Reception", hindi: "सद्या एवं स्वागत समारोह", description: "A traditional sadya on banana leaves, then an evening to celebrate the newly-weds.", descriptionHi: "केले के पत्ते पर पारंपरिक सद्या, फिर नवदंपति के स्वागत की शाम।" },
     ],
-  }),
+  },
 
-  nikah: makeWedding({
+  nikah: {
     slug: "demo/nikah",
     theme: "nikah",
     first: "groom",
@@ -227,9 +228,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "nikah", date: "2028-01-15", start: "19:00", venue: "palace" },
       { kind: "walima", date: "2028-01-16", start: "20:00", venue: "palace" },
     ],
-  }),
+  },
 
-  "midnight-soiree": makeWedding({
+  "midnight-soiree": {
     slug: "demo/midnight-soiree",
     theme: "midnight-soiree",
     first: "groom",
@@ -246,9 +247,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "sangeet", date: "2028-02-18", start: "19:30", venue: "terrace", title: "Cocktails & Sangeet", hindi: "कॉकटेल एवं संगीत" },
       { kind: "reception", date: "2028-02-19", start: "20:00", venue: "terrace" },
     ],
-  }),
+  },
 
-  heirloom: makeWedding({
+  heirloom: {
     slug: "demo/heirloom",
     theme: "heirloom",
     first: "groom",
@@ -265,9 +266,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "wedding", date: "2028-03-03", start: "19:00", venue: "club" },
       { kind: "reception", date: "2028-03-04", start: "20:00", venue: "club" },
     ],
-  }),
+  },
 
-  destination: makeWedding({
+  destination: {
     slug: "demo/destination",
     theme: "destination",
     first: "groom",
@@ -285,9 +286,9 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "sangeet", date: "2028-11-10", start: "19:00", venue: "estate" },
       { kind: "wedding", date: "2028-11-11", start: "17:00", venue: "estate" },
     ],
-  }),
+  },
   // ---------- Nikah ----------
-  mehfil: makeWedding({
+  mehfil: {
     slug: "demo/mehfil",
     theme: "mehfil",
     first: "groom",
@@ -308,8 +309,8 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "nikah", date: "2028-02-04", start: "18:30", venue: "hall" },
       { kind: "walima", date: "2028-02-05", start: "20:00", venue: "hall" },
     ],
-  }),
-  "qubool-hai": makeWedding({
+  },
+  "qubool-hai": {
     slug: "demo/qubool-hai",
     theme: "qubool-hai",
     first: "groom",
@@ -325,8 +326,8 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "nikah", date: "2028-03-10", start: "17:30", venue: "hall" },
       { kind: "walima", date: "2028-03-11", start: "20:00", venue: "hall" },
     ],
-  }),
-  "shab-e-noor": makeWedding({
+  },
+  "shab-e-noor": {
     slug: "demo/shab-e-noor",
     theme: "shab-e-noor",
     first: "groom",
@@ -343,10 +344,10 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "nikah", date: "2028-11-18", start: "19:30", venue: "hall" },
       { kind: "walima", date: "2028-11-19", start: "20:30", venue: "hall" },
     ],
-  }),
+  },
 
   // ---------- Christian (English only) ----------
-  chapel: makeWedding({
+  chapel: {
     slug: "demo/chapel",
     theme: "chapel",
     first: "groom",
@@ -367,8 +368,8 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "reception", date: "2028-01-22", start: "19:30", venue: "lawns" },
     ],
     tagline: "Two Hearts, One Beautiful Journey",
-  }),
-  "ever-after": makeWedding({
+  },
+  "ever-after": {
     slug: "demo/ever-after",
     theme: "ever-after",
     first: "groom",
@@ -389,8 +390,8 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "holy-matrimony", date: "2028-04-15", start: "15:30", venue: "church" },
       { kind: "reception", date: "2028-04-15", start: "19:00", venue: "garden" },
     ],
-  }),
-  cathedral: makeWedding({
+  },
+  cathedral: {
     slug: "demo/cathedral",
     theme: "cathedral",
     first: "groom",
@@ -411,10 +412,10 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "holy-matrimony", date: "2028-12-02", start: "16:00", venue: "church" },
       { kind: "reception", date: "2028-12-02", start: "20:00", venue: "hall" },
     ],
-  }),
+  },
 
   // ---------- Punjabi (English + ਪੰਜਾਬੀ) ----------
-  phulkari: makeWedding({
+  phulkari: {
     slug: "demo/phulkari",
     theme: "phulkari",
     first: "groom",
@@ -441,8 +442,8 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "anand-karaj", date: "2028-02-18", start: "10:30", venue: "gurdwara" },
       { kind: "reception", date: "2028-02-18", start: "19:30", venue: "hall" },
     ],
-  }),
-  kaleera: makeWedding({
+  },
+  kaleera: {
     slug: "demo/kaleera",
     theme: "kaleera",
     first: "groom",
@@ -465,6 +466,8 @@ export const demos: Record<ThemeId, Wedding> = {
       { kind: "anand-karaj", date: "2028-11-25", start: "10:30", venue: "gurdwara" },
       { kind: "reception", date: "2028-11-25", start: "19:30", venue: "farm" },
     ],
-  }),
+  },
 
 };
+
+export const demos = Object.fromEntries(Object.entries(demoInputs).map(([id, input]) => [id, makeWedding(input)])) as Record<ThemeId, Wedding>;

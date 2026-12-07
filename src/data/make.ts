@@ -24,7 +24,7 @@ function timeLabels(hhmm: string, pa = false): [string, string] {
   return [en, `${part} ${h12}:${mm} बजे से`];
 }
 
-type Kind =
+export type Kind =
   | "haldi" | "mehendi" | "haldi-mehendi" | "sangeet" | "ring-sangeet" | "reception" | "wedding"
   | "nikah" | "walima" | "muhurtham" | "nalangu"
   | "holy-matrimony" | "rehearsal-dinner" | "engagement"

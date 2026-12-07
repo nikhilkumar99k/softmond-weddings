@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MapPin, Music2, Navigation, Sparkles } from "lucide-react";
 import { BUSINESS, inr, whatsappOrderUrl } from "@/lib/site";
 import WhatsAppIcon from "../WhatsAppIcon";
+import IPhone from "./IPhone";
 
 /** days · hours · minutes · seconds to a date, ticking every second (after the page loads, so the static HTML matches) */
 function useCountdown(iso: string) {
@@ -45,14 +46,14 @@ export function HeroPhone() {
   const [d, h, m, s] = useCountdown("2027-02-27T18:30:00+05:30");
 
   return (
-    <div className="relative mx-auto w-[min(78vw,330px)]">
+    <div className="relative mx-auto w-[min(74vw,320px)]">
       {/* glow & ring behind the phone */}
       <div aria-hidden="true" className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(var(--c-gold)/.35),transparent)] blur-2xl" />
       <div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-[118%] w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-gold/30" />
       <div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-[128%] w-[170%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-dashed border-gold/20" />
 
-      <div className="relative overflow-hidden rounded-[2.6rem] border-[7px] border-[#1a1412] bg-[#1a1412] shadow-[0_40px_80px_-30px_rgba(86,20,32,.55),0_0_0_1px_rgb(var(--c-gold)/.5)]">
-        <div ref={box} className="relative aspect-[9/19] w-full overflow-hidden rounded-[2.1rem] bg-ivory">
+      <IPhone movement="hero" bar="#f6eedf" url="wedding-invitation.softmond.com">
+        <div ref={box} className="absolute inset-0 bg-ivory">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/themes/royal-palace-classic.jpg" alt="Royal Palace invitation on a phone" className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700 ${loaded ? "opacity-0" : "opacity-100"}`} />
           {live && (
@@ -61,13 +62,12 @@ export function HeroPhone() {
               src="/demo/royal-palace/?color=classic"
               onLoad={() => setLoaded(true)}
               className="absolute left-0 top-0 origin-top-left border-0"
-              style={{ width: 390, height: 390 * (19 / 9), transform: `scale(${scale})` }}
+              style={{ width: 390, height: 390 * (17 / 9), transform: `scale(${scale})` }}
               loading="lazy"
             />
           )}
         </div>
-        <span className="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-[#1a1412]" aria-hidden="true" />
-      </div>
+      </IPhone>
 
       {/* floating notes around the phone */}
       <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.8, duration: 0.7 }} className="pointer-events-none absolute -left-5 top-[11%] z-20 rounded-2xl border border-gold/40 bg-ivory/95 px-3 py-2 shadow-card backdrop-blur sm:-left-[38%] sm:top-[16%] sm:px-4 sm:py-3">

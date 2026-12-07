@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import QRCode from "qrcode";
-import { ArrowLeft, ArrowRight, Check, Download, ImageUp, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Eye, ImageUp, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import WhatsAppIcon from "../WhatsAppIcon";
+import IPhone from "../site/IPhone";
+import type { PreviewMessage } from "./LivePreview";
 import { BUSINESS, inr, ORDER_ENDPOINT, whatsappOrderUrl } from "@/lib/site";
 import { downloadOrderPdf } from "@/lib/pdf";
 import { colorOf, hex, themes, themeById } from "@/lib/themes";
 import type { ThemeId } from "@/lib/types";
-import { amount, UPI_APPS, upiAppLink, emptyEvent, emptyOrder, faithDefaults, newOrderId, orderPdfHtml, orderWhatsapp, slugFor, summary, upiLink, WHATSAPP_TEMPLATE, type Order, type OrderPerson } from "@/lib/order";
+import { amount, UPI_APPS, upiAppLink, emptyEvent, emptyOrder, faithDefaults, newOrderId, orderPdfHtml, orderWhatsapp, slugFor, summary, upiLink, WHATSAPP_TEMPLATE, type Order, type OrderEvent, type OrderPerson } from "@/lib/order";
 
 const STORE = "softmond-order-v1";
 
@@ -19,21 +21,50 @@ const STORE = "softmond-order-v1";
 const inputCls =
   "w-full rounded-xl border border-gold/40 bg-ivory-deep px-4 py-3 font-serif text-lg text-ink placeholder:text-ink-soft/45 transition focus:border-maroon/60 focus:bg-sand focus:outline-none focus:ring-2 focus:ring-gold/30";
 
-function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: ReactNode }) {
+/**
+ * A labelled field. `pv` names the part of the invitation it fills (home, events, venue, family):
+ * focusing it scrolls the live preview there, so the customer sees their words land.
+ */
+function Field({ label, hint, required, pv, className = "", children }: { label: string; hint?: string; required?: boolean; pv?: string; className?: string; children: ReactNode }) {
   return (
-    <label className="block">
+    <label className={`of-field block ${className}`} data-pv={pv}>
       <span className="mb-1.5 block font-display text-[0.7rem] uppercase tracking-[0.16em] text-gold-deep">
         {label}
         {required && <span className="text-maroon"> *</span>}
       </span>
       {children}
+      <span className="of-err mt-1 hidden font-serif text-sm text-maroon">Please fill this in</span>
       {hint && <span className="mt-1 block font-serif text-sm italic text-ink-soft">{hint}</span>}
     </label>
   );
 }
 
+/** the phone keyboard's "Next" key moves to the next box (and closes the keyboard after the last one) */
+function nextField(from: HTMLElement) {
+  const root = from.closest("[data-form-root]");
+  if (!root) return from.blur();
+  const all = Array.from(root.querySelectorAll<HTMLElement>("input:not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]), textarea")).filter((el) => el.offsetParent !== null);
+  const next = all[all.indexOf(from) + 1];
+  if (next) next.focus();
+  else from.blur();
+}
+
 function Text({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
-  return <input {...rest} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls} />;
+  return (
+    <input
+      enterKeyHint="next"
+      {...rest}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          nextField(e.currentTarget);
+        }
+      }}
+      className={inputCls}
+    />
+  );
 }
 
 function Area({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">) {
@@ -50,8 +81,9 @@ function Pills<T extends string>({ value, onChange, options }: { value: T; onCha
           role="radio"
           aria-checked={value === o.v}
           onClick={() => onChange(o.v)}
-          className={`rounded-full border px-4 py-2.5 font-serif text-base transition ${value === o.v ? "border-maroon bg-maroon text-ivory" : "border-gold/50 bg-ivory-deep text-ink hover:border-maroon/60"}`}
+          className={`flex items-center gap-1.5 rounded-full border px-4 py-2.5 font-serif text-base transition ${value === o.v ? "border-maroon bg-maroon text-ivory shadow-[0_8px_18px_-10px_rgba(120,20,30,.7)]" : "border-gold/50 bg-ivory-deep text-ink hover:border-maroon/60"}`}
         >
+          {value === o.v && <Check className="h-4 w-4" aria-hidden="true" />}
           {o.label}
         </button>
       ))}
@@ -59,10 +91,15 @@ function Pills<T extends string>({ value, onChange, options }: { value: T; onCha
   );
 }
 
-function Card({ title, children }: { title?: string; children: ReactNode }) {
+function Card({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-gold/30 bg-ivory/70 p-5 sm:p-6">
-      {title && <h3 className="mb-4 font-script text-3xl text-maroon">{title}</h3>}
+    <div className="rounded-2xl border border-gold/30 bg-ivory/80 p-5 shadow-[0_14px_30px_-26px_rgba(86,20,32,.5)] sm:p-6">
+      {title && (
+        <h3 className="mb-4 font-script text-3xl leading-tight text-maroon">
+          {title}
+          {note && <span className="ml-2 align-middle font-display text-[0.6rem] uppercase tracking-[0.18em] text-ink-soft">{note}</span>}
+        </h3>
+      )}
       <div className="space-y-4">{children}</div>
     </div>
   );
@@ -70,31 +107,38 @@ function Card({ title, children }: { title?: string; children: ReactNode }) {
 
 /* ---------------- steps ---------------- */
 
-type StepProps = { o: Order; set: (fn: (o: Order) => void) => void };
+type StepProps = { o: Order; set: (fn: (o: Order) => void) => void; go?: (n: number) => void };
 
-function PersonFields({ who, p, set }: { who: "groom" | "bride"; p: OrderPerson; set: StepProps["set"] }) {
-  const up = (k: keyof OrderPerson) => (v: string) => set((o) => void (o[who][k] = v));
+const secondName = (o: Order) => (o.language === "pa" ? "ਪੰਜਾਬੀ" : o.language === "en" ? "" : "हिंदी");
+
+function PersonFields({ who, o, set }: { who: "groom" | "bride"; o: Order; set: StepProps["set"] }) {
+  const p: OrderPerson = o[who];
+  const up = (k: keyof OrderPerson) => (v: string) => set((x) => void (x[who][k] = v));
   const isGroom = who === "groom";
+  const second = secondName(o);
+  const pa = o.language === "pa";
   return (
     <Card title={isGroom ? "Groom" : "Bride"}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={`${isGroom ? "Groom" : "Bride"}'s name`} required>
-          <Text value={p.name} onChange={up("name")} placeholder={isGroom ? "e.g. Rohan" : "e.g. Ananya"} autoComplete="off" />
+        <Field label={`${isGroom ? "Groom" : "Bride"}'s name`} required pv="home">
+          <Text value={p.name} onChange={up("name")} placeholder={isGroom ? "e.g. Rohan" : "e.g. Ananya"} autoComplete="off" autoCapitalize="words" autoCorrect="off" required />
         </Field>
-        <Field label="Name in Hindi" hint="Optional — we can write it for you">
-          <Text value={p.nameHi} onChange={up("nameHi")} placeholder={isGroom ? "रोहन" : "अनन्या"} lang="hi" />
+        {second && (
+          <Field label={`Name in ${second}`} hint="Optional — we can write it for you" pv="home">
+            <Text value={p.nameHi} onChange={up("nameHi")} placeholder={pa ? (isGroom ? "ਰੋਹਨ" : "ਅਨੰਨਿਆ") : isGroom ? "रोहन" : "अनन्या"} lang={pa ? "pa" : "hi"} autoComplete="off" />
+          </Field>
+        )}
+        <Field label="Mother's name" pv="family">
+          <Text value={p.mother} onChange={up("mother")} placeholder="Smt. …" autoCapitalize="words" autoComplete="off" />
         </Field>
-        <Field label="Mother's name">
-          <Text value={p.mother} onChange={up("mother")} placeholder="Smt. …" />
+        <Field label="Father's name" pv="family">
+          <Text value={p.father} onChange={up("father")} placeholder="Shri …" autoCapitalize="words" autoComplete="off" />
         </Field>
-        <Field label="Father's name">
-          <Text value={p.father} onChange={up("father")} placeholder="Shri …" />
+        <Field label="City" required pv="family">
+          <Text value={p.city} onChange={up("city")} placeholder="e.g. Jaipur" autoCapitalize="words" autoComplete="off" required />
         </Field>
-        <Field label="Home address" hint="Shown under the name (optional)">
-          <Text value={p.address} onChange={up("address")} placeholder="House / area" />
-        </Field>
-        <Field label="City" required>
-          <Text value={p.city} onChange={up("city")} placeholder="e.g. Jaipur" />
+        <Field label="Home address" hint="Shown under the name (optional)" pv="family">
+          <Text value={p.address} onChange={up("address")} placeholder="House / area" autoComplete="off" />
         </Field>
       </div>
     </Card>
@@ -125,13 +169,13 @@ function DesignPicker({ o, set }: StepProps) {
     <div ref={top} className="scroll-mt-24 space-y-5">
       {/* the selected design */}
       <div className="ornate-card overflow-hidden p-5 sm:p-7">
-        <div className="grid items-center gap-6 sm:grid-cols-[13rem_1fr]">
-          <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" className="group relative mx-auto block w-44 sm:w-full" aria-label={`Open the ${t.name} live demo`}>
-            <div className="overflow-hidden rounded-[1.8rem] border-[5px] border-[#1a1412] bg-[#1a1412] shadow-[0_22px_44px_-24px_rgba(86,20,32,.6)] transition duration-500 group-hover:-translate-y-1">
+        <div className="grid items-center gap-6 sm:grid-cols-[12rem_1fr]">
+          <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" className="group relative mx-auto block w-40 sm:w-full" aria-label={`Open the ${t.name} live demo`}>
+            <IPhone bar={hex(c.palette.paper)} dark={c.dark} tone={c.dark ? "black" : "desert"} className="transition duration-500 group-hover:-translate-y-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img key={`${t.id}-${c.id}`} src={`/themes/${t.id}-${c.id}.jpg`} alt={`${t.name} · ${c.name}`} className="block aspect-[9/17] w-full object-cover object-top" />
-            </div>
-            <span className="absolute -right-2 -top-2 flex items-center gap-1 rounded-full bg-maroon px-3 py-1 font-display text-[0.6rem] uppercase tracking-[0.16em] text-ivory shadow-card">
+              <img key={`${t.id}-${c.id}`} src={`/themes/${t.id}-${c.id}.jpg`} alt={`${t.name} · ${c.name}`} className="h-full w-full object-cover object-top" />
+            </IPhone>
+            <span className="absolute -right-3 -top-2 z-10 flex items-center gap-1 rounded-full bg-maroon px-3 py-1 font-display text-[0.6rem] uppercase tracking-[0.16em] text-ivory shadow-card">
               <Check className="h-3 w-3" /> Selected
             </span>
           </Link>
@@ -139,13 +183,10 @@ function DesignPicker({ o, set }: StepProps) {
             <p className="eyebrow">Your design</p>
             <h3 className="mt-1 font-script text-[2.6rem] leading-tight text-maroon">{t.name}</h3>
             <p className="font-serif text-lg leading-snug text-ink-soft">{t.tagline}</p>
-            <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:justify-start">
-              {t.tags.map((g) => (
-                <span key={g} className="rounded-full bg-champagne/70 px-2.5 py-1 font-display text-[0.58rem] uppercase tracking-[0.16em] text-ink-soft">{g}</span>
-              ))}
-            </div>
 
-            <p className="mt-5 font-display text-[0.65rem] uppercase tracking-[0.18em] text-ink-soft">Colour · <span className="text-maroon">{c.name}</span></p>
+            <p className="mt-5 font-display text-[0.65rem] uppercase tracking-[0.18em] text-ink-soft">
+              Colour · <span className="text-maroon">{c.name}</span>
+            </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start" role="radiogroup" aria-label="Colour">
               {t.colors.map((x) => (
                 <button
@@ -156,19 +197,19 @@ function DesignPicker({ o, set }: StepProps) {
                   aria-label={x.name}
                   title={x.name}
                   onClick={() => set((o2) => void (o2.color = x.id))}
-                  className={`h-9 w-9 rounded-full border-2 shadow-sm transition ${x.id === c.id ? "scale-110 border-maroon" : "border-white/80 hover:scale-105"}`}
+                  className={`h-10 w-10 rounded-full border-2 shadow-sm transition ${x.id === c.id ? "scale-110 border-maroon ring-2 ring-maroon/20 ring-offset-2 ring-offset-ivory" : "border-white/80 hover:scale-105"}`}
                   style={{ background: `linear-gradient(135deg, ${hex(x.palette.paper)} 0 48%, ${hex(x.palette.primary)} 52% 100%)` }}
                 />
               ))}
             </div>
 
             <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" className="btn-outline !px-5 !py-2.5 !text-[0.68rem]">
-                Open live demo ↗
-              </Link>
-              <button type="button" onClick={() => setBrowsing((b) => !b)} aria-expanded={browsing} className="btn-outline !border-transparent !bg-transparent !px-5 !py-2.5 !text-[0.68rem] underline decoration-gold/60 underline-offset-4">
+              <button type="button" onClick={() => setBrowsing((b) => !b)} aria-expanded={browsing} className="btn-outline !px-5 !py-2.5 !text-[0.68rem]">
                 {browsing ? "Keep this design" : `Change design (${themes.length})`}
               </button>
+              <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" className="btn-outline !border-transparent !bg-transparent !px-5 !py-2.5 !text-[0.68rem] underline decoration-gold/60 underline-offset-4">
+                Open live demo ↗
+              </Link>
             </div>
           </div>
         </div>
@@ -202,13 +243,84 @@ function DesignPicker({ o, set }: StepProps) {
   );
 }
 
-const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; check: (o: Order) => string | null }[] = [
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const shortDate = (d: string) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "");
+
+/** One event. The four things every guest needs come first; address, map and a note fold away until wanted. */
+function EventCard({ e, i, o, set }: { e: OrderEvent; i: number; o: Order; set: StepProps["set"] }) {
+  const up = (k: keyof OrderEvent) => (v: string) => set((x) => void (x.events[i][k] = v));
+  const [more, setMore] = useState(!!(e.venueAddress || e.mapsLink || e.note));
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-[0.62rem] uppercase tracking-[0.2em] text-ink-soft">
+            Event {i + 1}
+            {e.date && ` · ${shortDate(e.date)}`}
+          </p>
+          <h3 className="truncate font-script text-3xl leading-tight text-maroon">{e.name.trim() || "New event"}</h3>
+        </div>
+        {o.events.length > 1 && (
+          <button type="button" onClick={() => set((x) => void x.events.splice(i, 1))} className="mt-1 flex shrink-0 items-center gap-1 font-display text-xs uppercase tracking-[0.14em] text-ink-soft hover:text-maroon">
+            <Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
+          </button>
+        )}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Event name" required pv="events">
+          <Text value={e.name} onChange={up("name")} placeholder="Haldi, Sangeet, Wedding…" list="event-names" autoCapitalize="words" autoComplete="off" required />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Date" required pv="events">
+            <Text type="date" value={e.date} onChange={up("date")} min={today()} required />
+          </Field>
+          <Field label="Time" required pv="events">
+            <Text type="time" value={e.time} onChange={up("time")} required />
+          </Field>
+        </div>
+        <Field label="Venue name" required pv="venue" className="sm:col-span-2">
+          <Text value={e.venue} onChange={up("venue")} placeholder="Hotel / lawn / home" autoCapitalize="words" autoComplete="off" required />
+        </Field>
+        {more ? (
+          <>
+            <Field label="Venue address" pv="venue">
+              <Text value={e.venueAddress} onChange={up("venueAddress")} placeholder="Area, city" autoComplete="off" />
+            </Field>
+            <Field label="Google Maps link" hint="Google Maps → Share → Copy link" pv="venue">
+              <Text value={e.mapsLink} onChange={up("mapsLink")} placeholder="https://maps.app.goo.gl/…" inputMode="url" autoComplete="off" />
+            </Field>
+            <Field label="Note for guests" pv="events" className="sm:col-span-2">
+              <Text value={e.note} onChange={up("note")} placeholder="Dress code, colour theme…" autoComplete="off" />
+            </Field>
+          </>
+        ) : (
+          <button type="button" onClick={() => setMore(true)} className="flex items-center gap-1.5 justify-self-start font-display text-[0.68rem] uppercase tracking-[0.14em] text-maroon sm:col-span-2">
+            <Plus className="h-4 w-4" aria-hidden="true" /> Address, map link & note <span className="normal-case tracking-normal text-ink-soft">(optional)</span>
+          </button>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+const STEPS: { label: string; title: string; sub: string; focus: string; render: (p: StepProps) => ReactNode; check: (o: Order) => string | null }[] = [
   {
-    title: "Design & plan",
-    sub: "Your chosen design — pick its colour, or change it.",
+    label: "Design",
+    title: "Your design",
+    sub: "Pick a colour and language — your invitation updates as you go.",
+    focus: "home",
     render: ({ o, set }) => (
-      <div className="space-y-6">
+      <div className="space-y-5">
         <DesignPicker o={o} set={set} />
+        <Card title="Language">
+          <Pills value={o.language} onChange={(v) => set((x) => void (x.language = v))} options={[{ v: "both", label: "English + हिंदी" }, { v: "pa", label: "English + ਪੰਜਾਬੀ" }, { v: "en", label: "English only" }, { v: "hi", label: "हिंदी only" }]} />
+        </Card>
+        <Card title="Blessing at the top">
+          <Pills value={o.invocation} onChange={(v) => set((x) => void (x.invocation = v))} options={[{ v: "ganesh", label: "॥ श्री गणेशाय नमः ॥" }, { v: "bismillah", label: "Bismillah" }, { v: "ikonkar", label: "ੴ Ik Onkar" }, { v: "verse", label: "Bible verse" }, { v: "none", label: "None" }]} />
+        </Card>
         <Card title="Plan">
           <Pills
             value={o.video ? "v" : "s"}
@@ -225,30 +337,34 @@ const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; 
     check: () => null,
   },
   {
+    label: "Couple",
     title: "The couple",
     sub: "Names and parents, exactly as they should appear.",
+    focus: "home",
     render: ({ o, set }) => (
       <div className="space-y-5">
-        <PersonFields who="groom" p={o.groom} set={set} />
-        <PersonFields who="bride" p={o.bride} set={set} />
+        <PersonFields who="groom" o={o} set={set} />
+        <PersonFields who="bride" o={o} set={set} />
         <Card title="Whose name comes first?">
-          <Pills
-            value={o.first}
-            onChange={(v) => set((x) => void (x.first = v))}
-            options={[
-              { v: "groom", label: `${o.groom.name || "Groom"} weds ${o.bride.name || "Bride"}` },
-              { v: "bride", label: `${o.bride.name || "Bride"} weds ${o.groom.name || "Groom"}` },
-            ]}
-          />
+          <div data-pv="home">
+            <Pills
+              value={o.first}
+              onChange={(v) => set((x) => void (x.first = v))}
+              options={[
+                { v: "groom", label: `${o.groom.name.trim() || "Groom"} weds ${o.bride.name.trim() || "Bride"}` },
+                { v: "bride", label: `${o.bride.name.trim() || "Bride"} weds ${o.groom.name.trim() || "Groom"}` },
+              ]}
+            />
+          </div>
           <p className="font-serif text-base text-ink-soft">
-            Your link: <span className="whitespace-nowrap text-maroon">wedding-invitation.softmond.com/{slugFor(o)}</span>
+            Your link: <span className="break-all text-maroon">wedding-invitation.softmond.com/{slugFor(o)}</span>
           </p>
         </Card>
-        <Card title="Blessings of grandparents (optional)">
-          <Field label="Grandparents' names" hint="e.g. Late Smt. Kamla Devi & Late Shri Ramesh Sharma">
-            <Text value={o.grandparents} onChange={(v) => set((x) => void (x.grandparents = v))} placeholder="Leave empty to skip" />
+        <Card title="Blessings of grandparents" note="Optional">
+          <Field label="Grandparents' names" hint="e.g. Late Smt. Kamla Devi & Late Shri Ramesh Sharma" pv="home">
+            <Text value={o.grandparents} onChange={(v) => set((x) => void (x.grandparents = v))} placeholder="Leave empty to skip" autoCapitalize="words" autoComplete="off" />
           </Field>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3" data-pv="home">
             <Pills
               value={o.grandparentsOf}
               onChange={(v) => set((x) => void (x.grandparentsOf = v))}
@@ -268,52 +384,17 @@ const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; 
     check: (o) => (!o.groom.name.trim() || !o.bride.name.trim() ? "Please enter the groom's and the bride's names." : !o.groom.city.trim() || !o.bride.city.trim() ? "Please enter both cities." : null),
   },
   {
+    label: "Events",
     title: "Events",
     sub: "Every ceremony guests are invited to — add or remove as you like.",
+    focus: "events",
     render: ({ o, set }) => (
       <div className="space-y-5">
-        {o.events.map((e, i) => {
-          const up = (k: keyof typeof e) => (v: string) => set((x) => void (x.events[i][k] = v));
-          return (
-            <Card key={i}>
-              <div className="flex items-center justify-between">
-                <h3 className="font-script text-3xl text-maroon">Event {i + 1}</h3>
-                {o.events.length > 1 && (
-                  <button type="button" onClick={() => set((x) => void x.events.splice(i, 1))} className="flex items-center gap-1 font-display text-xs uppercase tracking-[0.14em] text-ink-soft hover:text-maroon">
-                    <Trash2 className="h-4 w-4" aria-hidden="true" /> Remove
-                  </button>
-                )}
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Event name" required>
-                  <Text value={e.name} onChange={up("name")} placeholder="Haldi, Sangeet, Wedding, Reception…" list="event-names" />
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Date" required>
-                    <Text type="date" value={e.date} onChange={up("date")} />
-                  </Field>
-                  <Field label="Time" required>
-                    <Text type="time" value={e.time} onChange={up("time")} />
-                  </Field>
-                </div>
-                <Field label="Venue name" required>
-                  <Text value={e.venue} onChange={up("venue")} placeholder="Hotel / lawn / home" />
-                </Field>
-                <Field label="Venue address">
-                  <Text value={e.venueAddress} onChange={up("venueAddress")} placeholder="Area, city" />
-                </Field>
-                <Field label="Google Maps link" hint="Open the place in Google Maps → Share → Copy link">
-                  <Text value={e.mapsLink} onChange={up("mapsLink")} placeholder="https://maps.app.goo.gl/…" inputMode="url" />
-                </Field>
-                <Field label="Note for guests">
-                  <Text value={e.note} onChange={up("note")} placeholder="Dress code, colour theme…" />
-                </Field>
-              </div>
-            </Card>
-          );
-        })}
+        {o.events.map((e, i) => (
+          <EventCard key={i} e={e} i={i} o={o} set={set} />
+        ))}
         <datalist id="event-names">
-          {["Haldi", "Mehendi", "Haldi · Mehendi", "Sangeet", "Ring Ceremony", "Tilak", "Wedding", "Reception"].map((n) => (
+          {["Haldi", "Mehendi", "Haldi · Mehendi", "Sangeet", "Ring Ceremony", "Engagement", "Tilak", "Wedding", "Reception", "Nikah", "Walima", "Anand Karaj", "Cocktail"].map((n) => (
             <option key={n} value={n} />
           ))}
         </datalist>
@@ -330,44 +411,46 @@ const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; 
     },
   },
   {
+    label: "Family",
     title: "Family & contacts",
-    sub: "Who invites the guests, and whom they can call.",
+    sub: "Who invites the guests, and whom they can call. All optional.",
+    focus: "family",
     render: ({ o, set }) => (
       <div className="space-y-5">
         <Card title="Lovingly invited by">
-          <Field label="Names" hint="Usually the parents, e.g. Smt. Kavita & Shri Mahesh Sharma">
-            <Text value={o.hosts} onChange={(v) => set((x) => void (x.hosts = v))} />
+          <Field label="Names" hint="Usually the parents, e.g. Smt. Kavita & Shri Mahesh Sharma" pv="family">
+            <Text value={o.hosts} onChange={(v) => set((x) => void (x.hosts = v))} autoCapitalize="words" autoComplete="off" />
           </Field>
         </Card>
         <Card title="Phone numbers on the invitation">
           {o.contacts.map((c, i) => (
             <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
-              <Field label="Name">
-                <Text value={c.name} onChange={(v) => set((x) => void (x.contacts[i].name = v))} />
+              <Field label="Name" pv="family">
+                <Text value={c.name} onChange={(v) => set((x) => void (x.contacts[i].name = v))} autoCapitalize="words" autoComplete="off" />
               </Field>
-              <Field label="Mobile">
-                <Text value={c.phone} onChange={(v) => set((x) => void (x.contacts[i].phone = v.replace(/[^\d+ ]/g, "")))} inputMode="tel" type="tel" autoComplete="tel" placeholder="98xxx xxxxx" />
+              <Field label="Mobile" pv="family">
+                <Text value={c.phone} onChange={(v) => set((x) => void (x.contacts[i].phone = v.replace(/[^\d+ ]/g, "")))} inputMode="tel" type="tel" autoComplete="off" placeholder="98xxx xxxxx" />
               </Field>
-              <button type="button" aria-label="Remove number" onClick={() => set((x) => void x.contacts.splice(i, 1))} className="mb-3 text-ink-soft hover:text-maroon" disabled={o.contacts.length === 1}>
+              <button type="button" aria-label="Remove number" onClick={() => set((x) => void x.contacts.splice(i, 1))} className="mb-3 text-ink-soft hover:text-maroon disabled:opacity-30" disabled={o.contacts.length === 1}>
                 <Trash2 className="h-5 w-5" />
               </button>
             </div>
           ))}
           {o.contacts.length < 3 && (
-            <button type="button" onClick={() => set((x) => void x.contacts.push({ name: "", phone: "" }))} className="font-display text-xs uppercase tracking-[0.14em] text-maroon">
-              + Add a number
+            <button type="button" onClick={() => set((x) => void x.contacts.push({ name: "", phone: "" }))} className="flex items-center gap-1.5 font-display text-xs uppercase tracking-[0.14em] text-maroon">
+              <Plus className="h-4 w-4" aria-hidden="true" /> Add a number
             </button>
           )}
         </Card>
-        <Card title="Relatives (optional)">
-          <Field label="Eager to welcome you" hint="e.g. brother / cousin">
-            <Area value={o.welcome} onChange={(v) => set((x) => void (x.welcome = v))} rows={2} />
+        <Card title="Relatives" note="Optional">
+          <Field label="Eager to welcome you" hint="e.g. brother / cousin" pv="family">
+            <Area value={o.welcome} onChange={(v) => set((x) => void (x.welcome = v))} rows={2} autoCapitalize="words" />
           </Field>
-          <Field label="Awaiting your presence" hint="Elders — one name per line">
-            <Area value={o.elders} onChange={(v) => set((x) => void (x.elders = v))} />
+          <Field label="Awaiting your presence" hint="Elders — one name per line" pv="family">
+            <Area value={o.elders} onChange={(v) => set((x) => void (x.elders = v))} autoCapitalize="words" />
           </Field>
-          <Field label="With affection" hint="Little ones of the family">
-            <Area value={o.affection} onChange={(v) => set((x) => void (x.affection = v))} rows={2} />
+          <Field label="With affection" hint="Little ones of the family" pv="family">
+            <Area value={o.affection} onChange={(v) => set((x) => void (x.affection = v))} rows={2} autoCapitalize="words" />
           </Field>
         </Card>
       </div>
@@ -375,17 +458,14 @@ const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; 
     check: (o) => (o.contacts.some((c) => c.phone && c.phone.replace(/\D/g, "").length < 10) ? "Please check the phone numbers (10 digits)." : null),
   },
   {
-    title: "Style",
-    sub: "Language, blessing and anything else you'd like.",
-    render: ({ o, set }) => (
-      <div className="space-y-5">
-        <Card title="Language">
-          <Pills value={o.language} onChange={(v) => set((x) => void (x.language = v))} options={[{ v: "both", label: "English + हिंदी" }, { v: "pa", label: "English + ਪੰਜਾਬੀ" }, { v: "en", label: "English only" }, { v: "hi", label: "हिंदी only" }]} />
-        </Card>
-        <Card title="Blessing at the top">
-          <Pills value={o.invocation} onChange={(v) => set((x) => void (x.invocation = v))} options={[{ v: "ganesh", label: "॥ श्री गणेशाय नमः ॥" }, { v: "bismillah", label: "Bismillah" }, { v: "ikonkar", label: "ੴ Ik Onkar" }, { v: "verse", label: "Bible verse" }, { v: "none", label: "None" }]} />
-        </Card>
-        <Card title="Anything else?">
+    label: "Review",
+    title: "Review",
+    sub: "Check everything once — tap Edit to change anything.",
+    focus: "home",
+    render: ({ o, set, go }) => (
+      <div className="space-y-4">
+        <Summary o={o} go={go} />
+        <Card title="Anything else?" note="Optional">
           <Field label="Notes for us">
             <Area value={o.notes} onChange={(v) => set((x) => void (x.notes = v))} placeholder="Colours, wording, a special line for guests…" />
           </Field>
@@ -394,21 +474,27 @@ const STEPS: { title: string; sub: string; render: (p: StepProps) => ReactNode; 
     ),
     check: () => null,
   },
-  {
-    title: "Review",
-    sub: "Check everything once — you can go back to any step.",
-    render: ({ o }) => <Summary o={o} />,
-    check: () => null,
-  },
 ];
 
-function Summary({ o }: { o: Order }) {
+/** which step each review section is edited on */
+const EDIT_STEP: Record<string, number> = { Order: 0, Style: 0, "Couple & families": 1, Events: 2, "Family & contacts": 3 };
+
+function Summary({ o, go }: { o: Order; go?: (n: number) => void }) {
   return (
     <div className="space-y-4">
       {summary(o)
         .filter((s) => s.title !== "Customer & payment")
+        .map((s) => ({ ...s, rows: s.title === "Style" ? s.rows.filter(([k]) => k !== "Notes") : s.rows }))
         .map((s) => (
-          <Card key={s.title} title={s.title}>
+          <div key={s.title} className="rounded-2xl border border-gold/30 bg-ivory/80 p-5 sm:p-6">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="font-script text-3xl leading-tight text-maroon">{s.title}</h3>
+              {go && EDIT_STEP[s.title] !== undefined && (
+                <button type="button" onClick={() => go(EDIT_STEP[s.title])} className="flex items-center gap-1.5 rounded-full border border-gold/50 px-3 py-1.5 font-display text-[0.62rem] uppercase tracking-[0.14em] text-maroon transition hover:border-maroon">
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
+                </button>
+              )}
+            </div>
             <dl className="divide-y divide-gold/15">
               {s.rows.map(([k, v]) => (
                 <div key={k} className="grid gap-1 py-2 sm:grid-cols-[13rem_1fr]">
@@ -417,7 +503,7 @@ function Summary({ o }: { o: Order }) {
                 </div>
               ))}
             </dl>
-          </Card>
+          </div>
         ))}
     </div>
   );
@@ -761,6 +847,109 @@ function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras }: 
   );
 }
 
+/* ---------------- the live preview ---------------- */
+
+const PREVIEW_SRC = "/preview/?skip";
+
+/** the preview frame at a phone's width (390 px), scaled to fit the box it sits in */
+function PreviewFrame({ frameRef }: { frameRef: React.RefObject<HTMLIFrameElement | null> }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ s: 0.7, h: 736 });
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const s = e.contentRect.width / 390 || 0.7;
+      setFit({ s, h: e.contentRect.height / s });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="absolute inset-0 overflow-hidden">
+      <iframe ref={frameRef} src={PREVIEW_SRC} title="Live preview of your invitation" className="absolute left-0 top-0 origin-top-left border-0 bg-ivory" style={{ width: 390, height: fit.h, transform: `scale(${fit.s})` }} />
+    </div>
+  );
+}
+
+/** desktop: the customer's invitation in an iPhone beside the form, updating as they type */
+function PreviewPanel({ o, frameRef }: { o: Order; frameRef: React.RefObject<HTMLIFrameElement | null> }) {
+  const t = themeById(o.theme) ?? themes[0];
+  const c = colorOf(t, o.color);
+  return (
+    <div className="sticky top-24">
+      <div className="mb-4 flex items-center justify-center gap-2">
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-60" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#25D366]" />
+        </span>
+        <p className="font-display text-[0.68rem] uppercase tracking-[0.22em] text-ink">Live preview</p>
+        <span className="font-serif text-sm italic text-ink-soft">· updates as you type</span>
+      </div>
+      <div className="mx-auto" style={{ width: "min(300px, calc((100vh - 10rem) / 2.1))" }}>
+        <IPhone bar={hex(c.palette.paper)} dark={c.dark} tone={c.dark ? "black" : "desert"} url="wedding-invitation.softmond.com">
+          <PreviewFrame frameRef={frameRef} />
+        </IPhone>
+      </div>
+      <p className="mt-4 text-center">
+        <a href={PREVIEW_SRC} target="_blank" rel="noopener" className="font-display text-[0.64rem] uppercase tracking-[0.2em] text-maroon underline decoration-gold/60 underline-offset-4">
+          Open it full screen ↗
+        </a>
+      </p>
+    </div>
+  );
+}
+
+/** phones: the preview slides up over the form, and stays loaded so it opens instantly next time */
+function PreviewSheet({ open, onClose, frameRef }: { open: boolean; onClose: () => void; frameRef: React.RefObject<HTMLIFrameElement | null> }) {
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", esc);
+    };
+  }, [open, onClose]);
+  return (
+    <div className={`fixed inset-0 z-50 transition-[visibility] duration-500 lg:hidden ${open ? "visible" : "invisible"}`} aria-hidden={!open} role="dialog" aria-modal="true" aria-label="Live preview">
+      <div onClick={onClose} className={`absolute inset-0 bg-[#1a0d08]/55 backdrop-blur-[2px] transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
+      <div className={`absolute inset-x-0 bottom-0 flex h-[94svh] flex-col overflow-hidden rounded-t-[1.75rem] bg-ivory shadow-[0_-20px_60px_-20px_rgba(0,0,0,.5)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${open ? "translate-y-0" : "translate-y-full"}`}>
+        <span className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-ink/20" aria-hidden="true" />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gold/30 px-4 pb-3 pt-2">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 font-display text-[0.6rem] uppercase tracking-[0.2em] text-gold-deep">
+              <span className="h-2 w-2 rounded-full bg-[#25D366]" aria-hidden="true" /> Live preview
+            </p>
+            <p className="truncate font-serif text-base text-ink">Your invitation, as filled so far</p>
+          </div>
+          <button type="button" onClick={onClose} className="btn-primary shrink-0 !px-4 !py-2.5 !text-[0.64rem]">
+            <X className="h-4 w-4" aria-hidden="true" /> Back to form
+          </button>
+        </div>
+        <div className="relative min-h-0 flex-1">
+          <iframe ref={frameRef} src={PREVIEW_SRC} title="Live preview of your invitation" className="absolute inset-0 h-full w-full border-0 bg-ivory" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const useWide = () => {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+};
+
+const TEXTY = "input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]), textarea, select";
+
 /* ---------------- the form ---------------- */
 
 export default function OrderForm() {
@@ -771,9 +960,16 @@ export default function OrderForm() {
   const [extras, setExtras] = useState<Extra[]>([]);
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
+  const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<null | { order: Order; shot: string; extras: Extra[] }>(null);
+  const [typing, setTyping] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const [sheetMounted, setSheetMounted] = useState(false);
+  const wide = useWide();
   const top = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const chips = useRef<HTMLOListElement>(null);
   const loaded = useRef(false);
 
   // restore a saved draft; ?theme= and ?video=1 from the landing page win
@@ -813,23 +1009,118 @@ export default function OrderForm() {
       return next;
     });
 
+  /* ---- live preview: the form posts the order (and the part being filled in) into the preview frame ---- */
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const latest = useRef(o);
+  latest.current = o;
+  const focus = useRef("home");
+  const showing = wide || sheet;
+  const post = useCallback(() => {
+    const msg: PreviewMessage = { type: "softmond:order", order: latest.current, focus: focus.current };
+    frame.current?.contentWindow?.postMessage(msg, window.location.origin);
+  }, []);
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => e.origin === window.location.origin && e.data?.type === "softmond:ready" && post();
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [post]);
+  useEffect(() => {
+    if (!showing) return;
+    const t = window.setTimeout(post, 120);
+    return () => window.clearTimeout(t);
+  }, [o, showing, post]);
+
+  const isPayment = step === STEPS.length;
+  useEffect(() => {
+    focus.current = isPayment ? "home" : STEPS[step].focus;
+    post();
+    // keep the current step's chip in sight on small screens
+    chips.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [step, isPayment, post]);
+
+  /* ---- typing on a phone: hide the bottom bar while the keyboard is up, keep the box being typed in visible,
+         and point the preview at what is being filled in ---- */
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let off = 0;
+    const onIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement;
+      const pv = t.closest?.("[data-pv]")?.getAttribute("data-pv");
+      if (pv && pv !== focus.current) {
+        focus.current = pv;
+        post();
+      }
+      if (!t.matches?.(TEXTY)) return;
+      window.clearTimeout(off);
+      setTyping(true);
+      if (window.innerWidth >= 640) return;
+      // once the keyboard has slid up, make sure the box isn't hidden under it or the header
+      window.setTimeout(() => {
+        if (document.activeElement !== t) return;
+        const r = t.getBoundingClientRect();
+        const vh = window.visualViewport?.height ?? window.innerHeight;
+        if (r.top < 76 || r.bottom > vh - 12) t.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 380);
+    };
+    const onOut = () => {
+      off = window.setTimeout(() => setTyping(!!document.activeElement?.matches?.(TEXTY)), 150);
+    };
+    el.addEventListener("focusin", onIn);
+    el.addEventListener("focusout", onOut);
+    return () => {
+      el.removeEventListener("focusin", onIn);
+      el.removeEventListener("focusout", onOut);
+      window.clearTimeout(off);
+    };
+  }, [post]);
+
   const total = STEPS.length + 1; // + payment
+  // how far the customer may jump ahead: up to the first step with something missing
+  const reach = useMemo(() => {
+    const bad = STEPS.findIndex((s) => s.check(o));
+    return bad === -1 ? STEPS.length : bad;
+  }, [o]);
+
   const go = (n: number) => {
     setError("");
+    setTried(false);
     setStep(n);
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  /** a missing answer: say what, then take them straight to the first empty box */
+  const flag = (msg: string) => {
+    setError(msg);
+    setTried(true);
+    window.requestAnimationFrame(() => {
+      const bad = root.current?.querySelector<HTMLElement>(".of-field :is(input, textarea):invalid");
+      if (!bad) return;
+      bad.scrollIntoView({ block: "center", behavior: "smooth" });
+      bad.focus({ preventScroll: true });
+    });
+  };
   const next = () => {
     const msg = STEPS[step].check(o);
-    if (msg) return setError(msg);
+    if (msg) return flag(msg);
     go(step + 1);
   };
+  // the message goes away as soon as the gap is filled
+  useEffect(() => {
+    if (error && !isPayment && !STEPS[step].check(o)) setError("");
+  }, [o, error, step, isPayment]);
+
+  const openPreview = () => {
+    setSheetMounted(true);
+    setSheet(true);
+    window.setTimeout(post, 60);
+  };
+  const closePreview = useCallback(() => setSheet(false), []);
 
   const submit = async () => {
     const all = [...STEPS.map((s) => s.check(o))].find(Boolean);
     if (all) return setError(all);
     if (!shot) return setError("Please upload the payment screenshot.");
-    if (!o.customer.name.trim() || o.customer.whatsapp.replace(/\D/g, "").length < 10) return setError("Please enter your name and WhatsApp number.");
+    if (!o.customer.name.trim() || o.customer.whatsapp.replace(/\D/g, "").length < 10) return flag("Please enter your name and WhatsApp number.");
     if (o.customer.email && !/^\S+@\S+\.\S+$/.test(o.customer.email)) return setError("Please check your email address (or leave it empty).");
     if (!agree) return setError("Please accept the refund, privacy & terms.");
     setError("");
@@ -867,64 +1158,100 @@ export default function OrderForm() {
 
   if (done) return <ThankYou order={done.order} shot={done.shot} extras={done.extras} topRef={top} />;
 
-  const isPayment = step === STEPS.length;
   const s = isPayment ? { title: "Payment", sub: "Pay by UPI, then upload the screenshot." } : STEPS[step];
+  const labels = [...STEPS.map((x) => x.label), "Pay"];
+  const started = !!(o.groom.name.trim() || o.bride.name.trim());
 
   return (
-    <div ref={top} className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-28 pt-8 sm:px-6 sm:pt-12">
-      {/* WhatsApp alternative — on the first step only, so later steps stay focused */}
-      {step === 0 && (
-        <a href={waForm} target="_blank" rel="noopener noreferrer" className="mb-6 flex items-center gap-3 rounded-2xl border border-[#25D366]/50 bg-[#25D366]/10 px-4 py-3 transition hover:bg-[#25D366]/15 sm:mb-8 sm:gap-4 sm:px-5 sm:py-4">
-          <WhatsAppIcon className="h-7 w-7 shrink-0 text-[#25D366] sm:h-8 sm:w-8" />
-          <span className="font-serif text-base leading-snug text-ink sm:text-lg">
-            <b className="font-medium">Prefer chatting?</b> Send details on WhatsApp — we&apos;ll fill the form.
-          </span>
-          <ArrowRight className="ml-auto h-5 w-5 shrink-0 text-[#25D366]" aria-hidden="true" />
-        </a>
-      )}
+    <div ref={top} className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-28 pt-6 sm:px-6 sm:pt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 xl:gap-16">
+      <div ref={root} data-form-root data-tried={tried || undefined} className="min-w-0">
+        {/* WhatsApp alternative — on the first step only, so later steps stay focused */}
+        {step === 0 && (
+          <a href={waForm} target="_blank" rel="noopener noreferrer" className="mb-6 flex items-center gap-3 rounded-2xl border border-[#25D366]/50 bg-[#25D366]/10 px-4 py-3 transition hover:bg-[#25D366]/15 sm:gap-4 sm:px-5 sm:py-4">
+            <WhatsAppIcon className="h-7 w-7 shrink-0 text-[#25D366] sm:h-8 sm:w-8" />
+            <span className="font-serif text-base leading-snug text-ink sm:text-lg">
+              <b className="font-medium">Prefer chatting?</b> Send details on WhatsApp — we&apos;ll fill the form.
+            </span>
+            <ArrowRight className="ml-auto h-5 w-5 shrink-0 text-[#25D366]" aria-hidden="true" />
+          </a>
+        )}
 
-      {/* progress */}
-      <div className="mb-6">
-        <div className="flex items-center justify-between font-display text-[0.7rem] uppercase tracking-[0.16em] text-ink-soft">
-          <span>
-            Step {step + 1} of {total}
-          </span>
-          <span>{inr(amount(o))}</span>
+        {/* steps: tap any finished step to go back to it */}
+        <nav aria-label="Order steps" className="-mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <ol ref={chips} className="flex min-w-max items-center">
+            {labels.map((l, i) => {
+              const cur = i === step;
+              const past = i < step;
+              return (
+                <li key={l} className="flex items-center">
+                  <button
+                    type="button"
+                    onClick={() => go(i)}
+                    disabled={i > reach || cur}
+                    aria-current={cur ? "step" : undefined}
+                    aria-label={`Step ${i + 1}: ${l}`}
+                    className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-1.5 font-display text-[0.64rem] uppercase tracking-[0.14em] transition disabled:cursor-default ${cur ? "border-maroon bg-maroon pr-3.5 text-ivory shadow-[0_8px_18px_-10px_rgba(120,20,30,.8)]" : past ? "border-gold/60 bg-ivory pr-1.5 text-maroon hover:border-maroon sm:pr-3" : "border-gold/30 pr-1.5 text-ink-soft sm:pr-3"} ${i > reach ? "opacity-50" : ""}`}
+                  >
+                    <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[0.62rem] ${cur ? "bg-ivory text-maroon" : past ? "bg-maroon text-ivory" : "bg-gold/20 text-ink-soft"}`}>{past ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}</span>
+                    <span className={cur ? "" : "max-sm:hidden"}>{l}</span>
+                  </button>
+                  {i < labels.length - 1 && <span className={`mx-1 h-px w-3 sm:w-4 ${i < step ? "bg-maroon/60" : "bg-gold/40"}`} aria-hidden="true" />}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        <div className="flex items-end justify-between gap-4">
+          <h1 className={`font-script leading-tight text-maroon ${isPayment ? "text-[2.2rem] sm:text-[3.4rem]" : "text-[clamp(2.4rem,8.5vw,3.4rem)]"}`}>{s.title}</h1>
+          <p className="mb-2 shrink-0 font-display text-[0.66rem] uppercase tracking-[0.16em] text-ink-soft max-sm:hidden">
+            Step {step + 1} of {total} · <span className="text-maroon">{inr(amount(o))}</span>
+          </p>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gold/20">
-          <div className="h-full rounded-full bg-maroon transition-all duration-500" style={{ width: `${((step + 1) / total) * 100}%` }} />
-        </div>
-      </div>
-
-      <h1 className={`font-script leading-tight text-maroon ${isPayment ? "text-[2.2rem] sm:text-[3.6rem]" : "text-[clamp(2.6rem,9vw,3.6rem)]"}`}>{s.title}</h1>
-      <p className={`mb-7 mt-1 font-serif text-lg text-ink-soft ${isPayment ? "max-sm:hidden" : ""}`}>{s.sub}</p>
-
-      {isPayment ? <Payment o={o} set={set} shot={shot} setShot={setShot} agree={agree} setAgree={setAgree} extras={extras} setExtras={setExtras} /> : STEPS[step].render({ o, set })}
-
-      {error && (
-        <p role="alert" className="mt-6 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-3 font-serif text-base text-maroon">
-          {error}
+        <p className={`mb-6 mt-1 font-serif text-lg leading-snug text-ink-soft ${isPayment ? "max-sm:hidden" : ""}`}>
+          {s.sub}
+          {!isPayment && step < 4 && <span className="lg:hidden"> Tap <b className="font-medium text-maroon">Preview</b> to see it.</span>}
         </p>
-      )}
 
-      <div data-order-bar className="sticky bottom-0 z-30 -mx-4 mt-8 flex gap-3 border-t border-gold/30 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-        {step > 0 && (
-          <button type="button" onClick={() => go(step - 1)} className="btn-outline">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Back</span>
-          </button>
+        {isPayment ? <Payment o={o} set={set} shot={shot} setShot={setShot} agree={agree} setAgree={setAgree} extras={extras} setExtras={setExtras} /> : STEPS[step].render({ o, set, go })}
+
+        {error && (
+          <p role="alert" className="mt-6 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-3 font-serif text-base text-maroon">
+            {error}
+          </p>
         )}
-        {isPayment ? (
-          <button type="button" onClick={submit} disabled={sending} className="btn-primary flex-1">
-            {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-            {sending ? "Sending…" : "Place order"}
-          </button>
-        ) : (
-          <button type="button" onClick={next} className="btn-primary flex-1">
-            {step === STEPS.length - 1 ? "Continue to payment" : "Continue"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
+
+        <div data-order-bar className={`sticky bottom-0 z-30 -mx-4 mt-8 flex gap-2.5 border-t border-gold/30 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none ${typing ? "max-sm:hidden" : ""}`}>
+          {step > 0 && (
+            <button type="button" onClick={() => go(step - 1)} className="btn-outline !px-4 sm:!px-6" aria-label="Back">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Back</span>
+            </button>
+          )}
+          {!isPayment && (
+            <button type="button" onClick={openPreview} className="btn-outline relative !px-4 lg:hidden">
+              <Eye className="h-4 w-4" aria-hidden="true" /> Preview
+              {started && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-[#25D366]" aria-hidden="true" />}
+            </button>
+          )}
+          {isPayment ? (
+            <button type="button" onClick={submit} disabled={sending} className="btn-primary flex-1">
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+              {sending ? "Sending…" : "Place order"}
+            </button>
+          ) : (
+            <button type="button" onClick={next} className="btn-primary flex-1 !px-4">
+              {step === STEPS.length - 1 ? "Go to payment" : "Continue"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <p className="mt-4 text-center font-serif text-sm italic text-ink-soft">Your answers are saved on this device as you type.</p>
       </div>
-      <p className="mt-4 text-center font-serif text-sm italic text-ink-soft">Your answers are saved on this phone as you type.</p>
+
+      {/* the invitation, live */}
+      <aside className="hidden lg:block" aria-label="Live preview">
+        {wide && <PreviewPanel o={o} frameRef={frame} />}
+      </aside>
+      {!wide && sheetMounted && <PreviewSheet open={sheet} onClose={closePreview} frameRef={frame} />}
     </div>
   );
 }

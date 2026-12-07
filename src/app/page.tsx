@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Check, DoorOpen, Flower2, PencilLine, PhoneCall, UserRound, X } from "lucide-react";
+import { ArrowRight, Check, DoorOpen, Flower2, PencilLine, PhoneCall, UserRound, X } from "lucide-react";
 import { GoldDivider } from "@/components/Art";
 import { Reveal } from "@/components/ui";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
 import { BUSINESS, inr, whatsappOrderUrl } from "@/lib/site";
 import { themes } from "@/lib/themes";
-import Gallery, { TemplateMarquee } from "@/components/site/Gallery";
+import Gallery, { Phone, TemplateMarquee } from "@/components/site/Gallery";
 import { CeremonyTiles, HeroPhone, LiveFeatures, StickyOrderBar } from "@/components/site/Landing";
 
 const EXTRAS = [
@@ -70,20 +70,27 @@ export default function Home() {
           <div aria-hidden="true" className="texture-buti pointer-events-none absolute inset-0 -z-10 opacity-40" />
           <div className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
             <Reveal className="text-center lg:text-left">
-              <p className="eyebrow">Softmond Weddings · Digital invitations</p>
-              <h1 className="mt-5 text-balance font-serif text-[clamp(2.5rem,6.6vw,4.6rem)] font-normal leading-[1.02] text-ink">
-                Invitations that open like a <em className="font-script text-[1.18em] font-normal not-italic text-maroon">palace door</em>
+              <p className="eyebrow">Softmond Weddings · Digital wedding invitations</p>
+              <h1 className="mt-5 text-balance font-serif text-[clamp(2.45rem,6.4vw,4.4rem)] font-normal leading-[1.04] text-ink">
+                Get your personalised <em className="font-script text-[1.16em] font-normal not-italic leading-[0.9] text-maroon">wedding invitation</em> website
               </h1>
               <p className="mx-auto mt-6 max-w-xl text-balance font-serif text-xl leading-relaxed text-ink-soft lg:mx-0">
-                {themes.length} hand-painted designs. One link for every guest.
+                Your names, every event with maps, both families, music and a countdown — on one beautiful link you share on WhatsApp.
               </p>
-              <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <Link href="#themes" className="btn-primary w-full sm:w-auto">Explore the collection</Link>
-                <Link href={`/demo/${hero.id}?color=${hero.colors[0].id}`} className="btn-outline w-full !bg-transparent sm:w-auto">See {hero.name} live</Link>
+              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+                <Link href="/order" className="btn-primary w-full sm:w-auto">
+                  Create my invitation <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link href="#themes" className="btn-outline w-full !bg-transparent sm:w-auto">See all {themes.length} designs</Link>
               </div>
-              <p className="mt-5 font-display text-[0.7rem] uppercase tracking-[0.2em] text-ink-soft">
-                <span className="text-maroon">{inr(BUSINESS.priceSite)} one-time</span> · ready in {BUSINESS.deliveryDays} days
-              </p>
+              <ul className="mx-auto mt-7 grid max-w-sm grid-cols-2 gap-x-4 gap-y-2 text-left font-serif text-[1.05rem] text-ink-soft sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-start">
+                {[`${inr(BUSINESS.priceSite)} one-time`, `Ready in ${BUSINESS.deliveryDays} days`, "No app for guests", "English + हिंदी / ਪੰਜਾਬੀ"].map((x) => (
+                  <li key={x} className="flex items-center gap-1.5 whitespace-nowrap">
+                    <Check className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
             </Reveal>
             <Reveal delay={0.15} className="pb-12">
               <HeroPhone />
@@ -137,10 +144,7 @@ export default function Home() {
                 const pos = ["left-[2%] top-10 -rotate-[10deg] z-0", "left-[24%] top-3 -rotate-[3deg] z-10", "left-[46%] top-3 rotate-[3deg] z-20", "left-[66%] top-10 rotate-[10deg] z-10"][i] ?? "";
                 return (
                   <Link key={c.id} href={`/demo/${hero.id}?color=${c.id}`} className={`group absolute w-[32%] ${pos}`} aria-label={`${hero.name} in ${c.name}`}>
-                    <div className="overflow-hidden rounded-[1.6rem] border-[5px] border-[#1a1412] bg-[#1a1412] shadow-[0_26px_50px_-24px_rgba(86,20,32,.6)] transition duration-500 group-hover:-translate-y-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/themes/${hero.id}-${c.id}.jpg`} alt={`${hero.name} · ${c.name}`} loading="lazy" className="block aspect-[9/17] w-full object-cover object-top" />
-                    </div>
+                    <Phone theme={hero} color={c.id} className="transition duration-500 group-hover:-translate-y-3" />
                     
                   </Link>
                 );

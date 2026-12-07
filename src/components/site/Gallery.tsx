@@ -1,23 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { ArrowRight, Eye, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { demos } from "@/data/demos";
 import { coupleLine } from "@/lib/format";
-import { BUSINESS, inr } from "@/lib/site";
+import { BUSINESS, inr, whatsappOrderUrl } from "@/lib/site";
+import { WHATSAPP_TEMPLATE } from "@/lib/order";
+import WhatsAppIcon from "../WhatsAppIcon";
 import { colorOf, hex, themes, type Theme } from "@/lib/themes";
 import { Reveal } from "../ui";
+import IPhone from "./IPhone";
 
-/** A phone-shaped frame around a template's preview screenshot */
-export function Phone({ theme, color, className = "", eager = false }: { theme: Theme; color?: string; className?: string; eager?: boolean }) {
+/** A template's preview screenshot on a real-looking iPhone */
+export function Phone({ theme, color, className = "", eager = false, movement = "none" }: { theme: Theme; color?: string; className?: string; eager?: boolean; movement?: "tilt" | "none" }) {
   const c = colorOf(theme, color);
   return (
-    <div className={`relative overflow-hidden rounded-[2.2rem] border-[6px] border-[#1a1412] bg-[#1a1412] shadow-[0_26px_50px_-28px_rgba(60,20,10,.55)] ${className}`}>
+    <IPhone bar={hex(c.palette.paper)} dark={c.dark} tone={c.dark ? "black" : "desert"} className={className} movement={movement}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/themes/${theme.id}-${c.id}.jpg`} alt={`${theme.name} · ${c.name} preview`} className="block aspect-[9/17] w-full object-cover object-top" loading={eager ? "eager" : "lazy"} />
-      <span className="absolute left-1/2 top-1.5 h-4 w-16 -translate-x-1/2 rounded-full bg-[#1a1412]" aria-hidden="true" />
-    </div>
+      <img src={`/themes/${theme.id}-${c.id}.jpg`} alt={`${theme.name} · ${c.name} preview`} className="h-full w-full object-cover object-top" loading={eager ? "eager" : "lazy"} />
+    </IPhone>
   );
 }
 
@@ -42,7 +44,7 @@ function TemplateCard({ t, i }: { t: Theme; i: number }) {
         </span>
       )}
       <Link href={`/demo/${t.id}?color=${c.id}`} className={`group block w-full ${signature ? "max-w-[14.5rem]" : "max-w-[14.5rem] max-sm:px-1"}`} aria-label={`${t.name} in ${c.name} — live demo`}>
-        <Phone theme={t} color={c.id} className="transition duration-500 group-hover:-translate-y-1.5" />
+        <Phone theme={t} color={c.id} movement="tilt" className="transition duration-500 group-hover:-translate-y-1.5" />
       </Link>
 
       {/* colour options, right under the template */}
@@ -78,12 +80,22 @@ function TemplateCard({ t, i }: { t: Theme; i: number }) {
       <p className={`mt-1 max-w-xs text-balance font-serif text-base leading-snug text-ink-soft ${signature ? "" : "max-sm:hidden"}`}>{t.tagline}</p>
       <p className="mt-1 font-serif text-sm italic text-ink-soft/80 max-sm:hidden">Demo: {coupleLine(demos[t.id])}</p>
       <p className="mt-1 font-display text-lg text-ink sm:mt-2 sm:text-xl">{inr(BUSINESS.priceSite)}</p>
-      <div className={`mt-3 grid w-full max-w-[15rem] gap-2 ${signature ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2"}`}>
-        <Link href={`/demo/${t.id}?color=${c.id}`} className="btn-outline min-h-[42px] !px-2 !py-2 !text-[0.62rem] sm:!py-2.5 sm:!text-[0.7rem]">
-          Live demo
+      {/* three ways forward: see it live, ask on WhatsApp, or order it */}
+      <div className="mt-3 grid w-full max-w-[15rem] grid-cols-2 gap-2">
+        <Link href={`/demo/${t.id}?color=${c.id}`} className="btn-outline min-h-[42px] !gap-1 !px-1 !py-2 !text-[0.6rem] !tracking-[0.05em] sm:!gap-1.5 sm:!py-2.5 sm:!text-[0.66rem] sm:!tracking-[0.12em]">
+          <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Demo
         </Link>
-        <Link href={`/order?theme=${t.id}&color=${c.id}`} className="btn-primary min-h-[42px] !px-2 !py-2 !text-[0.62rem] sm:!py-2.5 sm:!text-[0.7rem]">
-          Choose
+        <a
+          href={whatsappOrderUrl(WHATSAPP_TEMPLATE(`${t.name}, ${c.name}`))}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Order ${t.name} on WhatsApp`}
+          className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-full border border-[#25D366] bg-[#25D366]/10 px-1 py-2 font-display text-[0.6rem] uppercase tracking-[0.05em] text-[#128C4B] transition hover:bg-[#25D366] hover:text-white sm:gap-1.5 sm:py-2.5 sm:text-[0.66rem] sm:tracking-[0.12em]"
+        >
+          <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" /> WhatsApp
+        </a>
+        <Link href={`/order?theme=${t.id}&color=${c.id}`} className="btn-primary col-span-2 min-h-[44px] !py-2.5 !text-[0.64rem] sm:!text-[0.7rem]">
+          Order now <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
     </Reveal>

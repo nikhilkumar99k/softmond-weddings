@@ -319,3 +319,17 @@ section[id] {
   from { transform: translateX(-50%); }
   to { transform: translateX(0); }
 }
+
+/* order form: after "Continue" with gaps, the empty required boxes light up and say so */
+[data-tried] .of-field :is(input, textarea):invalid {
+  border-color: rgb(var(--c-maroon) / 0.7);
+  background-color: rgb(var(--c-maroon) / 0.05);
+  box-shadow: 0 0 0 3px rgb(var(--c-maroon) / 0.12);
+}
+[data-tried] .of-field:has(:invalid) .of-err {
+  display: block;
+}
+/* a focused box never hides under the sticky header or the bottom bar */
+[data-form-root] :is(input, textarea, select) {
+  scroll-margin: 6rem 0 9rem;
+}

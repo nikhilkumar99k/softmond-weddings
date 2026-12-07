@@ -64,16 +64,12 @@ To give one its own look:
 4. With the dev server running, refresh the gallery pictures:
    `node --experimental-websocket scripts/shoot-previews.mjs`
 
-## Hosting (₹0) — live at https://wedding-invitation.softmond.com
+## Hosting — live at https://wedding-invitation.softmond.com
 
-Cloudflare Pages project `softmond-weddings` (free plan, commercial use allowed — Vercel's free plan isn't).
-Deploy a change:
+Vercel project `softmond-weddings`, connected to GitHub `nikhilkumar99k/softmond-weddings`.
+Every push to `main` builds and goes live by itself — there is nothing else to run.
 
-```bash
-npm run build
-npx wrangler pages deploy out --project-name softmond-weddings --branch main
-```
-
-- `NEXT_PUBLIC_ORDER_ENDPOINT` (the Apps Script `/exec` URL, see `apps-script/README.md`) goes in `.env.local` before building.
+- `NEXT_PUBLIC_ORDER_ENDPOINT` (the Apps Script `/exec` URL, see `apps-script/README.md`) goes in Vercel → Settings → Environment Variables, then redeploy.
   Without it, orders go by WhatsApp: the customer's phone downloads the order PDF and sends it with the payment screenshot.
-- DNS: GoDaddy CNAME `wedding-invitation` → `softmond-weddings.pages.dev`.
+- DNS: GoDaddy CNAME `wedding-invitation` → the `vercel-dns` target shown in Vercel → Settings → Domains.
+- The free (Hobby) plan is for non-commercial use; move to Vercel Pro (or Cloudflare Pages) if that matters.
