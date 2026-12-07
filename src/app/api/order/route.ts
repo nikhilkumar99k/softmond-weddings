@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 import { emptyOrder, type Order } from "@/lib/order";
-import { customerMail, ownerMail } from "@/lib/orderMail";
+import { customerMail } from "@/lib/orderMail";
 import { BUSINESS } from "@/lib/site";
 import { themeById } from "@/lib/themes";
 
@@ -23,6 +23,8 @@ export const maxDuration = 30;
 const USER = process.env.GMAIL_USER || BUSINESS.email;
 const PASS = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
 const DRY = process.env.MAIL_DRY_RUN || "";
+/** every order email is blind-copied to these */
+const BCC = ["guptanikku514@gmail.com", BUSINESS.email];
 const ready = () => !!(PASS || DRY);
 
 const MAX_BODY = 4_300_000; // Vercel accepts up to 4.5 MB per request
@@ -146,36 +148,28 @@ export async function POST(req: Request) {
     .map((a, i) => file((a as Record<string, unknown>)?.data, `${o.id}-attachment-${i + 1}`, /^image\/(jpeg|png|webp)$/, 1_500_000))
     .filter((f): f is NonNullable<typeof f> => !!f);
 
+  // one email: to the customer, with the order PDF, payment screenshot and attachments — Softmond gets it as a blind copy
   const from = { name: BUSINESS.name, address: USER };
-  const owner = ownerMail(o, [pdf, shot, ...extras].filter(Boolean).map((f) => f!.filename));
-  const out: { owner: boolean; customer: boolean | null } = { owner: false, customer: o.customer.email ? false : null };
+  const to = o.customer.email || BUSINESS.email;
+  const bcc = BCC.filter((x) => x.toLowerCase() !== to.toLowerCase());
+  const mail = customerMail(o);
   try {
     const sent = await mailer().sendMail({
       from,
-      to: BUSINESS.email,
-      replyTo: o.customer.email || undefined,
-      subject: owner.subject,
-      html: owner.html,
-      text: owner.text,
+      to,
+      bcc,
+      replyTo: BUSINESS.email,
+      subject: o.customer.email ? mail.subject : `[No customer email] ${mail.subject}`,
+      html: mail.html,
+      text: mail.text,
       attachments: [pdf, shot, ...extras].filter((f): f is NonNullable<typeof f> => !!f),
     });
-    await keep(sent, `${o.id}-owner`);
-    out.owner = true;
+    await keep(sent, o.id);
   } catch (e) {
-    console.error("order email to owner failed", o.id, (e as Error).message);
+    console.error("order email failed", o.id, (e as Error).message);
     return json({ ok: false, emailed: false, error: "Could not send the order email" }, 502);
   }
-  if (o.customer.email) {
-    try {
-      const c = customerMail(o);
-      const sent = await mailer().sendMail({ from, to: o.customer.email, replyTo: BUSINESS.email, subject: c.subject, html: c.html, text: c.text, attachments: pdf ? [pdf] : [] });
-      await keep(sent, `${o.id}-customer`);
-      out.customer = true;
-    } catch (e) {
-      console.error("order email to customer failed", o.id, (e as Error).message);
-    }
-  }
-  return json({ ok: true, emailed: true, ...out });
+  return json({ ok: true, emailed: true, customer: !!o.customer.email });
 }
 
 /** dry run: write the email as an .eml file to look at */

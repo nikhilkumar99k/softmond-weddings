@@ -1,12 +1,10 @@
 /**
- * The two emails sent for every order (server only — used by src/app/api/order/route.ts):
- *  - to Softmond: the full order, the customer's contacts, the order PDF, payment screenshot and attachments
- *  - to the customer (when they gave an email): a thank-you, what happens next, and their order PDF
+ * The order email (server only — used by src/app/api/order/route.ts): sent to the customer with the order PDF,
+ * payment screenshot and attachments, and blind-copied to Softmond.
  * Plain tables and inline styles, so they look right in Gmail, Outlook and phone mail apps.
  */
-import { amount, slugFor, summary, type Order } from "./order";
-import { BUSINESS, inr } from "./site";
-import { themeById } from "./themes";
+import { slugFor, summary, type Order } from "./order";
+import { BUSINESS } from "./site";
 
 const C = { maroon: "#7A1F2B", gold: "#B8925A", ink: "#3B2A20", soft: "#6E5646", paper: "#FFFBF3", line: "#E8D9BF" };
 
@@ -60,31 +58,6 @@ function details(o: Order, withCustomer: boolean) {
 const button = (href: string, label: string, color = C.maroon) =>
   `<a href="${esc(href)}" style="display:inline-block;margin:4px;padding:12px 20px;border-radius:999px;background:${color};color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;">${esc(label)}</a>`;
 
-/** to Softmond — everything needed to check the payment and start the design */
-export function ownerMail(o: Order, files: string[]) {
-  const theme = themeById(o.theme)?.name ?? o.theme;
-  const wa = o.customer.whatsapp.replace(/\D/g, "");
-  const waIntl = wa.length === 10 ? `91${wa}` : wa;
-  const subject = `New order ${o.id} · ${coupleOf(o)} · ${inr(amount(o))}`;
-  const inner = `<tr><td style="padding:20px 28px 0;text-align:center;">
-  <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:3px;color:${C.gold};">NEW ORDER · ${esc(o.id)}</div>
-  <div style="margin-top:8px;font-size:30px;font-style:italic;color:${C.maroon};">${esc(coupleOf(o))}</div>
-  <div style="margin-top:6px;font-size:16px;color:${C.soft};">${esc(theme)} · ${o.video ? "Website + video" : "Website"} · <b style="color:${C.ink};">${inr(amount(o))}</b></div>
-  <div style="margin:16px 0 4px;padding:12px 14px;border-radius:12px;background:#FBF1DE;font-size:15px;line-height:1.6;text-align:left;">
-    <b>Customer:</b> ${esc(o.customer.name)}<br>
-    <b>WhatsApp:</b> ${esc(o.customer.whatsapp)}${o.customer.email ? `<br><b>Email:</b> ${esc(o.customer.email)}` : ""}<br>
-    <b>Payment:</b> check the attached screenshot against your UPI app before confirming.
-  </div>
-  <div style="margin-top:10px;">${wa.length >= 10 ? button(`https://wa.me/${waIntl}?text=${encodeURIComponent(`Namaste ${o.customer.name}! This is Softmond Weddings — we've received your order ${o.id}.`)}`, "WhatsApp the customer", "#1E9E55") : ""}</div>
-</td></tr>
-${details(o, true)}
-<tr><td style="padding:18px 28px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:${C.soft};">Attached: ${esc(files.join(", ") || "nothing")}</td></tr>`;
-  const text = `New order ${o.id}\n${coupleOf(o)} · ${theme} · ${inr(amount(o))}\nCustomer: ${o.customer.name} · WhatsApp ${o.customer.whatsapp}${o.customer.email ? ` · ${o.customer.email}` : ""}\n\n${summary(o)
-    .map((s) => `${s.title.toUpperCase()}\n${s.rows.map(([k, v]) => `${k}: ${v}`).join("\n")}`)
-    .join("\n\n")}`;
-  return { subject, html: frame(inner, `${coupleOf(o)} · ${inr(amount(o))} · ${o.customer.name}`), text };
-}
-
 /** to the customer — a warm thank-you with their order PDF */
 export function customerMail(o: Order) {
   const subject = `Your Softmond Weddings order ${o.id} · ${coupleOf(o)}`;
@@ -97,14 +70,14 @@ export function customerMail(o: Order) {
   <div style="font-size:34px;font-style:italic;color:${C.maroon};">Thank you!</div>
   <p style="margin:10px 0 0;font-size:17px;line-height:1.6;">Namaste ${esc(o.customer.name)},<br>we have received your order for <b>${esc(coupleOf(o))}</b>.</p>
   <div style="display:inline-block;margin-top:14px;padding:10px 18px;border:1px dashed ${C.gold};border-radius:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:1px;">ORDER ID&nbsp; <b style="font-size:16px;color:${C.maroon};">${esc(o.id)}</b></div>
-  <p style="margin:12px 0 0;font-size:15px;color:${C.soft};">Your complete order is attached as a PDF.<br>Your invitation's link will be</p>
+  <p style="margin:12px 0 0;font-size:15px;color:${C.soft};">Your complete order is attached as a PDF, with your payment screenshot.<br>Your invitation's link will be</p>
   <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:${C.ink};word-break:break-all;">wedding-invitation.softmond.com/${esc(slugFor(o))}</p>
 </td></tr>
 <tr><td style="padding:20px 28px 0;">
   <div style="font-size:22px;font-style:italic;color:${C.maroon};margin-bottom:6px;">What happens next</div>
   ${steps.map((s, i) => `<div style="padding:8px 0;border-top:1px solid ${C.line};font-size:15px;line-height:1.5;"><b style="color:${C.maroon};">${i + 1}.</b> ${esc(s)}</div>`).join("")}
 </td></tr>
-${details(o, false)}
+${details(o, true)}
 <tr><td style="padding:22px 28px 0;text-align:center;">
   <p style="margin:0 0 8px;font-size:15px;color:${C.soft};">Questions or a change? Just reply to this email, or</p>
   ${button(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(`Hi Softmond! About my order ${o.id}: `)}`, "Message us on WhatsApp", "#1E9E55")}
