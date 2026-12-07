@@ -210,26 +210,104 @@ export const orderWhatsapp = (o: Order) =>
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Printable order (the same layout as the PDF the Apps Script attaches to the email). */
+/**
+ * The order as a Softmond letterhead document. `downloadOrderPdf` (src/lib/pdf.ts) lays the `.blk` blocks
+ * out on A4 sheets, each with the letterhead (`#sheet-head`) and footer (`#sheet-foot`), and never cuts a block.
+ */
 export function orderPdfHtml(o: Order, screenshot: string, extras: { name: string; data: string }[]) {
-  const sections = summary(o)
-    .map((s) => `<h2>${esc(s.title)}</h2><table>${s.rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`)
+  const theme = themeById(o.theme);
+  const couple = o.first === "groom" ? [o.groom.name, o.bride.name] : [o.bride.name, o.groom.name];
+  const when = new Date(o.createdAt || Date.now()).toLocaleString("en-IN", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const row = ([k, v]: [string, string]) => `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v || "—").replace(/\n/g, "<br>")}</span></div>`;
+  const section = (title: string, rows: [string, string][]) =>
+    rows.length ? `<section class="blk"><h2><i></i>${esc(title)}<i></i></h2>${rows.map(row).join("")}</section>` : "";
+  // numbered circles as tiny SVGs: the PDF renderer centres SVG text exactly (HTML text sits a little low)
+  const dot = (n: number, solid = false) =>
+    `<svg class="dot" width="${solid ? 26 : 20}" height="${solid ? 26 : 20}" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="${solid ? "#8E1B26" : "none"}" stroke="#8E1B26" stroke-width="${solid ? 0 : 1.3}"/><text x="13" y="17.6" text-anchor="middle" font-family="Arial,sans-serif" font-size="${solid ? 12.5 : 13}" fill="${solid ? "#fff" : "#8E1B26"}">${n}</text></svg>`;
+  const parts = summary(o);
+  const get = (t: string) => parts.find((p) => p.title === t)?.rows ?? [];
+  const events = o.events
+    .map(
+      (e, n) => `<div class="ev">${dot(n + 1, true)}<div><p class="evt">${esc(e.name || "Event")}</p>
+      <p>${esc(fmtDate(e.date))} · ${esc(fmtTime(e.time))} onwards</p>
+      <p>${esc(e.venue || "—")}${e.venueAddress ? `, ${esc(e.venueAddress)}` : ""}</p>
+      ${e.mapsLink ? `<p class="lnk">${esc(e.mapsLink)}</p>` : ""}${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}</div></div>`,
+    )
     .join("");
-  const imgs = [
-    screenshot ? `<figure><img src="${screenshot}"><figcaption>Payment screenshot</figcaption></figure>` : "",
-    ...extras.map((x) => `<figure><img src="${x.data}"><figcaption>${esc(x.name)}</figcaption></figure>`),
-  ].join("");
+  const pics = extras.map((x) => `<figure class="blk half"><div class="frame"><img src="${x.data}"></div><figcaption>${esc(x.name)}</figcaption></figure>`).join("");
+
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(o.id)} · ${esc(BUSINESS.name)}</title><style>
-body{font-family:Georgia,serif;color:#3a1f14;margin:32px;}
-header{border-bottom:2px solid #c99a3a;padding-bottom:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end}
-header h1{font-size:26px;margin:0;color:#9e1b24} header p{margin:2px 0;font-size:13px;color:#6e4e3a}
-h2{font-size:15px;text-transform:uppercase;letter-spacing:.12em;color:#9a7020;margin:22px 0 6px;border-bottom:1px solid #eadbb0;padding-bottom:4px}
-table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;width:34%;color:#6e4e3a;font-weight:normal;padding:4px 8px 4px 0;vertical-align:top} td{padding:4px 0;vertical-align:top}
-.imgs{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px} figure{margin:0;width:230px;page-break-inside:avoid} figure img{width:100%;border:1px solid #eadbb0;border-radius:6px} figcaption{font-size:11px;color:#6e4e3a;margin-top:4px}
-footer{margin-top:28px;font-size:11px;color:#6e4e3a;border-top:1px solid #eadbb0;padding-top:8px}
-</style></head><body><header><div><h1>${esc(BUSINESS.name)}</h1><p>Wedding invitation order</p></div><div style="text-align:right"><p><b>${esc(o.id)}</b></p><p>${esc(new Date(o.createdAt || Date.now()).toLocaleString("en-IN"))}</p></div></header>
-${sections}<h2>Payment screenshot &amp; attachments</h2><div class="imgs">${imgs || "<p>—</p>"}</div>
-<footer>${esc(BUSINESS.name)} · ${esc(BUSINESS.email)} · WhatsApp ${esc(BUSINESS.whatsappLabel)}</footer></body></html>`;
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#3B2418;--soft:#7A5A44;--maroon:#8E1B26;--gold:#B8892F;--gold2:#E2CC93;--paper:#FFFBF3;
+  --serif:var(--font-serif),var(--font-deva),var(--font-guru),Georgia,serif;--script:var(--font-script-s),var(--font-script),"Snell Roundhand",cursive;--sans:var(--font-display),"Helvetica Neue",Arial,sans-serif}
+body{background:#fff;color:var(--ink);font-family:var(--serif);font-size:14px;line-height:1.45}
+.sheet{width:794px;height:1123px;position:relative;background:var(--paper);padding:34px 50px 0;display:flex;flex-direction:column;overflow:hidden}
+.sheet::before{content:"";position:absolute;inset:16px;border:1.5px solid var(--gold);pointer-events:none}
+.sheet::after{content:"";position:absolute;inset:21px;border:.75px solid var(--gold2);pointer-events:none}
+.corner{position:absolute;width:44px;height:44px;color:var(--gold)}
+.corner.tl{top:12px;left:12px}.corner.tr{top:12px;right:12px;transform:scaleX(-1)}.corner.bl{bottom:12px;left:12px;transform:scaleY(-1)}.corner.br{bottom:12px;right:12px;transform:scale(-1,-1)}
+#sheet-head,#sheet-foot{display:none}
+.head{text-align:center;padding-top:6px}
+.brand{font-family:var(--script);color:var(--maroon);font-size:46px;line-height:1.2}
+.brand2{font-family:var(--sans);letter-spacing:.42em;font-size:10.5px;color:var(--gold);margin-top:6px;padding-left:.42em}
+.tag{font-size:12px;color:var(--soft);margin-top:6px;font-style:italic}
+.orn{display:flex;align-items:center;gap:10px;margin:10px auto 0;width:330px;color:var(--gold)}
+.orn b{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.body{flex:1;padding-top:16px;overflow:hidden}
+.foot{height:74px;padding-top:12px;text-align:center;font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--soft);border-top:1px solid var(--gold2);margin:0 4px}
+.foot .pg{margin-top:4px;letter-spacing:.2em;color:var(--gold);font-size:9px}
+.title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.title h1{font-family:var(--script);font-weight:400;color:var(--maroon);font-size:36px;line-height:1}
+.meta{text-align:right;font-family:var(--sans);font-size:11px;color:var(--soft);letter-spacing:.04em}
+.meta b{display:inline-block;font-size:13px;color:var(--ink);letter-spacing:.08em;border:1px solid var(--gold2);background:#fff;border-radius:99px;padding:3px 12px;margin-bottom:4px}
+.hero{border:1px solid var(--gold2);background:linear-gradient(180deg,#fff,#FFF6E4);border-radius:14px;padding:18px 22px;text-align:center;margin-bottom:6px}
+.hero .names{font-family:var(--script);color:var(--maroon);font-size:40px;line-height:1.45}
+.hero .names small{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--gold);margin:0 10px}
+.hero .chips{margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.chip{font-family:var(--sans);font-size:10.5px;line-height:14px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--gold2);border-radius:99px;padding:5px 12px 4px;background:#fff;color:var(--ink)}
+.chip.paid{background:var(--maroon);border-color:var(--maroon);color:#fff}
+section{padding-top:14px}
+h2{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+h2 i{flex:1;height:1px;background:var(--gold2)} h2 i:first-child{flex:0 0 14px}
+.row{display:flex;gap:14px;padding:5px 2px;border-bottom:1px dotted var(--gold2)}
+.k{flex:0 0 31%;color:var(--soft);font-size:13px}.v{flex:1;font-size:14px;word-break:break-word}
+.ev{display:flex;gap:12px;padding:8px 2px;border-bottom:1px dotted var(--gold2)}
+.evn{flex:0 0 26px;height:26px;border-radius:50%;background:var(--maroon);color:#fff;font-family:var(--sans);font-size:12px;line-height:26px;text-align:center;margin-top:1px}
+.evt{font-weight:600;color:var(--maroon);font-size:15px}.ev p{font-size:13.5px}.lnk{color:var(--soft);font-size:11px!important;word-break:break-all}.note{font-style:italic;color:var(--soft)}
+.pay{display:flex;gap:22px;align-items:flex-start}
+.frame{border:1px solid var(--gold2);background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 0 var(--gold2)}
+.frame img{display:block;max-width:100%;max-height:400px;margin:0 auto;border-radius:4px}
+.pay .frame{flex:0 0 230px}.pay .info{flex:1;padding-top:6px}
+.big{font-family:var(--serif);font-size:30px;color:var(--ink)}
+.grid{display:flex;flex-wrap:wrap;gap:16px;padding-top:4px}
+figure.half{width:335px;padding-top:0}figure.half img{max-height:300px}
+figcaption{font-family:var(--sans);font-size:10px;color:var(--soft);margin-top:5px;text-align:center;letter-spacing:.04em}
+.steps p{display:flex;gap:10px;padding:4px 0;font-size:13.5px}.dot{flex:none;margin-top:1px}.steps b{flex:0 0 20px;height:20px;border-radius:50%;border:1px solid var(--maroon);color:var(--maroon);font-family:var(--sans);font-size:10px;line-height:18px;text-align:center;font-weight:500;margin-top:1px}
+.thanks{text-align:center;font-family:var(--script);color:var(--maroon);font-size:26px;padding-top:18px}
+</style></head><body>
+<div id="sheet-head"><div class="head"><div class="brand">Softmond</div><div class="brand2">WEDDINGS</div>
+<div class="tag">Digital wedding invitations · wedding-invitation.softmond.com</div>
+<div class="orn"><b></b><svg width="34" height="10" viewBox="0 0 34 10"><path d="M17 0l5 5-5 5-5-5z" fill="currentColor"/><circle cx="5" cy="5" r="1.6" fill="currentColor"/><circle cx="29" cy="5" r="1.6" fill="currentColor"/></svg><b></b></div></div></div>
+<div id="sheet-foot"><div class="foot">${esc(BUSINESS.name)} · ${esc(BUSINESS.email)} · WhatsApp ${esc(BUSINESS.whatsappLabel)}<br>Order ${esc(o.id)} · ${esc(when)}<div class="pg">PAGE {n} OF {t}</div></div></div>
+<main id="flow">
+<div class="blk"><div class="title"><h1>Order confirmation</h1><div class="meta"><b>${esc(o.id)}</b><br>${esc(when)}</div></div>
+<div class="hero"><div class="names">${esc(couple[0] || "—")}<small>weds</small>${esc(couple[1] || "—")}</div>
+<div class="chips"><span class="chip">${esc(theme?.name ?? o.theme)}${theme ? ` · ${esc(colorOf(theme, o.color).name)}` : ""}</span><span class="chip">${o.video ? "Website + video" : "Website"}</span><span class="chip paid">${esc(inr(amount(o)))}</span></div></div></div>
+${section("Order", get("Order"))}
+${section("Couple & families", get("Couple & families"))}
+${events ? `<section class="blk"><h2><i></i>Events<i></i></h2>${events}</section>` : ""}
+${section("Family & contacts", get("Family & contacts"))}
+${section("Style", get("Style"))}
+${section("Customer", [["Name", o.customer.name], ["WhatsApp", o.customer.whatsapp], ["Email", o.customer.email]])}
+<section class="blk"><h2><i></i>Payment<i></i></h2><div class="pay">${screenshot ? `<div class="frame"><img src="${screenshot}"></div>` : ""}<div class="info">
+<p class="k">Paid by UPI to</p><p class="big">${esc(inr(amount(o)))}</p><p>${esc(BUSINESS.upi)} · ${esc(BUSINESS.upiName)}</p>
+<div class="steps" style="margin-top:22px"><p class="k" style="margin-bottom:4px">What happens next</p>
+<p>${dot(1)}We verify your payment and confirm on WhatsApp within 24 hours.</p>
+<p>${dot(2)}We design your invitation and send a private preview.</p>
+<p>${dot(3)}Your final link${o.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.</p></div></div></div></section>
+${pics ? `<section class="blk keep"><h2><i></i>Your attachments<i></i></h2></section><div class="grid">${pics}</div>` : ""}
+<div class="blk thanks">Thank you for choosing Softmond</div>
+</main></body></html>`;
 }
 
 /** the blessing and language a design is made for (Nikah → Bismillah, Christian → verse & English only, Punjabi → ਪੰਜਾਬੀ) */

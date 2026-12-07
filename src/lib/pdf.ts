@@ -1,36 +1,109 @@
 /**
- * Turns the order's printable HTML into a real PDF file and downloads it on this device.
- * The page is drawn by the browser itself (so हिंदी / ਪੰਜਾਬੀ names come out right), then cut into A4 pages.
- * The two libraries load only when a PDF is made, so they never slow the site down.
+ * Turns the order's letterhead HTML (see `orderPdfHtml`) into a real A4 PDF and downloads it on this device.
+ * - The browser draws the pages itself, so हिंदी / ਪੰਜਾਬੀ names come out right, in the site's own fonts.
+ * - `.blk` blocks are laid out sheet by sheet and never cut in half; every sheet gets the letterhead and footer.
+ * - The two PDF libraries load only when a PDF is made, so they never slow the site down.
  */
+const PAGE_W = 794; // A4 at 96 dpi
+const PAGE_H = 1123;
+
+/** the site's web fonts (and their CSS variables), so the PDF uses the same script & serif */
+function siteFonts() {
+  let css = "";
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      for (const rule of Array.from(sheet.cssRules)) if (rule instanceof CSSFontFaceRule) css += rule.cssText + "\n";
+    } catch {
+      /* a stylesheet from another site — skip */
+    }
+  }
+  const root = getComputedStyle(document.documentElement);
+  const vars = ["--font-serif", "--font-script", "--font-script-s", "--font-display", "--font-deva", "--font-guru"]
+    .map((v) => `${v}:${root.getPropertyValue(v) || "serif"};`)
+    .join("");
+  return `${css}:root{${vars}}`;
+}
+
+const corners = () =>
+  ["tl", "tr", "bl", "br"]
+    .map((c) => `<svg class="corner ${c}" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 38V12a6 6 0 0 1 6-6h26"/><path d="M11 38V17a6 6 0 0 1 6-6h21"/><circle cx="6" cy="6" r="2.4" fill="currentColor" stroke="none"/></svg>`)
+    .join("");
+
 export async function downloadOrderPdf(html: string, filename: string) {
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import("jspdf"), import("html2canvas")]);
 
-  // draw the order in a hidden A4-wide frame, so its styles never touch the site
+  // build the sheets in a hidden A4-wide frame, so its styles never touch the site
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
-  frame.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden";
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${PAGE_W}px;height:${PAGE_H}px;border:0;visibility:hidden`;
   document.body.appendChild(frame);
   try {
     const doc = frame.contentDocument!;
     doc.open();
     doc.write(html);
     doc.close();
+    const style = doc.createElement("style");
+    style.textContent = siteFonts();
+    doc.head.prepend(style);
     await Promise.all(Array.from(doc.images, (img) => (img.complete ? null : new Promise((r) => ((img.onload = r), (img.onerror = r))))));
     await doc.fonts?.ready;
 
-    const canvas = await html2canvas(doc.body, { scale: 2, backgroundColor: "#ffffff", windowWidth: 794, useCORS: true, logging: false });
+    const head = doc.getElementById("sheet-head")!.innerHTML;
+    const foot = doc.getElementById("sheet-foot")!.innerHTML;
+    const flow = doc.getElementById("flow")!;
+    // the blocks in order; pictures inside a .grid stay in a grid on whichever sheet they land
+    const items: { el: Element; grid: boolean }[] = [];
+    for (const child of Array.from(flow.children)) {
+      if (child.classList.contains("grid")) for (const g of Array.from(child.children)) items.push({ el: g, grid: true });
+      else items.push({ el: child, grid: false });
+    }
+    flow.remove();
+
+    const sheets: HTMLElement[] = [];
+    let body!: HTMLElement;
+    const newSheet = () => {
+      const s = doc.createElement("div");
+      s.className = "sheet";
+      s.innerHTML = `${corners()}${head}<div class="body"></div>${foot}`;
+      doc.body.appendChild(s);
+      sheets.push(s);
+      body = s.querySelector(".body") as HTMLElement;
+    };
+    const place = (it: (typeof items)[number]) => {
+      if (!it.grid) return body.appendChild(it.el);
+      let g = body.lastElementChild;
+      if (!g || !g.classList.contains("grid")) g = body.appendChild(Object.assign(doc.createElement("div"), { className: "grid" }));
+      g.appendChild(it.el);
+    };
+    const overflows = () => body.scrollHeight > body.clientHeight + 1;
+    const alone = () => body.children.length === 1 && (body.firstElementChild!.classList.contains("grid") ? body.firstElementChild!.children.length === 1 : true);
+    newSheet();
+    for (const it of items) {
+      place(it);
+      if (!overflows() || alone()) continue; // fits (or is too big for any sheet: leave it, it gets clipped rather than looping)
+      // doesn't fit: start a new sheet — and take a lone section heading ("keep") along with it
+      it.el.remove();
+      const last = body.lastElementChild;
+      if (last?.classList.contains("grid") && !last.children.length) last.remove();
+      const kept = body.lastElementChild?.classList.contains("keep") ? body.lastElementChild : null;
+      kept?.remove();
+      newSheet();
+      if (kept) body.appendChild(kept);
+      place(it);
+    }
+    sheets.forEach((s, i) => {
+      const pg = s.querySelector(".pg");
+      if (pg) pg.textContent = `PAGE ${i + 1} OF ${sheets.length}`;
+    });
+    await doc.fonts?.ready;
+
     const pdf = new jsPDF({ unit: "pt", format: "a4" });
     const pw = pdf.internal.pageSize.getWidth();
     const ph = pdf.internal.pageSize.getHeight();
-    const slice = Math.floor((canvas.width * ph) / pw); // one A4 page, in canvas pixels
-    for (let y = 0, page = 0; y < canvas.height; y += slice, page++) {
-      const part = document.createElement("canvas");
-      part.width = canvas.width;
-      part.height = Math.min(slice, canvas.height - y);
-      part.getContext("2d")!.drawImage(canvas, 0, y, part.width, part.height, 0, 0, part.width, part.height);
-      if (page) pdf.addPage();
-      pdf.addImage(part.toDataURL("image/jpeg", 0.88), "JPEG", 0, 0, pw, (part.height * pw) / part.width);
+    for (let i = 0; i < sheets.length; i++) {
+      const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: "#FFFBF3", width: PAGE_W, height: PAGE_H, windowWidth: PAGE_W, useCORS: true, logging: false });
+      if (i) pdf.addPage();
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, pw, ph);
     }
     pdf.save(filename);
   } finally {
