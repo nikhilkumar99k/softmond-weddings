@@ -36,10 +36,10 @@ function TemplateCard({ t, i }: { t: Theme; i: number }) {
   return (
     <Reveal
       delay={(i % 3) * 0.07}
-      className={`relative flex flex-col items-center text-center ${signature ? "col-span-2 sm:col-span-1 rounded-[2rem] bg-[radial-gradient(80%_60%_at_50%_30%,rgb(var(--c-gold)/.28),transparent_75%)] px-3 pb-6 pt-12 ring-2 ring-gold/70 shadow-[0_30px_60px_-30px_rgba(120,30,40,.45)]" : ""}`}
+      className={`relative flex flex-col items-center text-center ${signature ? "col-span-2 sm:col-span-1 rounded-[2rem] bg-[radial-gradient(80%_60%_at_50%_30%,rgb(var(--c-gold)/.28),transparent_75%)] px-3 pb-6 pt-12 ring-2 ring-gold/70 shadow-[0_30px_60px_-30px_rgba(74,29,63,.4)]" : ""}`}
     >
       {signature && (
-        <span className="absolute -top-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-maroon via-[#a3283a] to-maroon px-4 py-2 font-display text-[0.62rem] uppercase tracking-[0.18em] text-ivory shadow-card">
+        <span className="absolute -top-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-maroon via-maroon-light to-maroon px-4 py-2 font-display text-[0.62rem] uppercase tracking-[0.18em] text-ivory shadow-card">
           <Star className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden="true" /> Our signature design · Best seller
         </span>
       )}
