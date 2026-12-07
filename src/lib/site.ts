@@ -18,10 +18,12 @@ export const BUSINESS = {
 };
 
 /**
- * Where the order form sends orders: the Google Apps Script web-app URL (see apps-script/README.md).
- * Leave empty and orders go by WhatsApp: the customer gets the order PDF and sends it with the screenshot.
+ * Where the order form sends orders. By default this site's own server route (src/app/api/order),
+ * which emails the order from the business Gmail once GMAIL_APP_PASSWORD is set in Vercel.
+ * Until then — or if email ever fails — orders go by WhatsApp with the downloaded order PDF.
+ * (NEXT_PUBLIC_ORDER_ENDPOINT can point at the Google Apps Script instead: apps-script/README.md.)
  */
-export const ORDER_ENDPOINT = process.env.NEXT_PUBLIC_ORDER_ENDPOINT ?? "";
+export const ORDER_ENDPOINT = process.env.NEXT_PUBLIC_ORDER_ENDPOINT || "/api/order/";
 
 /** Public address of the site */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wedding-invitation.softmond.com";

@@ -29,7 +29,8 @@ const corners = () =>
     .map((c) => `<svg class="corner ${c}" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 38V12a6 6 0 0 1 6-6h26"/><path d="M11 38V17a6 6 0 0 1 6-6h21"/><circle cx="6" cy="6" r="2.4" fill="currentColor" stroke="none"/></svg>`)
     .join("");
 
-export async function downloadOrderPdf(html: string, filename: string) {
+/** the order PDF as a file (to save on the phone and to attach to the order email) */
+export async function makeOrderPdf(html: string): Promise<Blob> {
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import("jspdf"), import("html2canvas")]);
 
   // build the sheets in a hidden A4-wide frame, so its styles never touch the site
@@ -103,10 +104,26 @@ export async function downloadOrderPdf(html: string, filename: string) {
     for (let i = 0; i < sheets.length; i++) {
       const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: "#FFFBF3", width: PAGE_W, height: PAGE_H, windowWidth: PAGE_W, useCORS: true, logging: false });
       if (i) pdf.addPage();
-      pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, pw, ph);
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.86), "JPEG", 0, 0, pw, ph);
     }
-    pdf.save(filename);
+    return pdf.output("blob");
   } finally {
     frame.remove();
   }
+}
+
+/** save a file on this device (the browser's normal download) */
+export function saveFile(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export async function downloadOrderPdf(html: string, filename: string) {
+  const blob = await makeOrderPdf(html);
+  saveFile(blob, filename);
+  return blob;
 }

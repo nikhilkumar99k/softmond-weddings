@@ -16,7 +16,7 @@ It is a static Next.js site (₹0 to host), with:
 ```bash
 npm install
 npm run dev -- -p 3100      # http://localhost:3100
-npm run build               # static site in /out
+npm run build && npm start  # production build, like Vercel
 ```
 
 ## Where things live
@@ -69,7 +69,10 @@ To give one its own look:
 Vercel project `softmond-weddings`, connected to GitHub `nikhilkumar99k/softmond-weddings`.
 Every push to `main` builds and goes live by itself — there is nothing else to run.
 
-- `NEXT_PUBLIC_ORDER_ENDPOINT` (the Apps Script `/exec` URL, see `apps-script/README.md`) goes in Vercel → Settings → Environment Variables, then redeploy.
-  Without it, orders go by WhatsApp: the customer's phone downloads the order PDF and sends it with the payment screenshot.
+- **Order emails** come from `src/app/api/order` (a small server route) and are sent from we.softmond@gmail.com.
+  Set `GMAIL_APP_PASSWORD` in Vercel → Settings → Environment Variables (the owner types it there; never put it in the code), then redeploy.
+  Each order sends one email to Softmond (order PDF, payment screenshot, attachments) and one to the customer (thank-you + order PDF).
+  Until the password is set, or if sending ever fails, orders still go through by WhatsApp with the downloaded order PDF.
+  Local test without sending: put `MAIL_DRY_RUN=/some/folder` in `.env.local` — emails are written there as `.eml` files.
 - DNS: GoDaddy CNAME `wedding-invitation` → the `vercel-dns` target shown in Vercel → Settings → Domains.
 - The free (Hobby) plan is for non-commercial use; move to Vercel Pro (or Cloudflare Pages) if that matters.

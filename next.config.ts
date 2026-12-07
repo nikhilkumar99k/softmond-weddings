@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // fully static site (free hosting on Cloudflare Pages): `npm run build` writes everything to /out
-  output: "export",
-  // every page becomes folder/index.html, which any static host serves (Cloudflare Pages, GitHub Pages…)
+  // Hosted on Vercel: every page is still built ahead of time (fast, static), and one small
+  // server route (src/app/api/order) emails each order from the business Gmail.
   trailingSlash: true,
   images: { unoptimized: true },
 };
