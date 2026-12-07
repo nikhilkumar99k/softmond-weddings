@@ -79,6 +79,7 @@ Every push to `main` builds and goes live by itself — there is nothing else to
   2. Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → Authorize → copy the `/exec` URL.
   3. Vercel → Settings → Environment Variables → `SHEET_WEBHOOK_URL` = that URL → redeploy.
   Rows go to the "Orders" tab; columns are matched by name, so you can add your own columns (e.g. "Delivered link").
+  Local test with the real sheet and email: put both `GMAIL_APP_PASSWORD` and `SHEET_WEBHOOK_URL` in `.env` (git-ignored), then `npm run build && npm start`.
   After editing the script, use Deploy → Manage deployments → edit → New version, so the URL stays the same.
 - DNS: GoDaddy CNAME `wedding-invitation` → the `vercel-dns` target shown in Vercel → Settings → Domains.
 - The free (Hobby) plan is for non-commercial use; move to Vercel Pro (or Cloudflare Pages) if that matters.
