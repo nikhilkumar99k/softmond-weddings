@@ -306,6 +306,14 @@ function EventCard({ e, i, o, set }: { e: OrderEvent; i: number; o: Order; set: 
   );
 }
 
+/** "Please fill in the groom's city and the bride's name." — exactly what is still empty, in the order of the boxes */
+function missing(fields: [string, string][], lead = "Please fill in "): string | null {
+  const gaps = fields.filter(([v]) => !v.trim()).map(([, label]) => label);
+  if (!gaps.length) return null;
+  const list = gaps.length === 1 ? gaps[0] : `${gaps.slice(0, -1).join(", ")} and ${gaps[gaps.length - 1]}`;
+  return lead ? `${lead}${list}.` : list;
+}
+
 const STEPS: { label: string; title: string; sub: string; focus: string; render: (p: StepProps) => ReactNode; check: (o: Order) => string | null }[] = [
   {
     label: "Design",
@@ -381,7 +389,12 @@ const STEPS: { label: string; title: string; sub: string; focus: string; render:
         </Card>
       </div>
     ),
-    check: (o) => (!o.groom.name.trim() || !o.bride.name.trim() ? "Please enter the groom's and the bride's names." : !o.groom.city.trim() || !o.bride.city.trim() ? "Please enter both cities." : null),
+    check: (o) => missing([
+      [o.groom.name, "the groom's name"],
+      [o.groom.city, "the groom's city"],
+      [o.bride.name, "the bride's name"],
+      [o.bride.city, "the bride's city"],
+    ]),
   },
   {
     label: "Events",
@@ -407,7 +420,10 @@ const STEPS: { label: string; title: string; sub: string; focus: string; render:
     ),
     check: (o) => {
       const bad = o.events.findIndex((e) => !e.name.trim() || !e.date || !e.time || !e.venue.trim());
-      return bad >= 0 ? `Please fill the name, date, time and venue of event ${bad + 1}.` : null;
+      if (bad < 0) return null;
+      const e = o.events[bad];
+      const what = missing([[e.name, "name"], [e.date, "date"], [e.time, "time"], [e.venue, "venue"]], "")!;
+      return `Event ${bad + 1}${e.name.trim() ? ` (${e.name.trim()})` : ""} still needs its ${what}.`;
     },
   },
   {
@@ -534,7 +550,7 @@ async function compress(file: File): Promise<string> {
 
 type Extra = { name: string; data: string };
 
-const pdfName = (o: Order) => `Softmond-order-${o.id}.pdf`;
+const pdfName = (o: Order) => `Softmond-Order-Summary-${o.id}.pdf`;
 
 const asDataUrl = (b: Blob) => new Promise<string>((res, rej) => Object.assign(new FileReader(), { onload: (e: ProgressEvent<FileReader>) => res(String(e.target?.result)), onerror: rej }).readAsDataURL(b));
 
@@ -804,7 +820,7 @@ function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras, ma
       </div>
 
       <Card title="Other attachments (optional)">
-        <p className="font-serif text-base text-ink-soft">Couple photos, a design you like, a family list — up to 5 images. They are added to your order PDF.</p>
+        <p className="font-serif text-base text-ink-soft">Couple photos, a design you like, a family list — up to 5 images. They are added to your order summary.</p>
         {extras.length > 0 && (
           <div className="flex flex-wrap gap-3">
             {extras.map((x, i) => (
@@ -842,7 +858,7 @@ function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras, ma
           <Field label="Your name" required>
             <Text value={o.customer.name} onChange={(v) => set((x) => void (x.customer.name = v))} autoComplete="name" />
           </Field>
-          <Field label={mail ? "Email (for your confirmation)" : "Email (optional)"} hint={mail ? "Your confirmation and order PDF are emailed here" : "In case we need to reach you"}>
+          <Field label={mail ? "Email (for your confirmation)" : "Email (optional)"} hint={mail ? "Your confirmation and order summary are emailed here" : "In case we need to reach you"}>
             <Text type="email" value={o.customer.email} onChange={(v) => set((x) => void (x.customer.email = v.trim()))} autoComplete="email" />
           </Field>
           <Field label="WhatsApp number" required>
@@ -978,10 +994,9 @@ export default function OrderForm() {
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
   const [tried, setTried] = useState(false);
-  const [done, setDone] = useState<null | { order: Order; shot: string; extras: Extra[] }>(null);
-  /** the order is sent in the background while the thank-you page shows */
-  const [delivery, setDelivery] = useState<Delivery>({ state: "sending" });
-  const [typing, setTyping] = useState(false);
+  const [done, setDone] = useState<null | { order: Order; shot: string; extras: Extra[]; emailed: boolean }>(null);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
   // is the order email switched on? (otherwise the order goes by WhatsApp)
   const [mail, setMail] = useState(false);
   useEffect(() => {
@@ -997,7 +1012,8 @@ export default function OrderForm() {
   const top = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const chips = useRef<HTMLOListElement>(null);
-  const loaded = useRef(false);
+  // the saved draft is restored before anything is saved, so an empty form never overwrites it
+  const [loaded, setLoaded] = useState(false);
 
   // restore a saved draft; ?theme= and ?video=1 from the landing page win
   useEffect(() => {
@@ -1019,15 +1035,15 @@ export default function OrderForm() {
     if (params.get("video") === "1") draft.video = true;
     if (!draft.id) draft.id = newOrderId();
     setO(draft);
-    loaded.current = true;
+    setLoaded(true);
   }, [params]);
 
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!loaded || done) return;
     try {
       localStorage.setItem(STORE, JSON.stringify(o));
     } catch {}
-  }, [o]);
+  }, [o, loaded, done]);
 
   const set = (fn: (o: Order) => void) =>
     setO((prev) => {
@@ -1065,12 +1081,11 @@ export default function OrderForm() {
     chips.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   }, [step, isPayment, post]);
 
-  /* ---- typing on a phone: hide the bottom bar while the keyboard is up, keep the box being typed in visible,
+  /* ---- typing on a phone: keep the box being typed in visible (above the keyboard and the Continue bar),
          and point the preview at what is being filled in ---- */
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    let off = 0;
     const onIn = (e: FocusEvent) => {
       const t = e.target as HTMLElement;
       const pv = t.closest?.("[data-pv]")?.getAttribute("data-pv");
@@ -1079,26 +1094,18 @@ export default function OrderForm() {
         post();
       }
       if (!t.matches?.(TEXTY)) return;
-      window.clearTimeout(off);
-      setTyping(true);
       if (window.innerWidth >= 640) return;
       // once the keyboard has slid up, make sure the box isn't hidden under it or the header
       window.setTimeout(() => {
         if (document.activeElement !== t) return;
         const r = t.getBoundingClientRect();
         const vh = window.visualViewport?.height ?? window.innerHeight;
-        if (r.top < 76 || r.bottom > vh - 12) t.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (r.top < 76 || r.bottom > vh - 84) t.scrollIntoView({ block: "center", behavior: "smooth" });
       }, 380);
     };
-    const onOut = () => {
-      off = window.setTimeout(() => setTyping(!!document.activeElement?.matches?.(TEXTY)), 150);
-    };
     el.addEventListener("focusin", onIn);
-    el.addEventListener("focusout", onOut);
     return () => {
       el.removeEventListener("focusin", onIn);
-      el.removeEventListener("focusout", onOut);
-      window.clearTimeout(off);
     };
   }, [post]);
 
@@ -1119,12 +1126,28 @@ export default function OrderForm() {
   const flag = (msg: string) => {
     setError(msg);
     setTried(true);
-    window.requestAnimationFrame(() => {
+    window.setTimeout(() => {
       const bad = root.current?.querySelector<HTMLElement>(".of-field :is(input, textarea):invalid");
-      if (!bad) return;
+      if (!bad) return root.current?.querySelector("[role=alert]")?.scrollIntoView({ block: "center", behavior: "smooth" });
       bad.scrollIntoView({ block: "center", behavior: "smooth" });
       bad.focus({ preventScroll: true });
-    });
+    }, 30);
+  };
+  /** what the payment step still needs, all in one message */
+  const payGaps = useCallback(() => {
+    const g: string[] = [];
+    if (!shot) g.push("upload the payment screenshot");
+    if (!o.customer.name.trim()) g.push("enter your name");
+    if (o.customer.whatsapp.replace(/\D/g, "").length < 10) g.push("enter your 10-digit WhatsApp number");
+    if (o.customer.email.trim() && !/^\S+@\S+\.\S+$/.test(o.customer.email.trim())) g.push("check your email address (or leave it empty)");
+    if (!agree) g.push("tick the box to accept the refund, privacy & terms");
+    if (!g.length) return null;
+    return `Please ${g.length === 1 ? g[0] : `${g.slice(0, -1).join(", ")} and ${g[g.length - 1]}`}.`;
+  }, [shot, o.customer, agree]);
+  /** a problem that isn't one box: show the message where they can see it */
+  const say = (msg: string) => {
+    setError(msg);
+    window.setTimeout(() => root.current?.querySelector("[role=alert]")?.scrollIntoView({ block: "center", behavior: "smooth" }), 30);
   };
   const next = () => {
     const msg = STEPS[step].check(o);
@@ -1133,8 +1156,10 @@ export default function OrderForm() {
   };
   // the message goes away as soon as the gap is filled
   useEffect(() => {
-    if (error && !isPayment && !STEPS[step].check(o)) setError("");
-  }, [o, error, step, isPayment]);
+    if (!error || failed) return;
+    const now = isPayment ? payGaps() : STEPS[step].check(o);
+    if (now !== error) setError(now ?? "");
+  }, [o, error, failed, step, isPayment, payGaps]);
 
   const openPreview = () => {
     setSheetMounted(true);
@@ -1143,9 +1168,20 @@ export default function OrderForm() {
   };
   const closePreview = useCallback(() => setSheet(false), []);
 
-  /** email + sheet, in the background: no download, no WhatsApp — the customer stays on the thank-you page */
-  const deliver = async (order: Order, shot: string, extras: Extra[]) => {
-    setDelivery({ state: "sending" });
+  /** Place order: make the order summary, email it and add the sheet row — all before the thank-you page */
+  const submit = async () => {
+    if (sending) return;
+    const all = [...STEPS.map((s) => s.check(o))].find(Boolean);
+    if (all) return say(all);
+    const gap = payGaps();
+    if (gap) {
+      setTried(true);
+      return say(gap);
+    }
+    setError("");
+    setFailed(false);
+    setSending(true);
+    const order: Order = { ...o, createdAt: new Date().toISOString(), payment: { ...o.payment, attachments: extras.map((x) => x.name) } };
     try {
       let pdf: Blob | null = null;
       try {
@@ -1155,40 +1191,30 @@ export default function OrderForm() {
       const r = ((await res?.json().catch(() => null)) ?? {}) as { ok?: boolean; emailed?: boolean; error?: string };
       if (!res) throw new Error("No internet connection");
       if (!res.ok || !r.ok) throw new Error(r.error || "We couldn't send your order");
-      setDelivery({ state: "sent", emailed: r.emailed === true });
       try {
         localStorage.removeItem(STORE);
       } catch {}
+      setDone({ order, shot, extras, emailed: r.emailed === true });
+      window.scrollTo({ top: 0 });
     } catch (e) {
-      setDelivery({ state: "failed", error: (e as Error).message });
+      setFailed(true);
+      setError(`${(e as Error).message.replace(/\.$/, "")}. Nothing is lost — tap Place order to try again, or send your order on WhatsApp.`);
+    } finally {
+      setSending(false);
     }
   };
 
-  const submit = () => {
-    const all = [...STEPS.map((s) => s.check(o))].find(Boolean);
-    if (all) return setError(all);
-    if (!shot) return setError("Please upload the payment screenshot.");
-    if (!o.customer.name.trim() || o.customer.whatsapp.replace(/\D/g, "").length < 10) return flag("Please enter your name and WhatsApp number.");
-    if (o.customer.email && !/^\S+@\S+\.\S+$/.test(o.customer.email)) return setError("Please check your email address (or leave it empty).");
-    if (!agree) return setError("Please accept the refund, privacy & terms.");
-    setError("");
-    const order: Order = { ...o, createdAt: new Date().toISOString(), payment: { ...o.payment, attachments: extras.map((x) => x.name) } };
-    setDone({ order, shot, extras });
-    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    void deliver(order, shot, extras);
-  };
-
-  // closing the page while the order is still sending would lose it
+  // closing the page while the order is being placed would lose it
   useEffect(() => {
-    if (!done || delivery.state !== "sending") return;
+    if (!sending) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [done, delivery.state]);
+  }, [sending]);
 
   const waForm = useMemo(() => whatsappOrderUrl(WHATSAPP_TEMPLATE(themeById(o.theme)?.name)), [o.theme]);
 
-  if (done) return <ThankYou order={done.order} shot={done.shot} extras={done.extras} delivery={delivery} retry={() => deliver(done.order, done.shot, done.extras)} topRef={top} />;
+  if (done) return <ThankYou order={done.order} shot={done.shot} extras={done.extras} emailed={done.emailed} topRef={top} />;
 
   const s = isPayment ? { title: "Payment", sub: "Pay by UPI, then upload the screenshot." } : STEPS[step];
   const labels = [...STEPS.map((x) => x.label), "Pay"];
@@ -1248,12 +1274,17 @@ export default function OrderForm() {
         {isPayment ? <Payment o={o} set={set} shot={shot} setShot={setShot} agree={agree} setAgree={setAgree} extras={extras} setExtras={setExtras} mail={mail} /> : STEPS[step].render({ o, set, go })}
 
         {error && (
-          <p role="alert" className="mt-6 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-3 font-serif text-base text-maroon">
+          <div role="alert" className="mt-6 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-3 font-serif text-base text-maroon">
             {error}
-          </p>
+            {failed && isPayment && (
+              <a href={whatsappOrderUrl(orderWhatsapp(o))} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-2 font-medium text-[#1E9E55] underline underline-offset-2">
+                <WhatsAppIcon className="h-4 w-4" /> Send my order on WhatsApp
+              </a>
+            )}
+          </div>
         )}
 
-        <div data-order-bar className={`sticky bottom-0 z-30 -mx-4 mt-8 flex gap-2.5 border-t border-gold/30 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none ${typing ? "max-sm:hidden" : ""}`}>
+        <div data-order-bar className={`sticky bottom-0 z-30 -mx-4 mt-8 flex gap-2.5 border-t border-gold/30 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none`}>
           {step > 0 && (
             <button type="button" onClick={() => go(step - 1)} className="btn-outline !px-4 sm:!px-6" aria-label="Back">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Back</span>
@@ -1266,9 +1297,9 @@ export default function OrderForm() {
             </button>
           )}
           {isPayment ? (
-            <button type="button" onClick={submit} className="btn-primary flex-1">
-              <Check className="h-4 w-4" aria-hidden="true" />
-              Place order
+            <button type="button" onClick={submit} disabled={sending} aria-busy={sending} className="btn-primary flex-1 disabled:opacity-80">
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+              {sending ? "Placing your order…" : "Place order"}
             </button>
           ) : (
             <button type="button" onClick={next} className="btn-primary flex-1 !px-4">
@@ -1284,15 +1315,27 @@ export default function OrderForm() {
         {wide && <PreviewPanel o={o} frameRef={frame} />}
       </aside>
       {!wide && sheetMounted && <PreviewSheet open={sheet} onClose={closePreview} frameRef={frame} />}
+      {sending && <Placing />}
     </div>
   );
 }
 
 /* ---------------- after ordering ---------------- */
 
-type Delivery = { state: "sending" } | { state: "sent"; emailed: boolean } | { state: "failed"; error: string };
+/** covers the page while the order is placed, so nothing can be tapped twice */
+function Placing() {
+  return (
+    <div role="status" aria-live="assertive" className="fixed inset-0 z-[100] flex items-center justify-center bg-ivory/85 px-6 backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-3xl border border-gold/40 bg-ivory px-6 py-8 text-center shadow-[0_30px_60px_-30px_rgba(80,20,20,.45)]">
+        <Loader2 className="mx-auto h-9 w-9 animate-spin text-maroon" aria-hidden="true" />
+        <p className="mt-4 font-script text-4xl leading-tight text-maroon">Placing your order…</p>
+        <p className="mt-2 font-serif text-lg leading-snug text-ink-soft">Preparing your order summary and sending it to Softmond. This takes a few seconds — please keep this page open.</p>
+      </div>
+    </div>
+  );
+}
 
-function ThankYou({ order, shot, extras, delivery, retry, topRef }: { order: Order; shot: string; extras: Extra[]; delivery: Delivery; retry: () => void; topRef: React.RefObject<HTMLDivElement | null> }) {
+function ThankYou({ order, shot, extras, emailed, topRef }: { order: Order; shot: string; extras: Extra[]; emailed: boolean; topRef: React.RefObject<HTMLDivElement | null> }) {
   const wa = whatsappOrderUrl(orderWhatsapp(order));
   const [making, setMaking] = useState(false);
   const pdf = async () => {
@@ -1300,7 +1343,6 @@ function ThankYou({ order, shot, extras, delivery, retry, topRef }: { order: Ord
     await downloadOrderPdf(orderPdfHtml(order, shot, extras), pdfName(order)).catch(() => {});
     setMaking(false);
   };
-  const failed = delivery.state === "failed";
   return (
     <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-28 pt-12 text-center sm:px-6">
       <p className="eyebrow">Order placed</p>
@@ -1308,30 +1350,17 @@ function ThankYou({ order, shot, extras, delivery, retry, topRef }: { order: Ord
       <p className="mx-auto mt-3 max-w-xl font-serif text-xl text-ink-soft">
         Your order ID is <b className="select-all whitespace-nowrap text-ink">{order.id}</b>.
       </p>
-      <div role="status" aria-live="polite" className={`mx-auto mt-5 flex max-w-xl items-start justify-center gap-2 rounded-2xl border px-4 py-3 text-left font-serif text-lg ${failed ? "border-maroon/40 bg-maroon/5 text-ink" : "border-gold/40 bg-ivory text-ink-soft"}`}>
-        {delivery.state === "sending" ? (
-          <>
-            <Loader2 className="mt-1 h-4 w-4 shrink-0 animate-spin text-gold" aria-hidden="true" />
-            <span>Sending your order to Softmond… please keep this page open for a few seconds.</span>
-          </>
-        ) : delivery.state === "sent" ? (
-          <>
-            <Check className="mt-1 h-4 w-4 shrink-0 text-[#1E9E55]" aria-hidden="true" />
-            <span>
-              We&apos;ve received your order
-              {delivery.emailed && order.customer.email ? (
-                <>
-                  {" "}and emailed your confirmation with the order PDF to <b className="text-ink">{order.customer.email}</b>
-                </>
-              ) : null}
-              . Nothing more to do — we&apos;ll message you on WhatsApp.
-            </span>
-          </>
-        ) : (
-          <span>
-            <b className="text-maroon">Your order hasn&apos;t reached us yet</b> ({delivery.error}). Tap <b className="text-ink">Try again</b>, or send it on WhatsApp with the order PDF.
-          </span>
-        )}
+      <div role="status" className="mx-auto mt-5 flex max-w-xl items-start justify-center gap-2 rounded-2xl border border-gold/40 bg-ivory px-4 py-3 text-left font-serif text-lg text-ink-soft">
+        <Check className="mt-1 h-4 w-4 shrink-0 text-[#1E9E55]" aria-hidden="true" />
+        <span>
+          We&apos;ve received your order
+          {emailed && order.customer.email ? (
+            <>
+              {" "}and emailed your confirmation with the order summary to <b className="text-ink">{order.customer.email}</b>
+            </>
+          ) : null}
+          . Nothing more to do — we&apos;ll message you on WhatsApp.
+        </span>
       </div>
       <ol className="mx-auto mt-8 max-w-md space-y-3 text-left font-serif text-lg text-ink">
         {["We verify your payment and confirm on WhatsApp within 24 hours.", "We design your invitation and send a private preview.", `Your final link${order.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.`].map((t, i) => (
@@ -1342,22 +1371,15 @@ function ThankYou({ order, shot, extras, delivery, retry, topRef }: { order: Ord
         ))}
       </ol>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-        {failed && (
-          <button type="button" onClick={retry} className="btn-primary">
-            Try again
-          </button>
-        )}
-        <button type="button" onClick={pdf} className="btn-outline">
-          {making ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} Download order PDF
+        <button type="button" onClick={pdf} disabled={making} className="btn-outline">
+          {making ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} Download order summary
         </button>
-        <a href={wa} target="_blank" rel="noopener noreferrer" className={failed ? "btn inline-flex bg-[#25D366] text-white shadow-soft hover:-translate-y-0.5" : "btn-outline !border-[#25D366]"}>
-          <WhatsAppIcon className={`h-4 w-4 ${failed ? "text-white" : "text-[#25D366]"}`} /> {failed ? "Send on WhatsApp" : "Message us on WhatsApp"}
+        <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline !border-[#25D366]">
+          <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> Message us on WhatsApp
         </a>
-        {!failed && (
-          <Link href="/" className="btn-primary">
-            Back to home
-          </Link>
-        )}
+        <Link href="/" className="btn-primary">
+          Back to home
+        </Link>
       </div>
     </div>
   );

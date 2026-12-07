@@ -70,7 +70,7 @@ export function customerMail(o: Order) {
   <div style="font-size:34px;font-style:italic;color:${C.maroon};">Thank you!</div>
   <p style="margin:10px 0 0;font-size:17px;line-height:1.6;">Namaste ${esc(o.customer.name)},<br>we have received your order for <b>${esc(coupleOf(o))}</b>.</p>
   <div style="display:inline-block;margin-top:14px;padding:10px 18px;border:1px dashed ${C.gold};border-radius:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:1px;">ORDER ID&nbsp; <b style="font-size:16px;color:${C.maroon};">${esc(o.id)}</b></div>
-  <p style="margin:12px 0 0;font-size:15px;color:${C.soft};">Your complete order is attached as a PDF, with your payment screenshot.<br>Your invitation's link will be</p>
+  <p style="margin:12px 0 0;font-size:15px;color:${C.soft};">Your order summary (PDF) is attached, with your payment screenshot.<br>Your invitation's link will be</p>
   <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:${C.ink};word-break:break-all;">wedding-invitation.softmond.com/${esc(slugFor(o))}</p>
 </td></tr>
 <tr><td style="padding:20px 28px 0;">
@@ -82,6 +82,6 @@ ${details(o, true)}
   <p style="margin:0 0 8px;font-size:15px;color:${C.soft};">Questions or a change? Just reply to this email, or</p>
   ${button(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(`Hi Softmond! About my order ${o.id}: `)}`, "Message us on WhatsApp", "#1E9E55")}
 </td></tr>`;
-  const text = `Namaste ${o.customer.name},\n\nThank you! We have received your order ${o.id} for ${coupleOf(o)}. Your complete order is attached as a PDF.\n\nWhat happens next:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nQuestions? Reply to this email or WhatsApp ${BUSINESS.whatsappLabel}.\n\nWith warm wishes,\n${BUSINESS.name}`;
-  return { subject, html: frame(inner, `Order ${o.id} received — your order PDF is attached`), text };
+  const text = `Namaste ${o.customer.name},\n\nThank you! We have received your order ${o.id} for ${coupleOf(o)}. Your order summary (PDF) is attached.\n\nWhat happens next:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nQuestions? Reply to this email or WhatsApp ${BUSINESS.whatsappLabel}.\n\nWith warm wishes,\n${BUSINESS.name}`;
+  return { subject, html: frame(inner, `Order ${o.id} received — your order summary is attached`), text };
 }

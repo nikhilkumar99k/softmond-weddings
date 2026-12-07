@@ -145,7 +145,7 @@ export async function POST(req: Request) {
   if (!o) return json({ ok: false, error: "Some order details are missing" }, 400);
   if (tooMany(`wa:${o.customer.whatsapp.replace(/\D/g, "")}`, 1, 2 * 60_000)) return json({ ok: false, error: "This order was just sent — please wait two minutes before sending again" }, 429);
 
-  const pdf = file(body.pdf, `Softmond-order-${o.id}`, /^application\/pdf$/, 3_200_000);
+  const pdf = file(body.pdf, `Softmond-Order-Summary-${o.id}`, /^application\/pdf$/, 3_200_000);
   const shot = file(body.screenshot, `${o.id}-payment-screenshot`, /^image\/(jpeg|png|webp)$/, 1_500_000);
   const extras = (Array.isArray(body.attachments) ? body.attachments : [])
     .slice(0, 5)

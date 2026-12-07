@@ -206,7 +206,7 @@ I'll pay ₹${BUSINESS.priceSite} to ${BUSINESS.upi} and share the screenshot he
 
 /** The WhatsApp message that opens after ordering */
 export const orderWhatsapp = (o: Order) =>
-  `Hi ${BUSINESS.name}!\nMy order ID is *${o.id}*.\nName: ${o.customer.name}\nDesign: ${themeById(o.theme)?.name ?? o.theme}${o.video ? " + video" : ""} · ${inr(amount(o))}\nCouple: ${o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`}\nI'm sending my order PDF and payment screenshot here.`;
+  `Hi ${BUSINESS.name}!\nMy order ID is *${o.id}*.\nName: ${o.customer.name}\nDesign: ${themeById(o.theme)?.name ?? o.theme}${o.video ? " + video" : ""} · ${inr(amount(o))}\nCouple: ${o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`}\nI'm sending my order summary and payment screenshot here.`;
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -244,27 +244,27 @@ body{background:#fff;color:var(--ink);font-family:var(--serif);font-size:14px;li
 .sheet{width:794px;height:1123px;position:relative;background:var(--paper);padding:34px 50px 0;display:flex;flex-direction:column;overflow:hidden}
 .sheet::before{content:"";position:absolute;inset:16px;border:1.5px solid var(--gold);pointer-events:none}
 .sheet::after{content:"";position:absolute;inset:21px;border:.75px solid var(--gold2);pointer-events:none}
-.corner{position:absolute;width:44px;height:44px;color:var(--gold)}
-.corner.tl{top:12px;left:12px}.corner.tr{top:12px;right:12px;transform:scaleX(-1)}.corner.bl{bottom:12px;left:12px;transform:scaleY(-1)}.corner.br{bottom:12px;right:12px;transform:scale(-1,-1)}
+.corner{position:absolute;width:30px;height:30px;border:0 solid var(--gold)}.corner::after{content:"";position:absolute;width:21px;height:21px;border:0 solid var(--gold)}
+.corner.tl{top:27px;left:27px;border-top-width:1.3px;border-left-width:1.3px;border-top-left-radius:8px}.corner.tl::after{top:4px;left:4px;border-top-width:1px;border-left-width:1px;border-top-left-radius:5px}.corner.tr{top:27px;right:27px;border-top-width:1.3px;border-right-width:1.3px;border-top-right-radius:8px}.corner.tr::after{top:4px;right:4px;border-top-width:1px;border-right-width:1px;border-top-right-radius:5px}.corner.bl{bottom:27px;left:27px;border-bottom-width:1.3px;border-left-width:1.3px;border-bottom-left-radius:8px}.corner.bl::after{bottom:4px;left:4px;border-bottom-width:1px;border-left-width:1px;border-bottom-left-radius:5px}.corner.br{bottom:27px;right:27px;border-bottom-width:1.3px;border-right-width:1.3px;border-bottom-right-radius:8px}.corner.br::after{bottom:4px;right:4px;border-bottom-width:1px;border-right-width:1px;border-bottom-right-radius:5px}
 #sheet-head,#sheet-foot{display:none}
 .head{text-align:center;padding-top:6px}
 .brand{font-family:var(--script);color:var(--maroon);font-size:46px;line-height:1.2}
-.brand2{font-family:var(--sans);letter-spacing:.42em;font-size:10.5px;color:var(--gold);margin-top:6px;padding-left:.42em}
+.brand2{font-family:var(--sans);letter-spacing:.42em;font-size:10.5px;color:var(--gold);margin-top:12px;padding-left:.42em}
 .tag{font-size:12px;color:var(--soft);margin-top:6px;font-style:italic}
 .orn{display:flex;align-items:center;gap:10px;margin:10px auto 0;width:330px;color:var(--gold)}
 .orn b{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .body{flex:1;padding-top:16px;overflow:hidden}
-.foot{height:74px;padding-top:12px;text-align:center;font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--soft);border-top:1px solid var(--gold2);margin:0 4px}
+.foot{height:66px;padding-top:10px;text-align:center;font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--soft);border-top:1px solid var(--gold2);margin:0 4px 34px}
 .foot .pg{margin-top:4px;letter-spacing:.2em;color:var(--gold);font-size:9px}
-.title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
-.title h1{font-family:var(--script);font-weight:400;color:var(--maroon);font-size:36px;line-height:1}
+.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.title h1{font-family:var(--script);font-weight:400;color:var(--maroon);font-size:36px;line-height:1.5;padding-bottom:4px}
 .meta{text-align:right;font-family:var(--sans);font-size:11px;color:var(--soft);letter-spacing:.04em}
-.meta b{display:inline-block;font-size:13px;color:var(--ink);letter-spacing:.08em;border:1px solid var(--gold2);background:#fff;border-radius:99px;padding:3px 12px;margin-bottom:4px}
-.hero{border:1px solid var(--gold2);background:linear-gradient(180deg,#fff,#FFF6E4);border-radius:14px;padding:18px 22px;text-align:center;margin-bottom:6px}
+.meta b{display:inline-block;font-size:13px;line-height:16px;color:var(--ink);letter-spacing:.08em;border:1px solid var(--gold2);background:#fff;border-radius:99px;padding:2px 12px 7px;margin-bottom:4px}
+.hero{border:1px solid var(--gold2);background:linear-gradient(180deg,#fff,#FFF6E4);border-radius:14px;padding:18px 22px 22px;text-align:center;margin-bottom:6px}
 .hero .names{font-family:var(--script);color:var(--maroon);font-size:40px;line-height:1.45}
 .hero .names small{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--gold);margin:0 10px}
-.hero .chips{margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.chip{font-family:var(--sans);font-size:10.5px;line-height:14px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--gold2);border-radius:99px;padding:5px 12px 4px;background:#fff;color:var(--ink)}
+.hero .chips{margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.chip{font-family:var(--sans);font-size:10.5px;line-height:14px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--gold2);border-radius:99px;padding:3px 12px 8px;background:#fff;color:var(--ink)}
 .chip.paid{background:var(--maroon);border-color:var(--maroon);color:#fff}
 section{padding-top:14px}
 h2{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
@@ -290,7 +290,7 @@ figcaption{font-family:var(--sans);font-size:10px;color:var(--soft);margin-top:5
 <div class="orn"><b></b><svg width="34" height="10" viewBox="0 0 34 10"><path d="M17 0l5 5-5 5-5-5z" fill="currentColor"/><circle cx="5" cy="5" r="1.6" fill="currentColor"/><circle cx="29" cy="5" r="1.6" fill="currentColor"/></svg><b></b></div></div></div>
 <div id="sheet-foot"><div class="foot">${esc(BUSINESS.name)} · ${esc(BUSINESS.email)} · WhatsApp ${esc(BUSINESS.whatsappLabel)}<br>Order ${esc(o.id)} · ${esc(when)}<div class="pg">PAGE {n} OF {t}</div></div></div>
 <main id="flow">
-<div class="blk"><div class="title"><h1>Order confirmation</h1><div class="meta"><b>${esc(o.id)}</b><br>${esc(when)}</div></div>
+<div class="blk"><div class="title"><h1>Order summary</h1><div class="meta"><b>${esc(o.id)}</b><br>${esc(when)}</div></div>
 <div class="hero"><div class="names">${esc(couple[0] || "—")}<small>weds</small>${esc(couple[1] || "—")}</div>
 <div class="chips"><span class="chip">${esc(theme?.name ?? o.theme)}${theme ? ` · ${esc(colorOf(theme, o.color).name)}` : ""}</span><span class="chip">${o.video ? "Website + video" : "Website"}</span><span class="chip paid">${esc(inr(amount(o)))}</span></div></div></div>
 ${section("Order", get("Order"))}

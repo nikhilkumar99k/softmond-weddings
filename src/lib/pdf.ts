@@ -24,10 +24,8 @@ function siteFonts() {
   return `${css}:root{${vars}}`;
 }
 
-const corners = () =>
-  ["tl", "tr", "bl", "br"]
-    .map((c) => `<svg class="corner ${c}" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 38V12a6 6 0 0 1 6-6h26"/><path d="M11 38V17a6 6 0 0 1 6-6h21"/><circle cx="6" cy="6" r="2.4" fill="currentColor" stroke="none"/></svg>`)
-    .join("");
+// corner ornaments as plain bordered boxes (the PDF renderer draws CSS borders exactly)
+const corners = () => ["tl", "tr", "bl", "br"].map((c) => `<div class="corner ${c}"></div>`).join("");
 
 /** the order PDF as a file (to save on the phone and to attach to the order email) */
 export async function makeOrderPdf(html: string): Promise<Blob> {
@@ -76,7 +74,11 @@ export async function makeOrderPdf(html: string): Promise<Blob> {
       if (!g || !g.classList.contains("grid")) g = body.appendChild(Object.assign(doc.createElement("div"), { className: "grid" }));
       g.appendChild(it.el);
     };
-    const overflows = () => body.scrollHeight > body.clientHeight + 1;
+    // does the last block end too close to the footer? (a small gap: the renderer draws text a touch lower than the layout)
+    const overflows = () => {
+      const last = body.lastElementChild;
+      return !!last && last.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom - 14;
+    };
     const alone = () => body.children.length === 1 && (body.firstElementChild!.classList.contains("grid") ? body.firstElementChild!.children.length === 1 : true);
     newSheet();
     for (const it of items) {
