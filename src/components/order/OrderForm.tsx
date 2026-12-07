@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -655,19 +655,6 @@ function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras, ma
     setOpened("your UPI app");
   };
   const shotCard = useRef<HTMLDivElement>(null);
-  const payCard = useRef<HTMLDivElement>(null);
-  const appsEnd = useRef<HTMLDivElement>(null);
-  // small phones: if the app buttons end under the bottom bar, scroll just enough to show them (never past the card's top)
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      if (window.innerWidth >= 640 || !payCard.current || !appsEnd.current) return;
-      const bar = document.querySelector<HTMLElement>("[data-order-bar]")?.getBoundingClientRect().top ?? window.innerHeight;
-      const over = appsEnd.current.getBoundingClientRect().bottom + 8 - bar;
-      const room = payCard.current.getBoundingClientRect().top - 76; // keep the card below the site header
-      if (over > 0) window.scrollBy({ top: Math.min(over, room), behavior: "smooth" });
-    }, 650);
-    return () => window.clearTimeout(t);
-  }, []);
   const link = upiLink(o);
   useEffect(() => {
     QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#3B2A20", light: "#FFFFFF" } }).then(setQr).catch(() => setQr(""));
@@ -704,7 +691,7 @@ function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras, ma
 
   return (
     <div className="space-y-5">
-      <div ref={payCard} className="ornate-card overflow-hidden p-4 sm:p-7">
+      <div className="ornate-card overflow-hidden p-4 sm:p-7">
         {/* amount — already filled in everywhere */}
         <div className="flex items-center justify-between gap-3 border-b border-gold/30 pb-3 sm:items-end sm:pb-4">
           <div>
@@ -765,7 +752,6 @@ function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras, ma
               </div>
             </>
           )}
-          <div ref={appsEnd} />
           {opened && (
             <p className="mt-3 rounded-xl bg-gold/15 px-4 py-2.5 text-center font-serif text-base text-ink">
               Paid? <b className="font-medium text-maroon">Take a screenshot</b> and upload it below.
@@ -1078,7 +1064,13 @@ export default function OrderForm() {
     focus.current = isPayment ? "home" : STEPS[step].focus;
     post();
     // keep the current step's chip in sight on small screens
-    chips.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    const row = chips.current?.parentElement;
+    const cur = chips.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (row && cur) {
+      const r = row.getBoundingClientRect();
+      const c = cur.getBoundingClientRect();
+      row.scrollTo({ left: row.scrollLeft + c.left - r.left - r.width / 2 + c.width / 2, behavior: "smooth" });
+    }
   }, [step, isPayment, post]);
 
   /* ---- typing on a phone: keep the box being typed in visible (above the keyboard and the Continue bar),
@@ -1120,8 +1112,14 @@ export default function OrderForm() {
     setError("");
     setTried(false);
     setStep(n);
-    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  // every step opens at its top: jump there before the new step is painted
+  const firstStep = useRef(true);
+  useLayoutEffect(() => {
+    if (firstStep.current) return void (firstStep.current = false);
+    // the form is the top of the order page, so the very top shows the step chips and the title
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [step]);
   /** a missing answer: say what, then take them straight to the first empty box */
   const flag = (msg: string) => {
     setError(msg);
@@ -1222,7 +1220,7 @@ export default function OrderForm() {
 
   return (
     <div ref={top} className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-28 pt-6 sm:px-6 sm:pt-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 xl:gap-16">
-      <div ref={root} data-form-root data-tried={tried || undefined} className="min-w-0">
+      <div ref={root} data-form-root data-tried={tried || undefined} className="min-w-0 [overflow-anchor:none]">
         {/* WhatsApp alternative — on the first step only, so later steps stay focused */}
         {step === 0 && (
           <a href={waForm} target="_blank" rel="noopener noreferrer" className="mb-6 flex items-center gap-3 rounded-2xl border border-[#25D366]/50 bg-[#25D366]/10 px-4 py-3 transition hover:bg-[#25D366]/15 sm:gap-4 sm:px-5 sm:py-4">
