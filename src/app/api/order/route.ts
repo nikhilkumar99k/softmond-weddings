@@ -3,6 +3,7 @@ import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 import { emptyOrder, type Order } from "@/lib/order";
 import { customerMail } from "@/lib/orderMail";
+import { orderRow } from "@/lib/orderSheet";
 import { BUSINESS } from "@/lib/site";
 import { themeById } from "@/lib/themes";
 
@@ -12,6 +13,7 @@ import { themeById } from "@/lib/themes";
  * Settings (Vercel → Settings → Environment Variables; never in the code):
  *   GMAIL_APP_PASSWORD  the Gmail app password of the sending account (entered by the owner only)
  *   GMAIL_USER          optional — the sending Gmail address (default: BUSINESS.email)
+ *   SHEET_WEBHOOK_URL   optional — the Google Sheet script's /exec URL (apps-script/Sheet.gs): every order is added as a row
  *   MAIL_DRY_RUN        local testing only — a folder: emails are written there as .eml files instead of sent
  *
  * GET /api/order tells the form whether email is switched on, so it can fall back to WhatsApp when it isn't.
@@ -25,7 +27,9 @@ const PASS = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
 const DRY = process.env.MAIL_DRY_RUN || "";
 /** every order email is blind-copied to these */
 const BCC = ["guptanikku514@gmail.com", BUSINESS.email];
-const ready = () => !!(PASS || DRY);
+const SHEET = process.env.SHEET_WEBHOOK_URL || "";
+const mailReady = () => !!(PASS || DRY);
+const ready = () => mailReady() || !!SHEET;
 
 const MAX_BODY = 4_300_000; // Vercel accepts up to 4.5 MB per request
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -118,12 +122,12 @@ function sameSite(req: Request) {
 }
 
 export async function GET() {
-  return json({ ok: true, email: ready() });
+  return json({ ok: true, email: mailReady(), sheet: !!SHEET, ready: ready() });
 }
 
 export async function POST(req: Request) {
   if (!sameSite(req)) return json({ ok: false, error: "Not allowed" }, 403);
-  if (!ready()) return json({ ok: false, emailed: false, error: "Email is not set up yet" }, 503);
+  if (!ready()) return json({ ok: false, emailed: false, error: "Orders are not set up yet" }, 503);
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
   if (tooMany(`ip:${ip}`, 6, 10 * 60_000)) return json({ ok: false, error: "Too many orders from this connection — please wait a few minutes" }, 429);
 
@@ -148,28 +152,53 @@ export async function POST(req: Request) {
     .map((a, i) => file((a as Record<string, unknown>)?.data, `${o.id}-attachment-${i + 1}`, /^image\/(jpeg|png|webp)$/, 1_500_000))
     .filter((f): f is NonNullable<typeof f> => !!f);
 
-  // one email: to the customer, with the order PDF, payment screenshot and attachments — Softmond gets it as a blind copy
-  const from = { name: BUSINESS.name, address: USER };
-  const to = o.customer.email || BUSINESS.email;
-  const bcc = BCC.filter((x) => x.toLowerCase() !== to.toLowerCase());
-  const mail = customerMail(o);
-  try {
-    const sent = await mailer().sendMail({
-      from,
-      to,
-      bcc,
-      replyTo: BUSINESS.email,
-      subject: o.customer.email ? mail.subject : `[No customer email] ${mail.subject}`,
-      html: mail.html,
-      text: mail.text,
-      attachments: [pdf, shot, ...extras].filter((f): f is NonNullable<typeof f> => !!f),
-    });
-    await keep(sent, o.id);
-  } catch (e) {
-    console.error("order email failed", o.id, (e as Error).message);
-    return json({ ok: false, emailed: false, error: "Could not send the order email" }, 502);
+  const files = [pdf, shot, ...extras].filter((f): f is NonNullable<typeof f> => !!f);
+  let emailed = false;
+  if (mailReady()) {
+    // one email: to the customer, with the order PDF, payment screenshot and attachments — Softmond gets it as a blind copy
+    const from = { name: BUSINESS.name, address: USER };
+    const to = o.customer.email || BUSINESS.email;
+    const bcc = BCC.filter((x) => x.toLowerCase() !== to.toLowerCase());
+    const mail = customerMail(o);
+    try {
+      const sent = await mailer().sendMail({
+        from,
+        to,
+        bcc,
+        replyTo: BUSINESS.email,
+        subject: o.customer.email ? mail.subject : `[No customer email] ${mail.subject}`,
+        html: mail.html,
+        text: mail.text,
+        attachments: files,
+      });
+      await keep(sent, o.id);
+      emailed = true;
+    } catch (e) {
+      console.error("order email failed", o.id, (e as Error).message);
+    }
   }
-  return json({ ok: true, emailed: true, customer: !!o.customer.email });
+  // every order also becomes a row in the Google Sheet (even if the email failed)
+  const saved = await saveRow(orderRow(o, { emailed, files: files.map((f) => f.filename) }));
+  if (!emailed && !saved) return json({ ok: false, emailed: false, error: "Could not send the order" }, 502);
+  return json({ ok: true, emailed, saved, customer: emailed && !!o.customer.email });
+}
+
+/** add the order to the Google Sheet; never holds up the order for long */
+async function saveRow(row: Record<string, string | number>) {
+  if (!SHEET) return false;
+  if (DRY) {
+    await fs.mkdir(DRY, { recursive: true });
+    await fs.writeFile(path.join(DRY, `${row["Order ID"]}-row.json`), JSON.stringify(row, null, 2));
+  }
+  try {
+    const res = await fetch(SHEET, { method: "POST", body: JSON.stringify(row), headers: { "content-type": "text/plain" }, redirect: "follow", signal: AbortSignal.timeout(15_000) });
+    const r = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    if (!r.ok) console.error("sheet row failed", row["Order ID"], r.error ?? res.status);
+    return !!r.ok;
+  } catch (e) {
+    console.error("sheet row failed", row["Order ID"], (e as Error).message);
+    return false;
+  }
 }
 
 /** dry run: write the email as an .eml file to look at */

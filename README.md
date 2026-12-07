@@ -71,8 +71,14 @@ Every push to `main` builds and goes live by itself — there is nothing else to
 
 - **Order emails** come from `src/app/api/order` (a small server route) and are sent from we.softmond@gmail.com.
   Set `GMAIL_APP_PASSWORD` in Vercel → Settings → Environment Variables (the owner types it there; never put it in the code), then redeploy.
-  Each order sends one email to Softmond (order PDF, payment screenshot, attachments) and one to the customer (thank-you + order PDF).
+  Each order sends one email to the customer (order PDF, payment screenshot, attachments), blind-copied to Softmond.
   Until the password is set, or if sending ever fails, orders still go through by WhatsApp with the downloaded order PDF.
   Local test without sending: put `MAIL_DRY_RUN=/some/folder` in `.env.local` — emails are written there as `.eml` files.
+- **Order sheet** (free order log): every order also becomes one row in a Google Sheet.
+  1. New Google Sheet → Extensions → Apps Script → paste `apps-script/Sheet.gs` → Save.
+  2. Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → Authorize → copy the `/exec` URL.
+  3. Vercel → Settings → Environment Variables → `SHEET_WEBHOOK_URL` = that URL → redeploy.
+  Rows go to the "Orders" tab; columns are matched by name, so you can add your own columns (e.g. "Delivered link").
+  After editing the script, use Deploy → Manage deployments → edit → New version, so the URL stays the same.
 - DNS: GoDaddy CNAME `wedding-invitation` → the `vercel-dns` target shown in Vercel → Settings → Domains.
 - The free (Hobby) plan is for non-commercial use; move to Vercel Pro (or Cloudflare Pages) if that matters.

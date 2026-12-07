@@ -987,7 +987,7 @@ export default function OrderForm() {
     if (!ORDER_ENDPOINT.startsWith("/")) return setMail(true); // an outside endpoint (the Apps Script) always emails
     fetch(ORDER_ENDPOINT, { cache: "no-store" })
       .then((r) => r.json())
-      .then((r: { email?: boolean }) => setMail(r.email === true))
+      .then((r: { ready?: boolean; email?: boolean }) => setMail(r.ready === true || r.email === true))
       .catch(() => setMail(false));
   }, []);
   const [sheet, setSheet] = useState(false);
