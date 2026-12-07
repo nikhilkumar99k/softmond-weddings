@@ -9,7 +9,7 @@ import WhatsAppIcon from "../WhatsAppIcon";
 import IPhone from "../site/IPhone";
 import type { PreviewMessage } from "./LivePreview";
 import { BUSINESS, inr, ORDER_ENDPOINT, whatsappOrderUrl } from "@/lib/site";
-import { downloadOrderPdf, makeOrderPdf, saveFile } from "@/lib/pdf";
+import { downloadOrderPdf, makeOrderPdf } from "@/lib/pdf";
 import { colorOf, hex, themes, themeById } from "@/lib/themes";
 import type { ThemeId } from "@/lib/types";
 import { amount, UPI_APPS, upiAppLink, emptyEvent, emptyOrder, faithDefaults, newOrderId, orderPdfHtml, orderWhatsapp, slugFor, summary, upiLink, WHATSAPP_TEMPLATE, type Order, type OrderEvent, type OrderPerson } from "@/lib/order";
@@ -978,8 +978,9 @@ export default function OrderForm() {
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
   const [tried, setTried] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState<null | { order: Order; shot: string; extras: Extra[]; emailed: boolean; waOpened: boolean }>(null);
+  const [done, setDone] = useState<null | { order: Order; shot: string; extras: Extra[] }>(null);
+  /** the order is sent in the background while the thank-you page shows */
+  const [delivery, setDelivery] = useState<Delivery>({ state: "sending" });
   const [typing, setTyping] = useState(false);
   // is the order email switched on? (otherwise the order goes by WhatsApp)
   const [mail, setMail] = useState(false);
@@ -1142,7 +1143,28 @@ export default function OrderForm() {
   };
   const closePreview = useCallback(() => setSheet(false), []);
 
-  const submit = async () => {
+  /** email + sheet, in the background: no download, no WhatsApp — the customer stays on the thank-you page */
+  const deliver = async (order: Order, shot: string, extras: Extra[]) => {
+    setDelivery({ state: "sending" });
+    try {
+      let pdf: Blob | null = null;
+      try {
+        pdf = await makeOrderPdf(orderPdfHtml(order, shot, extras));
+      } catch {}
+      const res = await fetch(ORDER_ENDPOINT, { method: "POST", body: JSON.stringify(await mailBody(order, shot, extras, pdf)) }).catch(() => null);
+      const r = ((await res?.json().catch(() => null)) ?? {}) as { ok?: boolean; emailed?: boolean; error?: string };
+      if (!res) throw new Error("No internet connection");
+      if (!res.ok || !r.ok) throw new Error(r.error || "We couldn't send your order");
+      setDelivery({ state: "sent", emailed: r.emailed === true });
+      try {
+        localStorage.removeItem(STORE);
+      } catch {}
+    } catch (e) {
+      setDelivery({ state: "failed", error: (e as Error).message });
+    }
+  };
+
+  const submit = () => {
     const all = [...STEPS.map((s) => s.check(o))].find(Boolean);
     if (all) return setError(all);
     if (!shot) return setError("Please upload the payment screenshot.");
@@ -1150,48 +1172,23 @@ export default function OrderForm() {
     if (o.customer.email && !/^\S+@\S+\.\S+$/.test(o.customer.email)) return setError("Please check your email address (or leave it empty).");
     if (!agree) return setError("Please accept the refund, privacy & terms.");
     setError("");
-    setSending(true);
     const order: Order = { ...o, createdAt: new Date().toISOString(), payment: { ...o.payment, attachments: extras.map((x) => x.name) } };
-    // when the order goes by WhatsApp, open its tab now, while the tap still counts
-    const waTab = mail ? null : window.open("", "_blank");
-    if (waTab) waTab.location.href = whatsappOrderUrl(orderWhatsapp(order));
-    try {
-      // 1. the letterhead order PDF: saved on this phone, and attached to the emails
-      let pdf: Blob | null = null;
-      try {
-        pdf = await makeOrderPdf(orderPdfHtml(order, shot, extras));
-        saveFile(pdf, pdfName(order));
-      } catch {}
-
-      // 2. email it (to us, and to the customer)
-      let emailed = false;
-      if (mail) {
-        const res = await fetch(ORDER_ENDPOINT, { method: "POST", body: JSON.stringify(await mailBody(order, shot, extras, pdf)) }).catch(() => null);
-        const r = ((await res?.json().catch(() => null)) ?? {}) as { ok?: boolean; emailed?: boolean; error?: string };
-        // something the customer can fix (missing detail, files too big, sent twice): say so and stay here
-        if (res && [400, 413, 429].includes(res.status)) throw new Error(r.error || "Please check your order");
-        emailed = !!(res?.ok && r.ok && r.emailed !== false);
-      }
-
-      // 3. done — without email, the order PDF and the screenshot reach us on WhatsApp
-      setDone({ order, shot, extras, emailed, waOpened: !emailed && !!waTab });
-      try {
-        localStorage.removeItem(STORE);
-      } catch {}
-      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      // no tab could open (pop-ups blocked): go to WhatsApp from here, once the PDF is saved
-      if (!mail && !waTab) window.setTimeout(() => (window.location.href = whatsappOrderUrl(orderWhatsapp(order))), 1500);
-    } catch (e) {
-      waTab?.close();
-      setError(`${(e as Error).message}. Nothing is lost — fix it and tap Place order again, or send your details on WhatsApp.`);
-    } finally {
-      setSending(false);
-    }
+    setDone({ order, shot, extras });
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    void deliver(order, shot, extras);
   };
+
+  // closing the page while the order is still sending would lose it
+  useEffect(() => {
+    if (!done || delivery.state !== "sending") return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [done, delivery.state]);
 
   const waForm = useMemo(() => whatsappOrderUrl(WHATSAPP_TEMPLATE(themeById(o.theme)?.name)), [o.theme]);
 
-  if (done) return <ThankYou order={done.order} shot={done.shot} extras={done.extras} emailed={done.emailed} waOpened={done.waOpened} topRef={top} />;
+  if (done) return <ThankYou order={done.order} shot={done.shot} extras={done.extras} delivery={delivery} retry={() => deliver(done.order, done.shot, done.extras)} topRef={top} />;
 
   const s = isPayment ? { title: "Payment", sub: "Pay by UPI, then upload the screenshot." } : STEPS[step];
   const labels = [...STEPS.map((x) => x.label), "Pay"];
@@ -1269,9 +1266,9 @@ export default function OrderForm() {
             </button>
           )}
           {isPayment ? (
-            <button type="button" onClick={submit} disabled={sending} className="btn-primary flex-1">
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-              {sending ? "Sending your order…" : "Place order"}
+            <button type="button" onClick={submit} className="btn-primary flex-1">
+              <Check className="h-4 w-4" aria-hidden="true" />
+              Place order
             </button>
           ) : (
             <button type="button" onClick={next} className="btn-primary flex-1 !px-4">
@@ -1293,7 +1290,9 @@ export default function OrderForm() {
 
 /* ---------------- after ordering ---------------- */
 
-function ThankYou({ order, shot, extras, emailed, waOpened, topRef }: { order: Order; shot: string; extras: Extra[]; emailed: boolean; waOpened: boolean; topRef: React.RefObject<HTMLDivElement | null> }) {
+type Delivery = { state: "sending" } | { state: "sent"; emailed: boolean } | { state: "failed"; error: string };
+
+function ThankYou({ order, shot, extras, delivery, retry, topRef }: { order: Order; shot: string; extras: Extra[]; delivery: Delivery; retry: () => void; topRef: React.RefObject<HTMLDivElement | null> }) {
   const wa = whatsappOrderUrl(orderWhatsapp(order));
   const [making, setMaking] = useState(false);
   const pdf = async () => {
@@ -1301,24 +1300,39 @@ function ThankYou({ order, shot, extras, emailed, waOpened, topRef }: { order: O
     await downloadOrderPdf(orderPdfHtml(order, shot, extras), pdfName(order)).catch(() => {});
     setMaking(false);
   };
+  const failed = delivery.state === "failed";
   return (
     <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-28 pt-12 text-center sm:px-6">
-      <p className="eyebrow">Order received</p>
+      <p className="eyebrow">Order placed</p>
       <h1 className="mt-2 font-script text-[clamp(2.8rem,10vw,4rem)] leading-tight text-maroon">Thank you!</h1>
       <p className="mx-auto mt-3 max-w-xl font-serif text-xl text-ink-soft">
-        Your order ID is <b className="select-all whitespace-nowrap text-ink">{order.id}</b>.{" "}
-        {emailed ? (
-          <>
-            We&apos;ve received it{order.customer.email ? <>, and emailed your confirmation to <b className="text-ink">{order.customer.email}</b></> : null}. Your order PDF has also downloaded to this phone.
-          </>
-        ) : waOpened ? (
-          "Your order PDF has downloaded to this phone. WhatsApp is opening — send the message, then attach the order PDF and your payment screenshot."
-        ) : (
-          <>
-            Your order PDF has downloaded to this phone. <b className="text-ink">One last step:</b> tap <b className="text-ink">Send on WhatsApp</b> below, then attach the order PDF and your payment screenshot.
-          </>
-        )}
+        Your order ID is <b className="select-all whitespace-nowrap text-ink">{order.id}</b>.
       </p>
+      <div role="status" aria-live="polite" className={`mx-auto mt-5 flex max-w-xl items-start justify-center gap-2 rounded-2xl border px-4 py-3 text-left font-serif text-lg ${failed ? "border-maroon/40 bg-maroon/5 text-ink" : "border-gold/40 bg-ivory text-ink-soft"}`}>
+        {delivery.state === "sending" ? (
+          <>
+            <Loader2 className="mt-1 h-4 w-4 shrink-0 animate-spin text-gold" aria-hidden="true" />
+            <span>Sending your order to Softmond… please keep this page open for a few seconds.</span>
+          </>
+        ) : delivery.state === "sent" ? (
+          <>
+            <Check className="mt-1 h-4 w-4 shrink-0 text-[#1E9E55]" aria-hidden="true" />
+            <span>
+              We&apos;ve received your order
+              {delivery.emailed && order.customer.email ? (
+                <>
+                  {" "}and emailed your confirmation with the order PDF to <b className="text-ink">{order.customer.email}</b>
+                </>
+              ) : null}
+              . Nothing more to do — we&apos;ll message you on WhatsApp.
+            </span>
+          </>
+        ) : (
+          <span>
+            <b className="text-maroon">Your order hasn&apos;t reached us yet</b> ({delivery.error}). Tap <b className="text-ink">Try again</b>, or send it on WhatsApp with the order PDF.
+          </span>
+        )}
+      </div>
       <ol className="mx-auto mt-8 max-w-md space-y-3 text-left font-serif text-lg text-ink">
         {["We verify your payment and confirm on WhatsApp within 24 hours.", "We design your invitation and send a private preview.", `Your final link${order.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.`].map((t, i) => (
           <li key={t} className="flex gap-3">
@@ -1327,18 +1341,24 @@ function ThankYou({ order, shot, extras, emailed, waOpened, topRef }: { order: O
           </li>
         ))}
       </ol>
-      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+        {failed && (
+          <button type="button" onClick={retry} className="btn-primary">
+            Try again
+          </button>
+        )}
         <button type="button" onClick={pdf} className="btn-outline">
-          {making ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} Download order PDF again
+          {making ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} Download order PDF
         </button>
-        <a href={wa} target="_blank" rel="noopener noreferrer" className={emailed ? "btn-outline !border-[#25D366]" : "btn inline-flex bg-[#25D366] text-white shadow-soft hover:-translate-y-0.5"}>
-          <WhatsAppIcon className={`h-4 w-4 ${emailed ? "text-[#25D366]" : "text-white"}`} /> {emailed ? "Message us on WhatsApp" : "Send on WhatsApp"}
+        <a href={wa} target="_blank" rel="noopener noreferrer" className={failed ? "btn inline-flex bg-[#25D366] text-white shadow-soft hover:-translate-y-0.5" : "btn-outline !border-[#25D366]"}>
+          <WhatsAppIcon className={`h-4 w-4 ${failed ? "text-white" : "text-[#25D366]"}`} /> {failed ? "Send on WhatsApp" : "Message us on WhatsApp"}
         </a>
-        <Link href="/" className="btn-primary">
-          Back to home
-        </Link>
+        {!failed && (
+          <Link href="/" className="btn-primary">
+            Back to home
+          </Link>
+        )}
       </div>
-
     </div>
   );
 }
