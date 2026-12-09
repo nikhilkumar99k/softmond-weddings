@@ -31,7 +31,7 @@ function frame(inner: string, preheader: string) {
 ${inner}
 <tr><td style="padding:22px 28px 26px;text-align:center;border-top:1px solid ${C.line};font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:${C.soft};">
   ${esc(BUSINESS.name)} · <a href="mailto:${BUSINESS.email}" style="color:${C.navy};text-decoration:none;">${BUSINESS.email}</a> · WhatsApp <a href="https://wa.me/${BUSINESS.whatsapp}" style="color:${C.navy};text-decoration:none;">${esc(BUSINESS.whatsappLabel)}</a><br>
-  <a href="https://wedding-invitation.softmond.com" style="color:${C.soft};">wedding-invitation.softmond.com</a>
+  Instagram <a href="${BUSINESS.instagram}" style="color:${C.navy};text-decoration:none;">${esc(BUSINESS.instagramHandle)}</a> · <a href="https://wedding-invitation.softmond.com" style="color:${C.soft};">wedding-invitation.softmond.com</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -84,6 +84,6 @@ ${details(o, true)}
   <p style="margin:0 0 8px;font-size:15px;color:${C.soft};">Questions or a change? Just reply to this email, or</p>
   ${button(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(`Hi Softmond! About my order ${o.id}: `)}`, "Message us on WhatsApp", "#1E9E55", "#fff")}
 </td></tr>`;
-  const text = `Namaste ${o.customer.name},\n\nThank you! We have received your order ${o.id} for ${coupleOf(o)}. Your order summary (PDF) is attached.\n\nWhat happens next:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nQuestions? Reply to this email or WhatsApp ${BUSINESS.whatsappLabel}.\n\nWith warm wishes,\n${BUSINESS.name}`;
+  const text = `Namaste ${o.customer.name},\n\nThank you! We have received your order ${o.id} for ${coupleOf(o)}. Your order summary (PDF) is attached.\n\nWhat happens next:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nQuestions? Reply to this email or WhatsApp ${BUSINESS.whatsappLabel}.\nFollow us on Instagram: ${BUSINESS.instagram}\n\nWith warm wishes,\n${BUSINESS.name}`;
   return { subject, html: frame(inner, `Order ${o.id} received — your order summary is attached`), text };
 }

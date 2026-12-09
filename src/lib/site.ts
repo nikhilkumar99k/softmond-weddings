@@ -5,6 +5,8 @@ export const BUSINESS = {
   /** WhatsApp number with country code, digits only */
   whatsapp: "918076159594",
   whatsappLabel: "+91 80761 59594",
+  instagram: "https://www.instagram.com/softmondweddings/",
+  instagramHandle: "@softmondweddings",
   upi: "softmond@upi",
   upiName: "Softmond",
   /**

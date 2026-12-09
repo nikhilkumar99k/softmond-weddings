@@ -6,6 +6,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, ArrowRight, Check, Download, Eye, ImageUp, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import Price from "../Price";
+import InstagramIcon from "../InstagramIcon";
 import WhatsAppIcon from "../WhatsAppIcon";
 import IPhone from "../site/IPhone";
 import type { PreviewMessage } from "./LivePreview";
@@ -1380,6 +1381,9 @@ function ThankYou({ order, shot, extras, emailed, topRef }: { order: Order; shot
           Back to home
         </Link>
       </div>
+      <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 font-serif text-lg text-ink-soft hover:text-maroon">
+        <InstagramIcon className="h-5 w-5 text-[#C13584]" /> Follow {BUSINESS.instagramHandle} on Instagram
+      </a>
     </div>
   );
 }

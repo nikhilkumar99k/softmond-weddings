@@ -63,7 +63,11 @@ export default function Policies() {
             </section>
           ))}
           <p className="mt-8 font-serif text-lg text-ink-soft">
-            Questions? Email {BUSINESS.email} or WhatsApp {BUSINESS.whatsappLabel}.
+            Questions? Email {BUSINESS.email}, WhatsApp {BUSINESS.whatsappLabel} or message us on Instagram{" "}
+            <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="text-maroon underline decoration-gold/60 underline-offset-4">
+              {BUSINESS.instagramHandle}
+            </a>
+            .
           </p>
         </div>
       </main>

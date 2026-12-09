@@ -288,7 +288,7 @@ figcaption{font-family:var(--sans);font-size:10px;color:var(--soft);margin-top:5
 <div id="sheet-head"><div class="head"><img class="mark" src="/site/mark-gold.png" alt=""><div class="brand">Softmond</div><div class="brand2">WEDDINGS</div>
 <div class="tag">Digital wedding invitations · wedding-invitation.softmond.com</div>
 <img class="orn" src="/art/gold_ornamental_dividers.webp" alt=""></div></div>
-<div id="sheet-foot"><div class="foot">${esc(BUSINESS.name)} · ${esc(BUSINESS.email)} · WhatsApp ${esc(BUSINESS.whatsappLabel)}<br>Order ${esc(o.id)} · ${esc(when)}<div class="pg">PAGE {n} OF {t}</div></div></div>
+<div id="sheet-foot"><div class="foot">${esc(BUSINESS.name)} · ${esc(BUSINESS.email)} · WhatsApp ${esc(BUSINESS.whatsappLabel)} · Instagram ${esc(BUSINESS.instagramHandle)}<br>Order ${esc(o.id)} · ${esc(when)}<div class="pg">PAGE {n} OF {t}</div></div></div>
 <main id="flow">
 <div class="blk"><div class="title"><h1>Order summary</h1><div class="meta"><b>${esc(o.id)}</b><br>${esc(when)}</div></div>
 <div class="hero"><div class="names">${esc(couple[0] || "—")}<small>weds</small>${esc(couple[1] || "—")}</div>

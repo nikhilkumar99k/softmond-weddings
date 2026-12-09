@@ -3,9 +3,10 @@ import { ArrowRight, Check, DoorOpen, Flower2, PencilLine, PhoneCall, UserRound,
 import { GoldDivider } from "@/components/Art";
 import { Reveal } from "@/components/ui";
 import Price from "@/components/Price";
+import InstagramIcon from "@/components/InstagramIcon";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
-import { BUSINESS, inr, whatsappOrderUrl } from "@/lib/site";
+import { BUSINESS, inr, SITE_URL, whatsappOrderUrl } from "@/lib/site";
 import { themes } from "@/lib/themes";
 import Gallery, { Phone, TemplateMarquee } from "@/components/site/Gallery";
 import { CeremonyTiles, HeroPhone, LiveFeatures, StickyOrderBar } from "@/components/site/Landing";
@@ -301,10 +302,20 @@ export default function Home() {
                 <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> WhatsApp {BUSINESS.whatsappLabel}
               </a>
             </div>
+            <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 font-serif text-lg text-ink-soft hover:text-maroon">
+              <InstagramIcon className="h-5 w-5 text-[#C13584]" /> Follow {BUSINESS.instagramHandle} for new designs
+            </a>
           </Reveal>
         </section>
       </main>
       <SiteFooter />
+      {/* tells search engines the Instagram page is this business */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: BUSINESS.name, url: SITE_URL, logo: `${SITE_URL}/icon.png`, email: BUSINESS.email, sameAs: [BUSINESS.instagram] }),
+        }}
+      />
       <WhatsAppFab className="max-md:hidden" />
       <StickyOrderBar />
     </div>

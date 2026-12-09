@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
+import InstagramIcon from "../InstagramIcon";
 import WhatsAppIcon from "../WhatsAppIcon";
 
 /** Softmond's circle mark in gold (as on softmond.com) + "Softmond" wordmark: script S (the clear one) + serif rest */
@@ -27,6 +28,9 @@ export function SiteHeader() {
           <Link href="/#how" className="hover:text-maroon">How it works</Link>
           <Link href="/#pricing" className="hover:text-maroon">Pricing</Link>
           <Link href="/#faq" className="hover:text-maroon">FAQ</Link>
+          <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" aria-label={`${BUSINESS.name} on Instagram`} title={`${BUSINESS.instagramHandle} on Instagram`} className="hover:text-maroon">
+            <InstagramIcon className="h-[18px] w-[18px]" />
+          </a>
         </nav>
         <Link href="/order" className="btn-primary whitespace-nowrap !px-3.5 !py-2.5 !text-[0.66rem] !tracking-[0.14em] sm:!px-5 sm:!text-[0.68rem] sm:!tracking-[0.2em]">
           Order now
@@ -57,6 +61,11 @@ export function SiteFooter() {
             <li>
               <a href={`mailto:${BUSINESS.email}`} className="inline-flex items-center gap-2 hover:text-maroon">
                 <Mail className="h-4 w-4 text-gold-deep" aria-hidden="true" /> {BUSINESS.email}
+              </a>
+            </li>
+            <li>
+              <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-maroon">
+                <InstagramIcon className="h-4 w-4 text-[#C13584]" /> {BUSINESS.instagramHandle}
               </a>
             </li>
           </ul>

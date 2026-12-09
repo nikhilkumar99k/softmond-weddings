@@ -109,8 +109,16 @@ export function HeroPhone() {
               className="absolute left-0 top-0 origin-top-left border-0"
               style={{ width: 390, height: 390 * (17 / 9), transform: `scale(${scale})` }}
               loading="lazy"
+              tabIndex={-1}
+              aria-hidden="true"
             />
           )}
+          {/* the whole screen is one link: the demo opens in a new tab instead of being used inside the phone */}
+          <Link href="/demo/royal-palace/?color=classic" target="_blank" rel="noopener" aria-label="Open the Royal Palace live demo in a new tab" className="group/open absolute inset-0 z-10 cursor-pointer">
+            <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-gold/60 bg-ivory/95 px-4 py-2 font-display text-[0.62rem] uppercase tracking-[0.2em] text-maroon opacity-0 shadow-card transition-opacity duration-300 group-hover/open:opacity-100 group-focus-visible/open:opacity-100">
+              Open live demo ↗
+            </span>
+          </Link>
         </div>
       </IPhone>
 
