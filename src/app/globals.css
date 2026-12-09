@@ -222,48 +222,70 @@ section[id] {
 
 /* ---------- Softmond's own pages (landing, order, policies) ----------
    The studio look — deliberately NOT the invitations' look (ivory paper, gold, maroon, buti):
-   pearl-blush paper with soft rose & lilac light, a fine dot grid, wine-plum ink and rose-copper accents.
-   The invitations (phones, demos, previews) keep their warm gold and stand out like products on display. */
+   handmade cotton paper (soft cloudy tone + fine fibres, public/site/paper.svg) with watercolour washes,
+   midnight-navy ink for text and buttons, gold for lines and accents, blush only in the washes.
+   The invitations keep their own colours. */
 .site-theme {
-  --c-maroon-light: 122 62 108; /* plum, lighter   #7A3E6C */
-  --c-maroon: 74 29 63; /* wine-plum, primary      #4A1D3F */
-  --c-maroon-deep: 50 17 43; /*                      #32112B */
-  --c-gold-light: 238 206 198; /* rose quartz       #EECEC6 */
-  --c-gold: 206 148 136; /* rose-copper accent      #CE9488 */
-  --c-gold-deep: 146 82 74; /* copper text          #92524A */
-  --c-ivory: 255 255 255; /* cards: clean white */
-  --c-ivory-deep: 248 241 241;
-  --c-champagne: 245 233 234;
-  --c-sand: 233 221 224;
-  --c-paper: 250 246 245; /* pearl-blush page */
-  --c-wash: 240 220 230;
-  --c-ink: 36 22 33;
-  --c-ink-soft: 96 80 93;
+  /* Midnight, Gold & Blush */
+  --c-maroon-light: 62 78 112; /* ink, lighter   #3E4E70 */
+  --c-maroon: 33 45 74; /* midnight ink, primary #212D4A */
+  --c-maroon-deep: 21 29 50; /*                  #151D32 */
+  --c-gold-light: 236 221 188; /* pale gold      #ECDDBC */
+  --c-gold: 191 154 92; /* gold accent          #BF9A5C */
+  --c-gold-deep: 128 96 46; /* gold text        #80602E */
+  --c-ivory: 255 253 250;
+  --c-ivory-deep: 248 242 236;
+  --c-champagne: 244 234 226;
+  --c-sand: 234 222 212;
+  --c-paper: 249 245 239; /* cotton paper */
+  --c-wash: 240 222 214; /* watercolour wash */
+  --c-ink: 27 33 52;
+  --c-ink-soft: 92 98 116;
   --c-on-art: 122 31 43;
   --c-on-art-fill: 251 243 226;
-  /* a fine dot grid: modern, quiet, nothing like the invitations' prints */
-  --dots: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2722%27 height=%2722%27%3E%3Ccircle cx=%271%27 cy=%271%27 r=%271%27 fill=%27%234A1D3F%27 fill-opacity=%27.075%27/%3E%3C/svg%3E");
 }
 .site-theme.theme-root {
   background-color: rgb(var(--c-paper));
   background-image:
-    radial-gradient(900px 560px at 6% -4%, rgb(246 205 214 / 0.55), transparent 66%),
-    radial-gradient(820px 540px at 100% 6%, rgb(218 208 242 / 0.5), transparent 62%),
-    var(--dots);
-  background-size: auto, auto, 22px 22px;
+    radial-gradient(760px 520px at 0% 0%, rgb(var(--c-wash) / 0.75), transparent 70%),
+    radial-gradient(640px 520px at 100% 30%, rgb(var(--c-wash) / 0.45), transparent 70%),
+    url("/site/paper.svg");
+  background-size: auto, auto, 420px 420px;
 }
 .site-theme .texture-buti,
 .site-theme .texture-jaali {
-  background-image: var(--dots);
-  background-size: 22px 22px;
+  background-image:
+    radial-gradient(60% 80% at 100% 0%, rgb(var(--c-wash) / 0.6), transparent 70%),
+    url("/site/paper.svg");
+  background-size: auto, 420px 420px;
 }
 .site-theme .ornate-card {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(var(--c-champagne) / 0.55));
-  box-shadow: 0 24px 50px -32px rgb(74 29 63 / 0.35);
+  background-image: linear-gradient(180deg, rgb(var(--c-ivory) / 0.97), rgb(var(--c-ivory-deep) / 0.8));
+  box-shadow: 0 26px 50px -34px rgb(var(--c-maroon-deep) / 0.4);
+}
+/* gold: foil script words in the headings, gold labels, a fine gold edge on the dark buttons */
+.site-theme .gold-foil {
+  color: rgb(var(--c-gold-deep));
+  background-image: linear-gradient(100deg, #7a5a26 0%, #b48a45 26%, #d4b26c 44%, #a9813f 60%, #7a5a26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* room for the script's swashes, which would otherwise be clipped */
+  padding: 0 0.14em;
+  margin: 0 -0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.site-theme .eyebrow {
+  color: rgb(var(--c-gold-deep));
+}
+.site-theme .btn-primary {
+  border: 1px solid rgb(var(--c-gold) / 0.7);
+  color: rgb(var(--c-gold-light));
 }
 .site-theme ::selection {
-  background: rgb(238 206 198);
-  color: rgb(50 17 43);
+  background: rgb(var(--c-gold-light));
+  color: rgb(var(--c-maroon-deep));
 }
 
 /* ---------- invitation skins: each theme presents itself differently (layout.skin in src/lib/themes.ts) ---------- */

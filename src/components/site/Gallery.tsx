@@ -5,8 +5,9 @@ import { ArrowRight, Eye, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { demos } from "@/data/demos";
 import { coupleLine } from "@/lib/format";
-import { BUSINESS, inr, whatsappOrderUrl } from "@/lib/site";
+import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
 import { WHATSAPP_TEMPLATE } from "@/lib/order";
+import Price from "../Price";
 import WhatsAppIcon from "../WhatsAppIcon";
 import { colorOf, hex, themes, type Theme } from "@/lib/themes";
 import { Reveal } from "../ui";
@@ -36,14 +37,14 @@ function TemplateCard({ t, i }: { t: Theme; i: number }) {
   return (
     <Reveal
       delay={(i % 3) * 0.07}
-      className={`relative flex flex-col items-center text-center ${signature ? "col-span-2 sm:col-span-1 rounded-[2rem] bg-[radial-gradient(80%_60%_at_50%_30%,rgb(var(--c-gold)/.28),transparent_75%)] px-3 pb-6 pt-12 ring-2 ring-gold/70 shadow-[0_30px_60px_-30px_rgba(74,29,63,.4)]" : ""}`}
+      className={`relative flex flex-col items-center text-center ${signature ? "col-span-2 sm:col-span-1 rounded-[2rem] bg-[radial-gradient(80%_60%_at_50%_30%,rgb(var(--c-gold)/.28),transparent_75%)] px-3 pb-6 pt-12 ring-2 ring-gold/70 shadow-[0_30px_60px_-30px_rgb(var(--c-maroon-deep)/.4)]" : ""}`}
     >
       {signature && (
         <span className="absolute -top-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-maroon via-maroon-light to-maroon px-4 py-2 font-display text-[0.62rem] uppercase tracking-[0.18em] text-ivory shadow-card">
           <Star className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden="true" /> Our signature design · Best seller
         </span>
       )}
-      <Link href={`/demo/${t.id}?color=${c.id}`} className={`group block w-full ${signature ? "max-w-[14.5rem]" : "max-w-[14.5rem] max-sm:px-1"}`} aria-label={`${t.name} in ${c.name} — live demo`}>
+      <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" rel="noopener" className={`group block w-full ${signature ? "max-w-[14.5rem]" : "max-w-[14.5rem] max-sm:px-1"}`} aria-label={`${t.name} in ${c.name} — live demo`}>
         <Phone theme={t} color={c.id} movement="tilt" className="transition duration-500 group-hover:-translate-y-1.5" />
       </Link>
 
@@ -79,10 +80,10 @@ function TemplateCard({ t, i }: { t: Theme; i: number }) {
       <h3 className={`mt-2 font-script leading-tight text-maroon sm:mt-3 sm:text-[2.3rem] ${signature ? "text-[2.3rem]" : "text-[1.7rem]"}`}>{t.name}</h3>
       <p className={`mt-1 max-w-xs text-balance font-serif text-base leading-snug text-ink-soft ${signature ? "" : "max-sm:hidden"}`}>{t.tagline}</p>
       <p className="mt-1 font-serif text-sm italic text-ink-soft/80 max-sm:hidden">Demo: {coupleLine(demos[t.id])}</p>
-      <p className="mt-1 font-display text-lg text-ink sm:mt-2 sm:text-xl">{inr(BUSINESS.priceSite)}</p>
+      <p className="mt-1 font-display text-lg text-ink sm:mt-2 sm:text-xl"><Price amount={BUSINESS.priceSite} /></p>
       {/* three ways forward: see it live, ask on WhatsApp, or order it */}
       <div className="mt-3 grid w-full max-w-[15rem] grid-cols-2 gap-2">
-        <Link href={`/demo/${t.id}?color=${c.id}`} className="btn-outline min-h-[42px] !gap-1 !px-1 !py-2 !text-[0.6rem] !tracking-[0.05em] sm:!gap-1.5 sm:!py-2.5 sm:!text-[0.66rem] sm:!tracking-[0.12em]">
+        <Link href={`/demo/${t.id}?color=${c.id}`} target="_blank" rel="noopener" className="btn-outline min-h-[42px] !gap-1 !px-1 !py-2 !text-[0.6rem] !tracking-[0.05em] sm:!gap-1.5 sm:!py-2.5 sm:!text-[0.66rem] sm:!tracking-[0.12em]">
           <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Demo
         </Link>
         <a
@@ -167,7 +168,7 @@ export function TemplateMarquee({ row = 0, reverse = false, speed = 80 }: { row?
     <div className="group relative overflow-hidden py-3 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]" aria-label={row ? undefined : "All templates"} aria-hidden={row ? true : undefined}>
       <div className="flex w-max gap-5 group-hover:[animation-play-state:paused] motion-reduce:!animate-none" style={{ animation: `${reverse ? "marquee-rev" : "marquee"} ${speed}s linear infinite` }}>
         {[...ordered, ...ordered].map(({ t, c }, i) => (
-          <Link key={i} href={`/demo/${t.id}?color=${c}`} className="w-[8.5rem] shrink-0 transition duration-500 hover:-translate-y-2 sm:w-[10.5rem]" aria-label={`${t.name} live demo`} tabIndex={row || i >= ordered.length ? -1 : 0} aria-hidden={row ? undefined : i >= ordered.length}>
+          <Link key={i} href={`/demo/${t.id}?color=${c}`} target="_blank" rel="noopener" className="w-[8.5rem] shrink-0 transition duration-500 hover:-translate-y-2 sm:w-[10.5rem]" aria-label={`${t.name} live demo`} tabIndex={row || i >= ordered.length ? -1 : 0} aria-hidden={row ? undefined : i >= ordered.length}>
             <Phone theme={t} color={c} eager={i < 6} />
             <p className="mt-2 text-center font-display text-[0.6rem] uppercase tracking-[0.16em] text-ink-soft">{t.name}</p>
           </Link>

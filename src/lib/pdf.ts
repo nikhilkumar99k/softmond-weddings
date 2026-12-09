@@ -104,7 +104,7 @@ export async function makeOrderPdf(html: string): Promise<Blob> {
     const pw = pdf.internal.pageSize.getWidth();
     const ph = pdf.internal.pageSize.getHeight();
     for (let i = 0; i < sheets.length; i++) {
-      const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: "#FFFBF3", width: PAGE_W, height: PAGE_H, windowWidth: PAGE_W, useCORS: true, logging: false });
+      const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: "#F9F5EF", width: PAGE_W, height: PAGE_H, windowWidth: PAGE_W, useCORS: true, logging: false });
       if (i) pdf.addPage();
       pdf.addImage(canvas.toDataURL("image/jpeg", 0.86), "JPEG", 0, 0, pw, ph);
     }

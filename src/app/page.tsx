@@ -2,12 +2,16 @@ import Link from "next/link";
 import { ArrowRight, Check, DoorOpen, Flower2, PencilLine, PhoneCall, UserRound, X } from "lucide-react";
 import { GoldDivider } from "@/components/Art";
 import { Reveal } from "@/components/ui";
+import Price from "@/components/Price";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
 import { BUSINESS, inr, whatsappOrderUrl } from "@/lib/site";
 import { themes } from "@/lib/themes";
 import Gallery, { Phone, TemplateMarquee } from "@/components/site/Gallery";
 import { CeremonyTiles, HeroPhone, LiveFeatures, StickyOrderBar } from "@/components/site/Landing";
+
+/** the browser bar matches the site header (the root layout's red is for the invitations) */
+export const viewport = { themeColor: "#FFFDFA" };
 
 const EXTRAS = [
   { icon: DoorOpen, title: "A grand opening", text: "Palace doors, a sealed envelope or a card that lifts away." },
@@ -16,8 +20,8 @@ const EXTRAS = [
   { icon: PencilLine, title: "Change anytime", text: "Time or venue moved? The same link updates for everyone." },
 ];
 
-const COMPARE: { row: string; video: boolean | string; us: boolean | string }[] = [
-  { row: "Cost", video: "₹2,000–5,000", us: inr(BUSINESS.priceSite) },
+const COMPARE: { row: string; video: boolean | string; us: boolean | React.ReactNode }[] = [
+  { row: "Cost", video: "₹2,000–5,000", us: <Price amount={BUSINESS.priceSite} /> },
   { row: "Instant to every guest", video: true, us: true },
   { row: "Timings & maps", video: false, us: true },
   { row: "Countdown & music", video: "music only", us: true },
@@ -27,7 +31,7 @@ const COMPARE: { row: string; video: boolean | string; us: boolean | string }[] 
 
 const FAQ = [
   { q: "What's included?", a: `A grand opening (palace doors, a sealed envelope or a card), a live countdown, every event with maps and directions, both families with tap-to-call numbers, music and a flower shower, in English with हिंदी or ਪੰਜਾਬੀ. Guests need no app — and with “…?to=Sharma Ji” the invitation greets each guest by name. Small corrections are free.` },
-  { q: "How do I order?", a: `Pick a design, then fill the order form (about 10 minutes) or simply send your details on WhatsApp. Pay ${inr(BUSINESS.priceSite)} by UPI and upload the payment screenshot — you get an order ID and an email with your order summary. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.` },
+  { q: "How do I order?", a: <>{"Pick a design, then fill the order form (about 10 minutes) or simply send your details on WhatsApp. Pay "}<Price amount={BUSINESS.priceSite} />{` by UPI and upload the payment screenshot — you get an order ID and an email with your order summary. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`}</> },
   { q: "Do you make Nikah, Sikh, Christian and South Indian invitations?", a: "Yes. Nikah designs open with Bismillah and use only Nikah artwork; Punjabi designs come in English + ਪੰਜਾਬੀ with ੴ; Christian designs are English-only with a Bible verse; South Indian designs have Muhurtham and Kasavu details." },
   { q: "When will I get my invitation?", a: `Within ${BUSINESS.deliveryDays} days of payment confirmation, usually sooner. We share a private preview first so you can ask for changes.` },
   { q: "What will my link look like?", a: "wedding-invitation.softmond.com/yourname-weds-partnername — one clean link to share on WhatsApp, Instagram or SMS. Add ?to=Guest Name and it greets each guest personally." },
@@ -39,7 +43,7 @@ const FAQ = [
 const STEPS = [
   { n: "I", t: "Choose a design", d: "Try the live demos." },
   { n: "II", t: "Share your details", d: "Form or WhatsApp." },
-  { n: "III", t: `Pay ${inr(BUSINESS.priceSite)}`, d: "By UPI." },
+  { n: "III", t: <>Pay <Price amount={BUSINESS.priceSite} /></>, d: "By UPI." },
   { n: "IV", t: "Approve the preview", d: "Ask for any change." },
   { n: "V", t: "Share your link", d: `Within ${BUSINESS.deliveryDays} days.` },
 ];
@@ -50,7 +54,7 @@ function Heading({ eyebrow, before, accent, after = "", light = false }: { eyebr
     <Reveal className="mx-auto max-w-3xl text-center">
       <p className="eyebrow">{eyebrow}</p>
       <h2 className={`mt-3 text-balance font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] ${light ? "text-ivory" : "text-ink"}`}>
-        {before} <em className="font-script text-[1.25em] font-normal not-italic text-maroon">{accent}</em>
+        {before} <em className="font-script text-[1.25em] font-normal not-italic gold-foil">{accent}</em>
         {after}
       </h2>
       <GoldDivider className="mx-auto mt-4 w-48" />
@@ -72,7 +76,7 @@ export default function Home() {
             <Reveal className="text-center lg:text-left">
               <p className="eyebrow">Softmond Weddings · Digital wedding invitations</p>
               <h1 className="mt-5 text-balance font-serif text-[clamp(2.45rem,6.4vw,4.4rem)] font-normal leading-[1.04] text-ink">
-                Get your personalised <em className="font-script text-[1.16em] font-normal not-italic leading-[0.9] text-maroon">wedding invitation</em> website
+                Get your personalised <em className="font-script text-[1.16em] font-normal not-italic leading-[0.9] gold-foil">wedding invitation</em> website
               </h1>
               <p className="mx-auto mt-6 max-w-xl text-balance font-serif text-xl leading-relaxed text-ink-soft lg:mx-0">
                 Your names, every event with maps, both families, music and a countdown — on one beautiful link you share on WhatsApp.
@@ -84,8 +88,8 @@ export default function Home() {
                 <Link href="#themes" className="btn-outline w-full !bg-transparent sm:w-auto">See all {themes.length} designs</Link>
               </div>
               <ul className="mx-auto mt-7 grid max-w-sm grid-cols-2 gap-x-4 gap-y-2 text-left font-serif text-[1.05rem] text-ink-soft sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-start">
-                {[`${inr(BUSINESS.priceSite)} one-time`, `Ready in ${BUSINESS.deliveryDays} days`, "No app for guests", "English + हिंदी / ਪੰਜਾਬੀ"].map((x) => (
-                  <li key={x} className="flex items-center gap-1.5 whitespace-nowrap">
+                {([["price", <><Price amount={BUSINESS.priceSite} /> one-time</>], ["days", `Ready in ${BUSINESS.deliveryDays} days`], ["app", "No app for guests"], ["lang", "English + हिंदी / ਪੰਜਾਬੀ"]] as const).map(([k, x]) => (
+                  <li key={k} className="flex items-center gap-1.5 whitespace-nowrap">
                     <Check className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
                     {x}
                   </li>
@@ -135,15 +139,15 @@ export default function Home() {
                 ))}
               </ul>
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-                <Link href={`/order?theme=${hero.id}&color=${hero.colors[0].id}`} className="btn-primary w-full sm:w-auto">Choose {hero.name} · {inr(BUSINESS.priceSite)}</Link>
-                <Link href={`/demo/${hero.id}?color=${hero.colors[1].id}`} className="btn-outline w-full !bg-transparent sm:w-auto">Open the demo</Link>
+                <Link href={`/order?theme=${hero.id}&color=${hero.colors[0].id}`} className="btn-primary w-full sm:w-auto">Choose {hero.name} · <Price amount={BUSINESS.priceSite} /></Link>
+                <Link href={`/demo/${hero.id}?color=${hero.colors[1].id}`} target="_blank" rel="noopener" className="btn-outline w-full !bg-transparent sm:w-auto">Open the demo</Link>
               </div>
             </Reveal>
             <Reveal delay={0.1} className="relative mx-auto h-[24rem] w-full max-w-[34rem] sm:h-[30rem]">
               {hero.colors.map((c, i) => {
                 const pos = ["left-[2%] top-10 -rotate-[10deg] z-0", "left-[24%] top-3 -rotate-[3deg] z-10", "left-[46%] top-3 rotate-[3deg] z-20", "left-[66%] top-10 rotate-[10deg] z-10"][i] ?? "";
                 return (
-                  <Link key={c.id} href={`/demo/${hero.id}?color=${c.id}`} className={`group absolute w-[32%] ${pos}`} aria-label={`${hero.name} in ${c.name}`}>
+                  <Link key={c.id} href={`/demo/${hero.id}?color=${c.id}`} target="_blank" rel="noopener" className={`group absolute w-[32%] ${pos}`} aria-label={`${hero.name} in ${c.name}`}>
                     <Phone theme={hero} color={c.id} className="transition duration-500 group-hover:-translate-y-3" />
                     
                   </Link>
@@ -199,7 +203,7 @@ export default function Home() {
           <div className="mx-auto max-w-4xl">
             <Reveal className="text-center">
               <p className="eyebrow">Why a wedding website</p>
-              <h2 className="mt-3 font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] text-ink">The <em className="font-script text-[1.25em] font-normal not-italic text-maroon">smarter</em> invitation</h2>
+              <h2 className="mt-3 font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] text-ink">The <em className="font-script text-[1.25em] font-normal not-italic gold-foil">smarter</em> invitation</h2>
             </Reveal>
             <Reveal className="mt-10 overflow-x-auto rounded-2xl border border-gold/40 bg-ivory shadow-card">
               <table className="w-full min-w-[22rem] text-left font-serif text-base">
@@ -232,12 +236,15 @@ export default function Home() {
           <div className="mx-auto max-w-4xl">
             <Reveal className="text-center">
               <p className="eyebrow">One simple price</p>
-              <h2 className="mt-3 font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] text-ink">Pay <em className="font-script text-[1.25em] font-normal not-italic text-maroon">once</em>, celebrate always</h2>
+              <h2 className="mt-3 font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] text-ink">Pay <em className="font-script text-[1.25em] font-normal not-italic gold-foil">once</em>, celebrate always</h2>
             </Reveal>
             <div className="mt-12 grid gap-6 md:grid-cols-2">
               <Reveal className="ornate-card flex flex-col px-8 pb-9 pt-10 text-center">
                 <p className="eyebrow">Invitation website</p>
-                <p className="mt-3 font-display text-5xl font-light text-ink">{inr(BUSINESS.priceSite)}</p>
+                <p className="mt-3 font-display text-5xl font-light text-ink">
+                  {BUSINESS.priceWas > BUSINESS.priceSite && <s className="mr-3 align-middle text-2xl text-ink-soft/70 decoration-gold-deep/70">{inr(BUSINESS.priceWas)}</s>}
+                  {inr(BUSINESS.priceSite)}
+                </p>
                 <ul className="mx-auto mb-9 mt-6 space-y-2 text-left font-serif text-lg text-ink-soft">
                   {[`Any of ${themes.length} designs`, "All events & maps", "Music & countdown", `Ready in ${BUSINESS.deliveryDays} days`].map((x) => (
                     <li key={x} className="flex items-start gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />{x}</li>
@@ -248,7 +255,10 @@ export default function Home() {
               <Reveal delay={0.1} className="ornate-card relative flex flex-col overflow-hidden px-8 pb-9 pt-10 text-center">
                 <span className="absolute right-4 top-4 rounded-full bg-maroon px-3 py-1 font-display text-[0.6rem] uppercase tracking-[0.18em] text-ivory">Popular</span>
                 <p className="eyebrow">Website + video</p>
-                <p className="mt-3 font-display text-5xl font-light text-ink">{inr(BUSINESS.priceSite + BUSINESS.priceVideo)}</p>
+                <p className="mt-3 font-display text-5xl font-light text-ink">
+                  {BUSINESS.priceWas > BUSINESS.priceSite && <s className="mr-3 align-middle text-2xl text-ink-soft/70 decoration-gold-deep/70">{inr(BUSINESS.priceWas + BUSINESS.priceVideo)}</s>}
+                  {inr(BUSINESS.priceSite + BUSINESS.priceVideo)}
+                </p>
                 <ul className="mx-auto mb-9 mt-6 space-y-2 text-left font-serif text-lg text-ink-soft">
                   {["Everything in the website", "Video for WhatsApp status", "Ready for Instagram reels"].map((x) => (
                     <li key={x} className="flex items-start gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />{x}</li>
@@ -265,7 +275,7 @@ export default function Home() {
           <div className="mx-auto max-w-3xl">
             <Reveal className="text-center">
               <p className="eyebrow">Questions</p>
-              <h2 className="mt-3 font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] text-ink">Good to <em className="font-script text-[1.25em] font-normal not-italic text-maroon">know</em></h2>
+              <h2 className="mt-3 font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] text-ink">Good to <em className="font-script text-[1.25em] font-normal not-italic gold-foil">know</em></h2>
             </Reveal>
             <div className="mt-10 space-y-3">
               {FAQ.map((f) => (

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Amita, Baloo_Paaji_2, EB_Garamond, Jost, Noto_Serif_Gurmukhi, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
 import localFont from "next/font/local";
-import { SITE_URL } from "@/lib/site";
+import { BUSINESS, inr, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const serif = EB_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
@@ -28,8 +28,16 @@ const deva = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Softmond Weddings · Digital Wedding Invitations",
-  description: "20 hand-painted wedding invitation websites for Hindu, Nikah, Punjabi, Christian and South Indian weddings — one link with a grand opening, countdown, events, maps, music and English with हिंदी or ਪੰਜਾਬੀ. ₹1,500, delivered in 7 days.",
-  openGraph: { title: "Softmond Weddings · Digital Wedding Invitations", type: "website", images: [{ url: "/themes/royal-palace.jpg", width: 1200, height: 630 }] },
+  description: `20 hand-painted wedding invitation websites for Hindu, Nikah, Punjabi, Christian and South Indian weddings — one link with a grand opening, countdown, events, maps, music and English with हिंदी or ਪੰਜਾਬੀ. ${inr(BUSINESS.priceSite)}, delivered in ${BUSINESS.deliveryDays} days.`,
+  // the link preview (WhatsApp, iMessage, Instagram…): the brand's first page — public/site/og.jpg, kept under 300 KB for WhatsApp
+  openGraph: {
+    title: "Softmond Weddings · Digital Wedding Invitations",
+    description: `Your personalised wedding invitation website — one link with events, maps, music and a countdown. ${inr(BUSINESS.priceSite)}, ready in ${BUSINESS.deliveryDays} days.`,
+    siteName: "Softmond Weddings",
+    type: "website",
+    images: [{ url: "/site/og.jpg", width: 1200, height: 630, alt: "Softmond Weddings — digital wedding invitations" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/site/og.jpg"] },
 };
 
 export const viewport: Viewport = { themeColor: "#9E1B24", width: "device-width", initialScale: 1 };

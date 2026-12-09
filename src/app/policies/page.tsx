@@ -3,6 +3,9 @@ import { BUSINESS, inr } from "@/lib/site";
 
 export const metadata = { title: "Refund, privacy & terms · Softmond Weddings" };
 
+/** the browser bar matches the site header (the root layout's red is for the invitations) */
+export const viewport = { themeColor: "#FFFDFA" };
+
 const SECTIONS = [
   {
     title: "Refunds",

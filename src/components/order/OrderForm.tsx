@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, ArrowRight, Check, Download, Eye, ImageUp, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import Price from "../Price";
 import WhatsAppIcon from "../WhatsAppIcon";
 import IPhone from "../site/IPhone";
 import type { PreviewMessage } from "./LivePreview";
@@ -71,7 +72,7 @@ function Area({ value, onChange, ...rest }: { value: string; onChange: (v: strin
   return <textarea rows={3} {...rest} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputCls} resize-y`} />;
 }
 
-function Pills<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string }[] }) {
+function Pills<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: ReactNode }[] }) {
   return (
     <div className="flex flex-wrap gap-2" role="radiogroup">
       {options.map((o) => (
@@ -81,7 +82,7 @@ function Pills<T extends string>({ value, onChange, options }: { value: T; onCha
           role="radio"
           aria-checked={value === o.v}
           onClick={() => onChange(o.v)}
-          className={`flex items-center gap-1.5 rounded-full border px-4 py-2.5 font-serif text-base transition ${value === o.v ? "border-maroon bg-maroon text-ivory shadow-[0_8px_18px_-10px_rgba(74,29,63,.7)]" : "border-gold/50 bg-ivory-deep text-ink hover:border-maroon/60"}`}
+          className={`flex items-center gap-1.5 rounded-full border px-4 py-2.5 font-serif text-base transition ${value === o.v ? "border-maroon bg-maroon text-ivory shadow-[0_8px_18px_-10px_rgb(var(--c-maroon-deep)/.7)]" : "border-gold/50 bg-ivory-deep text-ink hover:border-maroon/60"}`}
         >
           {value === o.v && <Check className="h-4 w-4" aria-hidden="true" />}
           {o.label}
@@ -93,7 +94,7 @@ function Pills<T extends string>({ value, onChange, options }: { value: T; onCha
 
 function Card({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-gold/30 bg-ivory/80 p-5 shadow-[0_14px_30px_-26px_rgba(74,29,63,.5)] sm:p-6">
+    <div className="rounded-2xl border border-gold/30 bg-ivory/80 p-5 shadow-[0_14px_30px_-26px_rgb(var(--c-maroon-deep)/.5)] sm:p-6">
       {title && (
         <h3 className="mb-4 font-script text-3xl leading-tight text-maroon">
           {title}
@@ -334,8 +335,8 @@ const STEPS: { label: string; title: string; sub: string; focus: string; render:
             value={o.video ? "v" : "s"}
             onChange={(v) => set((x) => void (x.video = v === "v"))}
             options={[
-              { v: "s", label: `Website · ${inr(BUSINESS.priceSite)}` },
-              { v: "v", label: `Website + video · ${inr(BUSINESS.priceSite + BUSINESS.priceVideo)}` },
+              { v: "s", label: <>Website · <Price amount={BUSINESS.priceSite} /></> },
+              { v: "v", label: <>Website + video · <Price amount={BUSINESS.priceSite + BUSINESS.priceVideo} /></> },
             ]}
           />
           <p className="font-serif text-base text-ink-soft">The video is a vertical recording of your invitation for WhatsApp status and Instagram.</p>
@@ -699,7 +700,7 @@ function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras, ma
               <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-maroon text-[0.6rem] text-ivory">1</span>
               Pay
             </p>
-            <p className="font-display text-3xl font-light leading-none text-ink sm:mt-1 sm:text-4xl">{inr(amount(o))}</p>
+            <p className="font-display text-3xl font-light leading-none text-ink sm:mt-1 sm:text-4xl"><Price amount={amount(o)} /></p>
           </div>
           <div className="text-right">
             <p className="font-serif text-sm text-ink-soft max-sm:hidden">to {BUSINESS.upiName}</p>
@@ -1246,7 +1247,7 @@ export default function OrderForm() {
                     disabled={i > reach || cur}
                     aria-current={cur ? "step" : undefined}
                     aria-label={`Step ${i + 1}: ${l}`}
-                    className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-1.5 font-display text-[0.64rem] uppercase tracking-[0.14em] transition disabled:cursor-default ${cur ? "border-maroon bg-maroon pr-3.5 text-ivory shadow-[0_8px_18px_-10px_rgba(74,29,63,.8)]" : past ? "border-gold/60 bg-ivory pr-1.5 text-maroon hover:border-maroon sm:pr-3" : "border-gold/30 pr-1.5 text-ink-soft sm:pr-3"} ${i > reach ? "opacity-50" : ""}`}
+                    className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-1.5 font-display text-[0.64rem] uppercase tracking-[0.14em] transition disabled:cursor-default ${cur ? "border-maroon bg-maroon pr-3.5 text-ivory shadow-[0_8px_18px_-10px_rgb(var(--c-maroon-deep)/.8)]" : past ? "border-gold/60 bg-ivory pr-1.5 text-maroon hover:border-maroon sm:pr-3" : "border-gold/30 pr-1.5 text-ink-soft sm:pr-3"} ${i > reach ? "opacity-50" : ""}`}
                   >
                     <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[0.62rem] ${cur ? "bg-ivory text-maroon" : past ? "bg-maroon text-ivory" : "bg-gold/20 text-ink-soft"}`}>{past ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}</span>
                     <span className={cur ? "" : "max-sm:hidden"}>{l}</span>
@@ -1261,7 +1262,7 @@ export default function OrderForm() {
         <div className="flex items-end justify-between gap-4">
           <h1 className={`font-script leading-tight text-maroon ${isPayment ? "text-[2.2rem] sm:text-[3.4rem]" : "text-[clamp(2.4rem,8.5vw,3.4rem)]"}`}>{s.title}</h1>
           <p className="mb-2 shrink-0 font-display text-[0.66rem] uppercase tracking-[0.16em] text-ink-soft max-sm:hidden">
-            Step {step + 1} of {total} · <span className="text-maroon">{inr(amount(o))}</span>
+            Step {step + 1} of {total} · <Price amount={amount(o)} className="text-maroon" />
           </p>
         </div>
         <p className={`mb-6 mt-1 font-serif text-lg leading-snug text-ink-soft ${isPayment ? "max-sm:hidden" : ""}`}>
@@ -1324,7 +1325,7 @@ export default function OrderForm() {
 function Placing() {
   return (
     <div role="status" aria-live="assertive" className="fixed inset-0 z-[100] flex items-center justify-center bg-ivory/85 px-6 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl border border-gold/40 bg-ivory px-6 py-8 text-center shadow-[0_30px_60px_-30px_rgba(74,29,63,.45)]">
+      <div className="w-full max-w-sm rounded-3xl border border-gold/40 bg-ivory px-6 py-8 text-center shadow-[0_30px_60px_-30px_rgb(var(--c-maroon-deep)/.45)]">
         <Loader2 className="mx-auto h-9 w-9 animate-spin text-maroon" aria-hidden="true" />
         <p className="mt-4 font-script text-4xl leading-tight text-maroon">Placing your order…</p>
         <p className="mt-2 font-serif text-lg leading-snug text-ink-soft">Preparing your order summary and sending it to Softmond. This takes a few seconds — please keep this page open.</p>

@@ -19,7 +19,7 @@ const CONFIG = {
   WHATSAPP: "+91 80761 59594",
   UPI: "softmond@upi",
   DELIVERY_DAYS: 7,
-  PRICE_SITE: 1500,
+  PRICE_SITE: 999,
   PRICE_VIDEO: 500,
   SITE: "wedding-invitation.softmond.com",
   FOLDER: "Softmond Orders",

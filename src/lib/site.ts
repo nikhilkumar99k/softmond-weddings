@@ -12,8 +12,10 @@ export const BUSINESS = {
    * personal UPI IDs, so until then phones pay by QR (download → scan from gallery), which always works.
    */
   upiMerchant: false,
-  priceSite: 1500,
+  priceSite: 999,
   priceVideo: 500,
+  /** the earlier website price, shown crossed out next to the price (0 = don't show) */
+  priceWas: 1500,
   deliveryDays: 7,
 };
 

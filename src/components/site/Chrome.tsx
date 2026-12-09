@@ -3,12 +3,16 @@ import { Mail } from "lucide-react";
 import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
 import WhatsAppIcon from "../WhatsAppIcon";
 
-/** "Softmond" wordmark: script S (the clear one) + serif rest */
+/** Softmond's circle mark in gold (as on softmond.com) + "Softmond" wordmark: script S (the clear one) + serif rest */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`flex items-baseline gap-1.5 text-maroon ${className}`} aria-label="Softmond Weddings — home">
-      <span className="font-script text-3xl leading-none">Softmond</span>
-      <span className="font-display text-[0.62rem] uppercase tracking-[0.3em] text-gold-deep">Weddings</span>
+    <Link href="/" className={`group flex shrink-0 items-center gap-1.5 text-maroon sm:gap-2 ${className}`} aria-label="Softmond Weddings — home">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/site/mark-gold.png" alt="" width={34} height={34} className="h-7 w-7 shrink-0 transition-transform duration-500 group-hover:rotate-12 sm:h-[34px] sm:w-[34px]" />
+      <span className="flex items-baseline gap-1 sm:gap-1.5">
+        <span className="font-script text-[1.7rem] leading-none sm:text-3xl">Softmond</span>
+        <span className="font-display text-[0.58rem] uppercase tracking-[0.2em] text-gold-deep sm:text-[0.62rem] sm:tracking-[0.3em]">Weddings</span>
+      </span>
     </Link>
   );
 }
@@ -16,7 +20,7 @@ export function Logo({ className = "" }: { className?: string }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-gold/25 bg-ivory/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-6 font-display text-xs uppercase tracking-[0.16em] text-ink-soft md:flex">
           <Link href="/#themes" className="hover:text-maroon">Designs</Link>
@@ -24,7 +28,7 @@ export function SiteHeader() {
           <Link href="/#pricing" className="hover:text-maroon">Pricing</Link>
           <Link href="/#faq" className="hover:text-maroon">FAQ</Link>
         </nav>
-        <Link href="/order" className="btn-primary whitespace-nowrap !px-4 !py-2.5 !text-[0.68rem] sm:!px-5">
+        <Link href="/order" className="btn-primary whitespace-nowrap !px-3.5 !py-2.5 !text-[0.66rem] !tracking-[0.14em] sm:!px-5 sm:!text-[0.68rem] sm:!tracking-[0.2em]">
           Order now
         </Link>
       </div>

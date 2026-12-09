@@ -22,6 +22,52 @@ function useCountdown(iso: string) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/* ---- the gold line-art behind the hero phone: a slow-turning mandala of fine lines ---- */
+// points on a circle (rounded, so the server and the browser draw the same numbers)
+const f = (n: number) => Math.round(n * 10) / 10;
+const at = (r: number, deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${f(r * Math.sin(a))},${f(-r * Math.cos(a))}`;
+};
+const PETALS = Array.from({ length: 24 }, (_, i) => {
+  const a = i * 15;
+  return `M${at(236, a - 6.5)}Q${at(292, a - 6.5)} ${at(304, a)}Q${at(292, a + 6.5)} ${at(236, a + 6.5)}`;
+}).join("");
+const VEINS = Array.from({ length: 24 }, (_, i) => `M${at(246, i * 15)}L${at(284, i * 15)}`).join("");
+const RAYS = Array.from({ length: 48 }, (_, i) => `M${at(326, i * 7.5)}L${at(i % 2 ? 412 : 468, i * 7.5)}`).join("");
+const TIPS = Array.from({ length: 12 }, (_, i) => at(478, i * 30).split(",").map(Number));
+
+function HeroLines() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[240%] -translate-x-1/2 -translate-y-1/2 sm:w-[300%]">
+      <svg viewBox="-490 -490 980 980" fill="none" stroke="currentColor" className="h-full w-full text-gold-deep motion-safe:animate-[spin_300s_linear_infinite]">
+        <defs>
+          <radialGradient id="hero-lines-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="490">
+            <stop offset="0.45" stopColor="#fff" />
+            <stop offset="0.72" stopColor="#fff" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+          <mask id="hero-lines-mask">
+            <circle r="490" fill="url(#hero-lines-fade)" stroke="none" />
+          </mask>
+        </defs>
+        <g mask="url(#hero-lines-mask)">
+          <circle r="232" strokeWidth="0.8" opacity="0.45" />
+          <path d={PETALS} strokeWidth="1" opacity="0.5" />
+          <path d={VEINS} strokeWidth="0.6" opacity="0.3" />
+          <circle r="312" strokeWidth="0.8" opacity="0.45" />
+          <circle r="319" strokeWidth="2.2" strokeDasharray="0 10.5" strokeLinecap="round" opacity="0.45" />
+          <path d={RAYS} strokeWidth="0.8" opacity="0.45" />
+          <circle r="478" strokeWidth="0.7" opacity="0.35" />
+          {TIPS.map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r="2.6" fill="currentColor" stroke="none" opacity="0.4" />
+          ))}
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 /**
  * The hero product, live: the real Royal Palace demo running inside a phone.
  * On small screens (and until it loads) its screenshot shows instead, so the page stays light.
@@ -47,10 +93,9 @@ export function HeroPhone() {
 
   return (
     <div className="relative mx-auto w-[min(74vw,320px)]">
-      {/* glow & ring behind the phone */}
+      {/* glow & gold line-art behind the phone */}
       <div aria-hidden="true" className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(var(--c-gold)/.35),transparent)] blur-2xl" />
-      <div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-[118%] w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-gold/30" />
-      <div aria-hidden="true" className="absolute left-1/2 top-1/2 -z-10 h-[128%] w-[170%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-dashed border-gold/20" />
+      <HeroLines />
 
       <IPhone movement="hero" bar="#f6eedf" url="wedding-invitation.softmond.com">
         <div ref={box} className="absolute inset-0 bg-ivory">
@@ -84,7 +129,7 @@ export function HeroPhone() {
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8 bg-[#25D366] text-white"><WhatsAppIcon className="h-4 w-4" /></span>
         <span className="font-serif text-[0.78rem] leading-tight text-ink sm:text-sm">“Dear Sharma Ji”<br /><span className="text-ink-soft">a link for every guest</span></span>
       </motion.div>
-      <Link href="/demo/royal-palace/?color=classic" className="absolute -bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap font-display text-[0.7rem] uppercase tracking-[0.22em] text-maroon underline decoration-gold/60 underline-offset-4">
+      <Link href="/demo/royal-palace/?color=classic" target="_blank" rel="noopener" className="absolute -bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap font-display text-[0.7rem] uppercase tracking-[0.22em] text-maroon underline decoration-gold/60 underline-offset-4">
         Open it full screen →
       </Link>
     </div>
@@ -199,10 +244,13 @@ export function StickyOrderBar() {
   return (
     <AnimatePresence>
       {show && (
-        <motion.div initial={{ y: 90 }} animate={{ y: 0 }} exit={{ y: 90 }} transition={{ type: "spring", stiffness: 300, damping: 30 }} className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/40 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_30px_-18px_rgba(74,29,63,.4)] backdrop-blur md:hidden">
+        <motion.div initial={{ y: 90 }} animate={{ y: 0 }} exit={{ y: 90 }} transition={{ type: "spring", stiffness: 300, damping: 30 }} className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/40 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_30px_-18px_rgb(var(--c-maroon-deep)/.4)] backdrop-blur md:hidden">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="font-display text-xl leading-none text-maroon">{inr(BUSINESS.priceSite)}</p>
+              <p className="font-display text-xl leading-none text-maroon">
+                {inr(BUSINESS.priceSite)}
+                {BUSINESS.priceWas > BUSINESS.priceSite && <s className="ml-2 text-sm text-ink-soft/70">{inr(BUSINESS.priceWas)}</s>}
+              </p>
               <p className="mt-1 truncate font-serif text-xs text-ink-soft">one-time</p>
             </div>
             <a href={whatsappOrderUrl("Hi Softmond! I'd like a wedding invitation website.")} target="_blank" rel="noopener noreferrer" aria-label="Ask on WhatsApp" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">

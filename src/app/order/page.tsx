@@ -4,6 +4,9 @@ import { SiteFooter, SiteHeader } from "@/components/site/Chrome";
 
 export const metadata = { title: "Order your invitation · Softmond Weddings" };
 
+/** the browser bar matches the site header (the root layout's red is for the invitations) */
+export const viewport = { themeColor: "#FFFDFA" };
+
 export default function OrderPage() {
   return (
     <div className="site-theme theme-root min-h-screen">
