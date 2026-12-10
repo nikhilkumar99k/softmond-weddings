@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import QRCode from "qrcode";
-import { ArrowLeft, ArrowRight, Check, Download, Eye, ImageUp, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Eye, Loader2, Pencil, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import Price from "../Price";
 import InstagramIcon from "../InstagramIcon";
 import WhatsAppIcon from "../WhatsAppIcon";
@@ -14,9 +13,86 @@ import { BUSINESS, inr, ORDER_ENDPOINT, whatsappOrderUrl } from "@/lib/site";
 import { downloadOrderPdf, makeOrderPdf } from "@/lib/pdf";
 import { colorOf, hex, themes, themeById } from "@/lib/themes";
 import type { ThemeId } from "@/lib/types";
-import { amount, UPI_APPS, upiAppLink, emptyEvent, emptyOrder, faithDefaults, newOrderId, orderPdfHtml, orderWhatsapp, slugFor, summary, upiLink, WHATSAPP_TEMPLATE, type Order, type OrderEvent, type OrderPerson } from "@/lib/order";
+import { amount, emptyEvent, emptyOrder, faithDefaults, newOrderId, orderPdfHtml, orderWhatsapp, paidOnline, slugFor, summary, WHATSAPP_TEMPLATE, type Order, type OrderEvent, type OrderPerson } from "@/lib/order";
 
 const STORE = "softmond-order-v1";
+
+/* ---------------- online payment (Razorpay Standard Checkout) ---------------- */
+
+type RzpSuccess = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
+type RzpCheckout = { open: () => void; on: (event: "payment.failed", cb: (r: { error?: { description?: string } }) => void) => void };
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RzpCheckout;
+  }
+}
+
+let checkoutScript: Promise<boolean> | null = null;
+/** Razorpay's checkout.js, loaded once — when the payment step opens */
+const loadCheckout = () =>
+  window.Razorpay
+    ? Promise.resolve(true)
+    : (checkoutScript ??= new Promise<boolean>((done) => {
+        const el = document.createElement("script");
+        el.src = "https://checkout.razorpay.com/v1/checkout.js";
+        el.async = true;
+        el.onload = () => done(!!window.Razorpay);
+        el.onerror = () => {
+          checkoutScript = null;
+          el.remove();
+          done(false);
+        };
+        document.body.appendChild(el);
+      }));
+
+type PayResult = { ok: true; razorpay: NonNullable<Order["payment"]["razorpay"]> } | { ok: false; error: string; unverified?: boolean };
+
+/** makes the Razorpay order, opens the checkout and checks the signature; settles when paid, or when the window is closed */
+async function payOnline(o: Order): Promise<PayResult> {
+  if (!(await loadCheckout()) || !window.Razorpay) return { ok: false, error: "The payment window couldn't load — check your internet and try again" };
+  const res = await fetch("/api/create-order/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orderId: o.id, video: o.video }) }).catch(() => null);
+  const r = ((await res?.json().catch(() => null)) ?? {}) as { ok?: boolean; key?: string; order_id?: string; amount?: number; currency?: string; error?: string };
+  if (!res) return { ok: false, error: "No internet connection" };
+  if (!res.ok || !r.ok || !r.order_id || !r.key) return { ok: false, error: r.error || "Could not start the payment" };
+  const Checkout = window.Razorpay;
+  return new Promise<PayResult>((resolve) => {
+    let settled = false;
+    let succeeded = false;
+    let failure = "";
+    const finish = (v: PayResult) => {
+      if (settled) return;
+      settled = true;
+      resolve(v);
+    };
+    const checkout = new Checkout({
+      key: r.key, // the public key id comes from the server; the secret never does
+      order_id: r.order_id,
+      amount: r.amount,
+      currency: r.currency,
+      name: BUSINESS.name,
+      description: `${themeById(o.theme)?.name ?? "Wedding"} invitation${o.video ? " + video" : ""} · ${o.id}`,
+      prefill: { name: o.customer.name, email: o.customer.email, contact: o.customer.whatsapp.replace(/[^\d+]/g, "") },
+      notes: { order: o.id },
+      theme: { color: "#212D4A" },
+      handler: async (p: RzpSuccess) => {
+        succeeded = true;
+        const v = (await fetch("/api/verify-payment/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(p) })
+          .then((x) => x.json())
+          .catch(() => null)) as { ok?: boolean } | null;
+        if (v?.ok) finish({ ok: true, razorpay: { orderId: p.razorpay_order_id, paymentId: p.razorpay_payment_id, signature: p.razorpay_signature } });
+        else finish({ ok: false, unverified: true, error: `We couldn't confirm your payment (ID ${p.razorpay_payment_id}). Please don't pay again — message us on WhatsApp with this ID` });
+      },
+      modal: {
+        ondismiss: () => {
+          if (succeeded) return;
+          finish({ ok: false, error: failure ? `The payment didn't go through: ${failure.replace(/\.$/, "")}. Tap Pay & place order to try again` : "Payment cancelled. Tap Pay & place order when you're ready" });
+        },
+      },
+    });
+    checkout.on("payment.failed", (e) => void (failure = e.error?.description || "declined"));
+    checkout.open();
+  });
+}
 
 /* ---------------- small form pieces ---------------- */
 
@@ -572,240 +648,49 @@ async function mailBody(order: Order, shot: string, extras: Extra[], pdf: Blob |
 }
 
 
-/** A small app-style tile for each UPI app (simple marks in each app's colours, not their logos) */
-function AppBadge({ a, size = "h-9 w-9" }: { a: (typeof UPI_APPS)[number]; size?: string }) {
-  const tile = `flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-xl leading-none shadow-sm`;
-  switch (a.id) {
-    case "phonepe":
-      return <span className={tile} style={{ background: "#5F259F" }} aria-hidden="true"><span className="font-sans text-[1.05rem] font-bold text-white">पे</span></span>;
-    case "gpay":
-      return (
-        <span className={`${tile} border border-black/10 bg-white`} aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="h-[60%] w-[60%]">
-            <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" />
-            <path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" />
-            <path d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z" fill="#FBBC05" />
-            <path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z" fill="#EA4335" />
-          </svg>
-        </span>
-      );
-    case "paytm":
-      return <span className={`${tile} border border-black/10 bg-white`} aria-hidden="true"><span className="font-sans text-[0.62rem] font-extrabold tracking-tight"><span style={{ color: "#002E6E" }}>pay</span><span style={{ color: "#00BAF2" }}>tm</span></span></span>;
-    case "cred":
-      return (
-        <span className={tile} style={{ background: "#111" }} aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="h-[58%] w-[58%]" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z" /><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6" strokeLinecap="round" /></svg>
-        </span>
-      );
-    case "amazonpay":
-      return (
-        <span className={`${tile} flex-col`} style={{ background: "#232F3E" }} aria-hidden="true">
-          <span className="-mt-1 font-sans text-[1.05rem] font-bold text-white">a</span>
-          <svg viewBox="0 0 24 8" className="-mt-1 w-[62%]"><path d="M2 2.5c5.5 3.6 13.5 3.6 19 0" fill="none" stroke="#FF9900" strokeWidth="2.2" strokeLinecap="round" /><path d="m18.5 1 3 1.4-1.3 3" fill="none" stroke="#FF9900" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </span>
-      );
-    case "bhim":
-      return (
-        <span className={`${tile} border border-black/10 bg-white`} aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="h-[62%] w-[62%]"><path d="M9 3 4 12l5 9h3l-5-9 5-9z" fill="#F47920" /><path d="M15 3l-5 9 5 9h3l-5-9 5-9z" fill="#138808" /></svg>
-        </span>
-      );
-    default:
-      // any other UPI app: the UPI mark — "UPI" with the tricolour arrow
-      return (
-        <span className={`${tile} flex-col gap-0.5 border border-black/10 bg-white`} aria-hidden="true">
-          <span className="font-sans text-[0.68rem] font-extrabold italic tracking-tight text-[#5B5B5B]">UPI</span>
-          <svg viewBox="0 0 20 6" className="w-[55%]"><path d="M2 0h9l3 3-3 3H2l3-3z" fill="#F47920" /><path d="M8 0h7l3 3-3 3H8l3-3z" fill="#138808" opacity=".9" /></svg>
-        </span>
-      );
-  }
-}
-
-/** SHA-256 of the original screenshot file — the same picture sent with a second order is caught as a duplicate */
-async function fingerprint(f: File) {
-  try {
-    const d = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
-    return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
-  } catch {
-    return "";
-  }
-}
-
-function Payment({ o, set, shot, setShot, agree, setAgree, extras, setExtras, mail }: StepProps & { shot: string; setShot: (s: string) => void; agree: boolean; setAgree: (b: boolean) => void; extras: Extra[]; setExtras: (e: Extra[]) => void; mail: boolean }) {
-  const [qr, setQr] = useState("");
-  const [ios, setIos] = useState(false);
-  const [opened, setOpened] = useState<string | null>(null); // the app they went to pay in
-  const [copied, setCopied] = useState(false);
-  const [savedQr, setSavedQr] = useState(false);
-  // save the QR to the phone: the share sheet ("Save image") where it exists — iPhones — else a plain download
-  const saveQr = async () => {
-    const name = `softmond-${o.id}-upi-qr.png`;
-    try {
-      const file = new File([await (await fetch(qr)).blob()], name, { type: "image/png" });
-      if (ios && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        setSavedQr(true);
-        setOpened("your UPI app");
-        return;
-      }
-    } catch {}
-    const a = document.createElement("a");
-    a.href = qr;
-    a.download = name;
-    a.click();
-    setSavedQr(true);
-    setOpened("your UPI app");
-  };
-  const shotCard = useRef<HTMLDivElement>(null);
-  const link = upiLink(o);
+function Payment({ o, set, agree, setAgree, extras, setExtras, mail }: StepProps & { agree: boolean; setAgree: (b: boolean) => void; extras: Extra[]; setExtras: (e: Extra[]) => void; mail: boolean }) {
+  const paid = paidOnline(o);
   useEffect(() => {
-    QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: "#3B2A20", light: "#FFFFFF" } }).then(setQr).catch(() => setQr(""));
-  }, [link]);
-  useEffect(() => setIos(/iPhone|iPad|iPod/i.test(navigator.userAgent)), []);
-  // back from the UPI app → take them straight to the screenshot upload
-  useEffect(() => {
-    if (!opened) return;
-    const back = () => document.visibilityState === "visible" && window.setTimeout(() => shotCard.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
-    document.addEventListener("visibilitychange", back);
-    return () => document.removeEventListener("visibilitychange", back);
-  }, [opened]);
-  const copy = async () => {
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(BUSINESS.upi);
-      ok = true;
-    } catch {
-      // plain-http pages (and some older phones) have no clipboard API — fall back to a hidden text box
-      const t = document.createElement("textarea");
-      t.value = BUSINESS.upi;
-      t.setAttribute("readonly", "");
-      t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-      document.body.appendChild(t);
-      t.select();
-      try { ok = document.execCommand("copy"); } catch {}
-      t.remove();
-    }
-    if (!ok) return;
-    setCopied(true);
-    setOpened("your UPI app");
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-
+    loadCheckout(); // ready before they tap Pay
+  }, []);
   return (
     <div className="space-y-5">
-      <div className="ornate-card overflow-hidden p-4 sm:p-7">
-        {/* amount — already filled in everywhere */}
-        <div className="flex items-center justify-between gap-3 border-b border-gold/30 pb-3 sm:items-end sm:pb-4">
-          <div>
-            <p className="font-display text-[0.65rem] uppercase tracking-[0.18em] text-ink-soft max-sm:hidden">
-              <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-maroon text-[0.6rem] text-ivory">1</span>
-              Pay
+      {
+        <div className="ornate-card p-4 sm:p-7">
+          <div className="flex items-center justify-between gap-3 border-b border-gold/30 pb-3 sm:items-end sm:pb-4">
+            <div>
+              <p className="font-display text-[0.65rem] uppercase tracking-[0.18em] text-ink-soft">{paid ? "Paid" : "To pay"}</p>
+              <p className="mt-1 font-display text-3xl font-light leading-none text-ink sm:text-4xl"><Price amount={amount(o)} /></p>
+            </div>
+            <p className="flex items-center gap-1.5 font-serif text-sm text-ink-soft">
+              <ShieldCheck className="h-4 w-4 text-[#1E9E55]" aria-hidden="true" /> Secured by Razorpay
             </p>
-            <p className="font-display text-3xl font-light leading-none text-ink sm:mt-1 sm:text-4xl"><Price amount={amount(o)} /></p>
           </div>
-          <div className="text-right">
-            <p className="font-serif text-sm text-ink-soft max-sm:hidden">to {BUSINESS.upiName}</p>
-            <p className="font-serif text-sm text-ink-soft sm:hidden">to {BUSINESS.upiName}</p>
-            <button type="button" onClick={copy} className="mt-1 hidden min-h-[36px] items-center gap-1.5 rounded-full border border-gold/50 bg-ivory px-3 font-serif text-sm text-maroon sm:inline-flex">
-              {BUSINESS.upi} <span className="font-display text-[0.6rem] uppercase tracking-[0.14em] text-ink-soft">{copied ? "Copied ✓" : "Copy"}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* phones — both ways to pay on one screen, no scrolling */}
-        <div className="pt-3 sm:hidden">
-          {BUSINESS.upiMerchant ? (
-            <>
-              {/* merchant UPI: one tap opens the app with the amount filled in */}
-              <p className="font-serif text-base text-ink">Pay with your UPI app</p>
-              <div className="mt-2 grid grid-cols-4 gap-x-1.5 gap-y-1">
-                {UPI_APPS.map((a) => (
-                  <a key={a.id} href={upiAppLink(o, a, ios)} onClick={() => setOpened(a.name)} className={`flex flex-col items-center gap-1 rounded-xl border-2 px-0.5 py-1 transition active:scale-95 ${opened === a.name ? "border-maroon bg-ivory" : "border-transparent"}`}>
-                    <AppBadge a={a} size="h-10 w-10" />
-                    <span className="w-full truncate text-center font-serif text-[0.78rem] leading-tight text-ink">{a.name}</span>
-                  </a>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              {/* 1 · copy the UPI ID, open any app, paste and pay */}
-              <p className="font-display text-[0.62rem] uppercase tracking-[0.18em] text-ink-soft">Pay to UPI ID</p>
-              <button type="button" onClick={copy} className="mt-1.5 flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border-2 border-maroon/40 bg-ivory px-3.5 text-left active:scale-[0.99]">
-                <span className="font-serif text-lg text-maroon">{BUSINESS.upi}</span>
-                <span className="rounded-full bg-maroon px-3 py-1.5 font-display text-[0.62rem] uppercase tracking-[0.14em] text-ivory">{copied ? "Copied ✓" : "Copy"}</span>
-              </button>
-              <p className="mt-2 font-serif text-[0.9rem] leading-snug text-ink-soft">Open any UPI app, paste the ID and pay {inr(amount(o))}.</p>
-
-              <div className="my-3 flex items-center gap-3 font-display text-[0.62rem] uppercase tracking-[0.2em] text-ink-soft">
-                <span className="h-px flex-1 bg-gold/40" />or scan the QR<span className="h-px flex-1 bg-gold/40" />
-              </div>
-
-              {/* 2 · the QR: scan it, or download it and scan from the gallery */}
-              <div className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {qr ? <img src={qr} alt={`UPI QR code to pay ${inr(amount(o))} to ${BUSINESS.upi}`} className="h-40 w-40 shrink-0 rounded-xl border border-gold/40 bg-white p-1.5 shadow-sm" /> : <div className="h-40 w-40 shrink-0 rounded-xl border border-gold/40 bg-white" />}
-                <div className="min-w-0 flex-1">
-                  <button type="button" onClick={saveQr} disabled={!qr} className="btn-primary w-full !px-2 !py-3 !text-[0.64rem] !tracking-[0.12em]">
-                    <Download className="h-4 w-4" aria-hidden="true" /> {savedQr ? "QR saved ✓" : "Download QR"}
-                  </button>
-                  <p className="mt-2 font-serif text-[0.85rem] leading-snug text-ink-soft">Your UPI app → Scan → Gallery → pick the QR. The amount fills in by itself.</p>
-                </div>
-              </div>
-            </>
-          )}
-          {opened && (
-            <p className="mt-3 rounded-xl bg-gold/15 px-4 py-2.5 text-center font-serif text-base text-ink">
-              Paid? <b className="font-medium text-maroon">Take a screenshot</b> and upload it below.
+          {paid ? (
+            <p role="status" className="mt-4 flex items-start gap-2 rounded-xl bg-[#1E9E55]/10 px-4 py-3 font-serif text-lg text-ink">
+              <Check className="mt-1 h-4 w-4 shrink-0 text-[#1E9E55]" aria-hidden="true" />
+              <span>
+                Payment received · ID <b className="select-all font-medium">{o.payment.razorpay!.paymentId}</b>. Tap <b className="font-medium text-maroon">Place order</b> to finish.
+              </span>
             </p>
-          )}
-        </div>
-
-        {/* computers: scan with the phone */}
-        <div className="hidden items-center gap-6 pt-5 sm:flex">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {qr ? <img src={qr} alt={`UPI QR code to pay ${inr(amount(o))} to ${BUSINESS.upi}`} className="h-44 w-44 rounded-xl border border-gold/40 bg-white p-2" /> : <div className="h-44 w-44 rounded-xl border border-gold/40 bg-white" />}
-          <div className="space-y-2">
-            <p className="font-serif text-xl text-ink">Scan with PhonePe, Google Pay, Paytm or any UPI app</p>
-            <p className="font-serif text-base text-ink-soft">The amount fills in by itself. Note: <span className="select-all text-ink">{o.id}</span></p>
-            {qr && (
-              <a href={qr} download={`softmond-${o.id}-upi-qr.png`} className="btn-outline !inline-flex !px-4 !py-2 !text-[0.68rem]">
-                <Download className="h-4 w-4" aria-hidden="true" /> Download QR
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div ref={shotCard} className="scroll-mt-24">
-      <Card title="2 · Payment screenshot">
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gold/50 bg-ivory-deep px-4 py-6 text-center hover:border-maroon/50">
-          {shot ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={shot} alt="Your payment screenshot" className="max-h-56 rounded-lg shadow-soft" />
           ) : (
-            <ImageUp className="h-8 w-8 text-gold-deep" aria-hidden="true" />
+            <ol className="mt-4 space-y-2 font-serif text-base leading-snug text-ink sm:text-lg">
+              {[
+                <>Fill in your contact below.</>,
+                <>
+                  Tap <b className="font-medium text-maroon">Pay {inr(amount(o))} &amp; place order</b>. A secure window opens: pay with Google Pay, PhonePe, Paytm or any UPI app, a card or netbanking.
+                </>,
+                <>Your order is placed the moment the payment goes through. No screenshot needed.</>,
+              ].map((t, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-maroon font-display text-xs text-ivory">{i + 1}</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ol>
           )}
-          <span className="font-serif text-lg text-ink">{shot ? "Change screenshot" : "Upload the payment screenshot"}</span>
-          <span className="font-serif text-sm text-ink-soft">JPG or PNG from your phone · one screenshot per order</span>
-          <input
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              setShot(await compress(f));
-              const hash = await fingerprint(f);
-              set((x) => {
-                x.payment.screenshotName = f.name;
-                x.payment.shotHash = hash;
-              });
-            }}
-          />
-        </label>
-      </Card>
-      </div>
+        </div>
+      }
 
       <Card title="Other attachments (optional)">
         <p className="font-serif text-base text-ink-soft">Couple photos, a design you like, a family list — up to 5 images. They are added to your order summary.</p>
@@ -977,7 +862,7 @@ export default function OrderForm() {
   const params = useSearchParams();
   const [o, setO] = useState<Order>(() => emptyOrder());
   const [step, setStep] = useState(0);
-  const [shot, setShot] = useState("");
+  const shot = ""; // no payment screenshot any more: every order is paid online
   const [extras, setExtras] = useState<Extra[]>([]);
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
@@ -985,6 +870,11 @@ export default function OrderForm() {
   const [done, setDone] = useState<null | { order: Order; shot: string; extras: Extra[]; emailed: boolean }>(null);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  // every order is paid online (Razorpay)
+  const [paying, setPaying] = useState(false);
+  const paid = paidOnline(o);
+  /** a payment message (cancelled, failed) stays up until they try again */
+  const payNote = useRef(false);
   // is the order email switched on? (otherwise the order goes by WhatsApp)
   const [mail, setMail] = useState(false);
   useEffect(() => {
@@ -1111,6 +1001,7 @@ export default function OrderForm() {
   }, [o]);
 
   const go = (n: number) => {
+    payNote.current = false;
     setError("");
     setTried(false);
     setStep(n);
@@ -1136,14 +1027,13 @@ export default function OrderForm() {
   /** what the payment step still needs, all in one message */
   const payGaps = useCallback(() => {
     const g: string[] = [];
-    if (!shot) g.push("upload the payment screenshot");
     if (!o.customer.name.trim()) g.push("enter your name");
     if (o.customer.whatsapp.replace(/\D/g, "").length < 10) g.push("enter your 10-digit WhatsApp number");
     if (o.customer.email.trim() && !/^\S+@\S+\.\S+$/.test(o.customer.email.trim())) g.push("check your email address (or leave it empty)");
     if (!agree) g.push("tick the box to accept the refund, privacy & terms");
     if (!g.length) return null;
     return `Please ${g.length === 1 ? g[0] : `${g.slice(0, -1).join(", ")} and ${g[g.length - 1]}`}.`;
-  }, [shot, o.customer, agree]);
+  }, [o.customer, agree]);
   /** a problem that isn't one box: show the message where they can see it */
   const say = (msg: string) => {
     setError(msg);
@@ -1156,7 +1046,7 @@ export default function OrderForm() {
   };
   // the message goes away as soon as the gap is filled
   useEffect(() => {
-    if (!error || failed) return;
+    if (!error || failed || payNote.current) return;
     const now = isPayment ? payGaps() : STEPS[step].check(o);
     if (now !== error) setError(now ?? "");
   }, [o, error, failed, step, isPayment, payGaps]);
@@ -1170,7 +1060,8 @@ export default function OrderForm() {
 
   /** Place order: make the order summary, email it and add the sheet row — all before the thank-you page */
   const submit = async () => {
-    if (sending) return;
+    if (sending || paying) return;
+    payNote.current = false;
     const all = [...STEPS.map((s) => s.check(o))].find(Boolean);
     if (all) return say(all);
     const gap = payGaps();
@@ -1180,8 +1071,21 @@ export default function OrderForm() {
     }
     setError("");
     setFailed(false);
+    let order: Order = { ...o, createdAt: new Date().toISOString(), payment: { ...o.payment, attachments: extras.map((x) => x.name) } };
+    // paying online: the Razorpay window first — the order is placed once the payment is verified
+    if (!paidOnline(order)) {
+      setPaying(true);
+      const p = await payOnline(order);
+      setPaying(false);
+      if (!p.ok) {
+        payNote.current = true;
+        setFailed(!!p.unverified);
+        return say(`${p.error.replace(/\.$/, "")}.`);
+      }
+      order = { ...order, payment: { ...order.payment, razorpay: p.razorpay } };
+      set((x) => void (x.payment.razorpay = p.razorpay)); // kept in the saved draft, so trying again never asks them to pay twice
+    }
     setSending(true);
-    const order: Order = { ...o, createdAt: new Date().toISOString(), payment: { ...o.payment, attachments: extras.map((x) => x.name) } };
     try {
       let pdf: Blob | null = null;
       try {
@@ -1216,7 +1120,7 @@ export default function OrderForm() {
 
   if (done) return <ThankYou order={done.order} shot={done.shot} extras={done.extras} emailed={done.emailed} topRef={top} />;
 
-  const s = isPayment ? { title: "Payment", sub: "Pay by UPI, then upload the screenshot." } : STEPS[step];
+  const s = isPayment ? { title: "Payment", sub: "Pay online in a secure window — any UPI app, card or netbanking." } : STEPS[step];
   const labels = [...STEPS.map((x) => x.label), "Pay"];
   const started = !!(o.groom.name.trim() || o.bride.name.trim());
 
@@ -1271,7 +1175,7 @@ export default function OrderForm() {
           {!isPayment && step < 4 && <span className="lg:hidden"> Tap <b className="font-medium text-maroon">Preview</b> to see it.</span>}
         </p>
 
-        {isPayment ? <Payment o={o} set={set} shot={shot} setShot={setShot} agree={agree} setAgree={setAgree} extras={extras} setExtras={setExtras} mail={mail} /> : STEPS[step].render({ o, set, go })}
+        {isPayment ? <Payment o={o} set={set} agree={agree} setAgree={setAgree} extras={extras} setExtras={setExtras} mail={mail} /> : STEPS[step].render({ o, set, go })}
 
         {error && (
           <div role="alert" className="mt-6 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-3 font-serif text-base text-maroon">
@@ -1297,9 +1201,9 @@ export default function OrderForm() {
             </button>
           )}
           {isPayment ? (
-            <button type="button" onClick={submit} disabled={sending} aria-busy={sending} className="btn-primary flex-1 disabled:opacity-80">
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
-              {sending ? "Placing your order…" : "Place order"}
+            <button type="button" onClick={submit} disabled={sending || paying} aria-busy={sending || paying} className="btn-primary flex-1 disabled:opacity-80">
+              {sending || paying ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : !paid ? <ShieldCheck className="h-4 w-4" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+              {paying ? "Waiting for payment…" : sending ? "Placing your order…" : !paid ? `Pay ${inr(amount(o))} & place order` : "Place order"}
             </button>
           ) : (
             <button type="button" onClick={next} className="btn-primary flex-1 !px-4">
@@ -1363,7 +1267,7 @@ function ThankYou({ order, shot, extras, emailed, topRef }: { order: Order; shot
         </span>
       </div>
       <ol className="mx-auto mt-8 max-w-md space-y-3 text-left font-serif text-lg text-ink">
-        {["We verify your payment and confirm on WhatsApp within 24 hours.", "We design your invitation and send a private preview.", `Your final link${order.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.`].map((t, i) => (
+        {[paidOnline(order) ? "Your payment is received — we confirm your order on WhatsApp within 24 hours." : "We verify your payment and confirm on WhatsApp within 24 hours.", "We design your invitation and send a private preview.", `Your final link${order.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.`].map((t, i) => (
           <li key={t} className="flex gap-3">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-maroon font-display text-sm text-ivory">{i + 1}</span>
             {t}

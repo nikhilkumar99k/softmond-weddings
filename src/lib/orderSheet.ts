@@ -12,12 +12,13 @@ const time12 = (t: string) => {
 };
 const parents = (p: OrderPerson) => [p.mother, p.father].filter(Boolean).join(" & ");
 
-export function orderRow(o: Order, extra: { emailed: boolean; files: string[] }): Record<string, string | number> {
+export function orderRow(o: Order, extra: { emailed: boolean; files: string[]; paid?: "paid" | "unconfirmed" | null }): Record<string, string | number> {
   const theme = themeById(o.theme);
   return {
     "Received at": new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
     "Order ID": o.id,
-    Status: "New — check payment",
+    Status: extra.paid === "paid" ? "New — paid online" : extra.paid === "unconfirmed" ? "New — paid online, confirm in Razorpay" : "New — check payment",
+    Payment: o.payment.razorpay ? `Razorpay ${o.payment.razorpay.paymentId} (${o.payment.razorpay.orderId})` : "UPI screenshot",
     Couple: o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`,
     Design: theme?.name ?? o.theme,
     Colour: theme ? colorOf(theme, o.color).name : o.color,

@@ -1,9 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
+import { clientIp, json, sameSite, tooMany } from "@/lib/api";
 import { emptyOrder, type Order } from "@/lib/order";
 import { customerMail } from "@/lib/orderMail";
 import { orderRow } from "@/lib/orderSheet";
+import { checkPayment } from "@/lib/razorpay";
 import { BUSINESS } from "@/lib/site";
 import { themeById } from "@/lib/themes";
 
@@ -15,6 +17,7 @@ import { themeById } from "@/lib/themes";
  *   GMAIL_USER          optional — the sending Gmail address (default: BUSINESS.email)
  *   SHEET_WEBHOOK_URL   optional — the Google Sheet script's /exec URL (apps-script/Sheet.gs): every order is added as a row
  *   MAIL_DRY_RUN        local testing only — a folder: emails are written there as .eml files instead of sent
+ *   RAZORPAY_*          online payments — see src/lib/razorpay.ts. An order paid online is checked with Razorpay first.
  *
  * GET /api/order tells the form whether email is switched on, so it can fall back to WhatsApp when it isn't.
  */
@@ -32,22 +35,9 @@ const mailReady = () => !!(PASS || DRY);
 const ready = () => mailReady() || !!SHEET;
 
 const MAX_BODY = 4_300_000; // Vercel accepts up to 4.5 MB per request
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 let transport: Transporter | null = null;
 const mailer = () => (transport ??= DRY ? nodemailer.createTransport({ streamTransport: true, buffer: true }) : nodemailer.createTransport({ service: "gmail", auth: { user: USER, pass: PASS } }));
-
-/* a little protection against double taps and bots (per server instance) */
-const hits = new Map<string, number[]>();
-function tooMany(key: string, max: number, windowMs: number) {
-  const now = Date.now();
-  const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-  if (list.length >= max) return true;
-  list.push(now);
-  hits.set(key, list);
-  if (hits.size > 5000) hits.clear();
-  return false;
-}
 
 /** "data:image/jpeg;base64,…" → a file, only for the kinds we expect */
 function file(dataUrl: unknown, name: string, kinds: RegExp, maxBytes: number) {
@@ -73,6 +63,7 @@ function cleanOrder(raw: unknown): Order | null {
   };
   const cust = (r.customer ?? {}) as Record<string, unknown>;
   const pay = (r.payment ?? {}) as Record<string, unknown>;
+  const rz = (pay.razorpay ?? null) as Record<string, unknown> | null;
   const o: Order = {
     ...base,
     id: str(r.id, 20),
@@ -100,25 +91,13 @@ function cleanOrder(raw: unknown): Order | null {
     photosLink: "",
     notes: str(r.notes, 2000),
     customer: { name: str(cust.name, 80).trim(), email: str(cust.email, 120).trim(), whatsapp: str(cust.whatsapp, 20).trim() },
-    payment: { utr: str(pay.utr, 40), screenshotName: str(pay.screenshotName, 120), attachments: (Array.isArray(pay.attachments) ? pay.attachments : []).slice(0, 5).map((a) => str(a, 120)) },
+    payment: { utr: str(pay.utr, 40), screenshotName: str(pay.screenshotName, 120), attachments: (Array.isArray(pay.attachments) ? pay.attachments : []).slice(0, 5).map((a) => str(a, 120)), ...(rz ? { razorpay: { orderId: str(rz.orderId, 60), paymentId: str(rz.paymentId, 60), signature: str(rz.signature, 100) } } : {}) },
   };
   if (!/^SM-\d{6}-\d{4}$/.test(o.id)) return null;
   if (!o.customer.name || o.customer.whatsapp.replace(/\D/g, "").length < 10) return null;
   if (o.customer.email && !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-z]{2,}$/i.test(o.customer.email)) o.customer.email = "";
   if (!o.groom.name || !o.bride.name || !o.events.length) return null;
   return o;
-}
-
-/** same site only: the request must come from a page on this host */
-function sameSite(req: Request) {
-  const origin = req.headers.get("origin");
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
-  if (!origin || !host) return false;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
 }
 
 export async function GET() {
@@ -128,8 +107,7 @@ export async function GET() {
 export async function POST(req: Request) {
   if (!sameSite(req)) return json({ ok: false, error: "Not allowed" }, 403);
   if (!ready()) return json({ ok: false, emailed: false, error: "Orders are not set up yet" }, 503);
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
-  if (tooMany(`ip:${ip}`, 6, 10 * 60_000)) return json({ ok: false, error: "Too many orders from this connection — please wait a few minutes" }, 429);
+  if (tooMany(`ip:${clientIp(req)}`, 6, 10 * 60_000)) return json({ ok: false, error: "Too many orders from this connection — please wait a few minutes" }, 429);
 
   const raw = await req.text();
   if (raw.length > MAX_BODY) return json({ ok: false, error: "The files are too large — please remove an attachment" }, 413);
@@ -144,6 +122,10 @@ export async function POST(req: Request) {
   const o = cleanOrder(body.order);
   if (!o) return json({ ok: false, error: "Some order details are missing" }, 400);
   if (tooMany(`wa:${o.customer.whatsapp.replace(/\D/g, "")}`, 1, 2 * 60_000)) return json({ ok: false, error: "This order was just sent — please wait two minutes before sending again" }, 429);
+  // every order is paid online: the payment must check out with Razorpay before the order is accepted
+  if (!o.payment.razorpay) return json({ ok: false, error: "Please pay online first" }, 400);
+  const paid = await checkPayment(o);
+  if (paid === "bad") return json({ ok: false, error: `We couldn't verify your online payment${o.payment.razorpay?.paymentId ? ` (${o.payment.razorpay.paymentId})` : ""} — please message us on WhatsApp` }, 400);
 
   const pdf = file(body.pdf, `Softmond-Order-Summary-${o.id}`, /^application\/pdf$/, 3_200_000);
   const shot = file(body.screenshot, `${o.id}-payment-screenshot`, /^image\/(jpeg|png|webp)$/, 1_500_000);
@@ -178,7 +160,7 @@ export async function POST(req: Request) {
     }
   }
   // every order also becomes a row in the Google Sheet (even if the email failed)
-  const saved = await saveRow(orderRow(o, { emailed, files: files.map((f) => f.filename) }));
+  const saved = await saveRow(orderRow(o, { emailed, files: files.map((f) => f.filename), paid }));
   if (!emailed && !saved) return json({ ok: false, emailed: false, error: "Could not send the order" }, 502);
   return json({ ok: true, emailed, saved, customer: emailed && !!o.customer.email });
 }

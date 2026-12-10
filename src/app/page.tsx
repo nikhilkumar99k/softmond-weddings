@@ -32,7 +32,7 @@ const COMPARE: { row: string; video: boolean | string; us: boolean | React.React
 
 const FAQ = [
   { q: "What's included?", a: `A grand opening (palace doors, a sealed envelope or a card), a live countdown, every event with maps and directions, both families with tap-to-call numbers, music and a flower shower, in English with हिंदी or ਪੰਜਾਬੀ. Guests need no app — and with “…?to=Sharma Ji” the invitation greets each guest by name. Small corrections are free.` },
-  { q: "How do I order?", a: <>{"Pick a design, then fill the order form (about 10 minutes) or simply send your details on WhatsApp. Pay "}<Price amount={BUSINESS.priceSite} />{` by UPI and upload the payment screenshot — you get an order ID and an email with your order summary. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`}</> },
+  { q: "How do I order?", a: <>{"Pick a design, then fill the order form (about 10 minutes) or simply send your details on WhatsApp. Pay "}<Price amount={BUSINESS.priceSite} />{` online (any UPI app, card or netbanking) — you get an order ID and an email with your order summary. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`}</> },
   { q: "Do you make Nikah, Sikh, Christian and South Indian invitations?", a: "Yes. Nikah designs open with Bismillah and use only Nikah artwork; Punjabi designs come in English + ਪੰਜਾਬੀ with ੴ; Christian designs are English-only with a Bible verse; South Indian designs have Muhurtham and Kasavu details." },
   { q: "When will I get my invitation?", a: `Within ${BUSINESS.deliveryDays} days of payment confirmation, usually sooner. We share a private preview first so you can ask for changes.` },
   { q: "What will my link look like?", a: "wedding-invitation.softmond.com/yourname-weds-partnername — one clean link to share on WhatsApp, Instagram or SMS. Add ?to=Guest Name and it greets each guest personally." },
@@ -44,7 +44,7 @@ const FAQ = [
 const STEPS = [
   { n: "I", t: "Choose a design", d: "Try the live demos." },
   { n: "II", t: "Share your details", d: "Form or WhatsApp." },
-  { n: "III", t: <>Pay <Price amount={BUSINESS.priceSite} /></>, d: "By UPI." },
+  { n: "III", t: <>Pay <Price amount={BUSINESS.priceSite} /></>, d: "Online — UPI, card or netbanking." },
   { n: "IV", t: "Approve the preview", d: "Ask for any change." },
   { n: "V", t: "Share your link", d: `Within ${BUSINESS.deliveryDays} days.` },
 ];

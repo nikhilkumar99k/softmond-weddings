@@ -13,16 +13,16 @@ const SECTIONS = [
       "Changed your mind before we start designing (within 24 hours of payment)? Full refund.",
       "After we've shared the first preview, the payment is non-refundable — but we keep making corrections until you're happy.",
       `If we miss the ${BUSINESS.deliveryDays}-day delivery promise, you can ask for a full refund.`,
-      "Refunds go back to the same UPI account within 5–7 working days.",
+      "Refunds go back to the same UPI app, card or bank account you paid with, within 5–7 working days.",
     ],
   },
   {
     title: "Payments",
     items: [
-      "Pay the exact amount shown by UPI, then upload the payment screenshot with your order.",
-      "One payment counts for one order. A payment screenshot is counted for the first order it is submitted with.",
-      "If the same screenshot is submitted again with another order, it is marked as a duplicate and that order is not confirmed until a new payment is made.",
-      "Every order is confirmed only after we see the money in our UPI account.",
+      "Pay online in the order form — any UPI app, debit or credit card, or netbanking. Payments are processed securely by Razorpay; we never see your card or bank details.",
+      "Your order is placed the moment your payment goes through, and you get an order ID and a payment ID.",
+      "One payment counts for one order.",
+      "If money was taken but no order was placed, message us on WhatsApp with the payment ID — we will place your order or refund you.",
     ],
   },
   {

@@ -30,8 +30,18 @@ export type Order = {
   photosLink: string;
   notes: string;
   customer: { name: string; email: string; whatsapp: string };
-  payment: { utr: string; screenshotName: string; shotHash?: string; attachments?: string[] };
+  payment: {
+    utr: string;
+    screenshotName: string;
+    shotHash?: string;
+    attachments?: string[];
+    /** paid online with Razorpay (instead of a UPI screenshot) — checked again on the server when the order is placed */
+    razorpay?: { orderId: string; paymentId: string; signature: string };
+  };
 };
+
+/** paid online through Razorpay */
+export const paidOnline = (o: Order) => !!o.payment.razorpay?.paymentId;
 
 export const emptyPerson = (): OrderPerson => ({ name: "", nameHi: "", mother: "", father: "", address: "", city: "" });
 export const emptyEvent = (name = ""): OrderEvent => ({ name, date: "", time: "", venue: "", venueAddress: "", mapsLink: "", note: "" });
@@ -181,8 +191,9 @@ export function summary(o: Order): { title: string; rows: [string, string][] }[]
         ["Name", o.customer.name || "—"],
         ["Email", o.customer.email || "—"],
         ["WhatsApp", o.customer.whatsapp || "—"],
-        ["Paid to", `${BUSINESS.upi} · ${inr(amount(o))}`],
-        ["Screenshot", o.payment.screenshotName || "—"],
+        ...(paidOnline(o)
+          ? ([["Paid online", `${inr(amount(o))} · Razorpay payment ${o.payment.razorpay!.paymentId}`]] as [string, string][])
+          : ([["Paid to", `${BUSINESS.upi} · ${inr(amount(o))}`], ["Screenshot", o.payment.screenshotName || "—"]] as [string, string][])),
         ["Other attachments", o.payment.attachments?.length ? o.payment.attachments.join(", ") : "—"],
       ],
     },
@@ -202,11 +213,11 @@ Bride's parents:
 Events (name, date, time, venue):
 Contact numbers to show:
 
-I'll pay ₹${BUSINESS.priceSite} to ${BUSINESS.upi} and share the screenshot here.`;
+Please send me the payment link.`;
 
 /** The WhatsApp message that opens after ordering */
 export const orderWhatsapp = (o: Order) =>
-  `Hi ${BUSINESS.name}!\nMy order ID is *${o.id}*.\nName: ${o.customer.name}\nDesign: ${themeById(o.theme)?.name ?? o.theme}${o.video ? " + video" : ""} · ${inr(amount(o))}\nCouple: ${o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`}\nI'm sending my order summary and payment screenshot here.`;
+  `Hi ${BUSINESS.name}!\nMy order ID is *${o.id}*.\nName: ${o.customer.name}\nDesign: ${themeById(o.theme)?.name ?? o.theme}${o.video ? " + video" : ""} · ${inr(amount(o))}\nCouple: ${o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`}\n${paidOnline(o) ? `Paid online · payment ID ${o.payment.razorpay!.paymentId}` : "I'm sending my order summary and payment screenshot here."}`;
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -300,9 +311,9 @@ ${section("Family & contacts", get("Family & contacts"))}
 ${section("Style", get("Style"))}
 ${section("Customer", [["Name", o.customer.name], ["WhatsApp", o.customer.whatsapp], ["Email", o.customer.email]])}
 <section class="blk"><h2><i></i>Payment<i></i></h2><div class="pay">${screenshot ? `<div class="frame"><img src="${screenshot}"></div>` : ""}<div class="info">
-<p class="k">Paid by UPI to</p><p class="big">${esc(inr(amount(o)))}</p><p>${esc(BUSINESS.upi)} · ${esc(BUSINESS.upiName)}</p>
+${paidOnline(o) ? `<p class="k">Paid online</p><p class="big">${esc(inr(amount(o)))}</p><p>Razorpay · payment ID ${esc(o.payment.razorpay!.paymentId)}</p>` : `<p class="k">Paid by UPI to</p><p class="big">${esc(inr(amount(o)))}</p><p>${esc(BUSINESS.upi)} · ${esc(BUSINESS.upiName)}</p>`}
 <div class="steps" style="margin-top:22px"><p class="k" style="margin-bottom:4px">What happens next</p>
-<p>${dot(1)}We verify your payment and confirm on WhatsApp within 24 hours.</p>
+<p>${dot(1)}${paidOnline(o) ? "Your payment is received — we confirm your order on WhatsApp within 24 hours." : "We verify your payment and confirm on WhatsApp within 24 hours."}</p>
 <p>${dot(2)}We design your invitation and send a private preview.</p>
 <p>${dot(3)}Your final link${o.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.</p></div></div></div></section>
 ${pics ? `<section class="blk keep"><h2><i></i>Your attachments<i></i></h2></section><div class="grid">${pics}</div>` : ""}

@@ -3,7 +3,7 @@
  * payment screenshot and attachments, and blind-copied to Softmond.
  * Plain tables and inline styles, so they look right in Gmail, Outlook and phone mail apps.
  */
-import { slugFor, summary, type Order } from "./order";
+import { paidOnline, slugFor, summary, type Order } from "./order";
 import { BUSINESS, SITE_URL } from "./site";
 
 /** the site's Midnight, Gold & Blush */
@@ -64,7 +64,7 @@ const button = (href: string, label: string, color = C.navy, text = C.goldLight)
 export function customerMail(o: Order) {
   const subject = `Your Softmond Weddings order ${o.id} · ${coupleOf(o)}`;
   const steps = [
-    "We check your payment and confirm on WhatsApp within 24 hours.",
+    paidOnline(o) ? "Your payment is received — we confirm your order on WhatsApp within 24 hours." : "We check your payment and confirm on WhatsApp within 24 hours.",
     "We design your invitation and send you a private preview.",
     `Your final link${o.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days. Small corrections are free.`,
   ];
@@ -72,7 +72,7 @@ export function customerMail(o: Order) {
   <div style="font-size:34px;font-style:italic;color:${C.navy};">Thank you!</div>
   <p style="margin:10px 0 0;font-size:17px;line-height:1.6;">Namaste ${esc(o.customer.name)},<br>we have received your order for <b>${esc(coupleOf(o))}</b>.</p>
   <div style="display:inline-block;margin-top:14px;padding:10px 18px;border:1px dashed ${C.gold};border-radius:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:1px;">ORDER ID&nbsp; <b style="font-size:16px;color:${C.navy};">${esc(o.id)}</b></div>
-  <p style="margin:12px 0 0;font-size:15px;color:${C.soft};">Your order summary (PDF) is attached, with your payment screenshot.<br>Your invitation's link will be</p>
+  <p style="margin:12px 0 0;font-size:15px;color:${C.soft};">Your order summary (PDF) is attached${paidOnline(o) ? "" : ", with your payment screenshot"}.<br>Your invitation's link will be</p>
   <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:${C.ink};word-break:break-all;">wedding-invitation.softmond.com/${esc(slugFor(o))}</p>
 </td></tr>
 <tr><td style="padding:20px 28px 0;">
