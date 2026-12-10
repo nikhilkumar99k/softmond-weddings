@@ -4,7 +4,7 @@
  * Settings (.env locally; Vercel → Settings → Environment Variables in production; never in the code):
  *   RAZORPAY_KEY_ID              the key id (rzp_test_… for test mode, rzp_live_… for real payments)
  *   RAZORPAY_KEY_SECRET          its secret — stays on the server
- *   NEXT_PUBLIC_RAZORPAY_KEY_ID  the same key id, for the checkout window in the browser
+ *   (the browser gets the public key id from /api/create-order, so no NEXT_PUBLIC_ variable is needed)
  */
 import crypto from "node:crypto";
 import Razorpay from "razorpay";
