@@ -7,7 +7,7 @@ import { useState } from "react";
 import { celebrate, celebrateFrom } from "../Celebration";
 import { mainEventOf, names, navLinks } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
-import { useTheme, useWedding } from "../WeddingContext";
+import { useArt, useTheme, useWedding } from "../WeddingContext";
 import { T } from "../Lang";
 import { currentUrl, whatsappShareUrl } from "@/lib/share";
 import Art, { Corners, GoldDivider } from "../Art";
@@ -64,6 +64,7 @@ function ShowerBlessings() {
 
 export default function Footer() {
   const { art } = useTheme();
+  const pick = useArt();
   const closing = art.closing === undefined ? DEFAULT_CLOSING : art.closing;
   const w = useWedding();
   const { closingMessage, closingMessageHi, contacts } = w;
@@ -75,7 +76,7 @@ export default function Footer() {
       <div className="texture-jaali ornate-top relative isolate overflow-hidden px-4 pb-10 pt-14 text-center sm:pt-16">
         <Corners name={art.corner} className="w-24 sm:w-36" />
         <Reveal className="relative mx-auto max-w-4xl">
-          <Art name="hero_welcome_arch_gate" sizes="(min-width: 768px) 900px, 100vw" className="deco mx-auto h-auto w-full" />
+          <Art name={pick("hero_welcome_arch_gate")} sizes="(min-width: 768px) 900px, 100vw" className="deco mx-auto h-auto w-full" />
           <div className="mx-auto mt-6 max-w-xl sm:absolute sm:inset-x-[24%] sm:bottom-[8%] sm:top-[30%] sm:mt-0 sm:flex sm:flex-col sm:items-center sm:justify-center">
             <p className="text-maroon">
               <T en={<span className="font-script text-4xl sm:text-[clamp(1.8rem,3.6vw,2.5rem)]">A Heartfelt Invitation</span>} hi={<span className="font-deva text-2xl sm:text-3xl">॥ सादर आमंत्रण ॥</span>} />
@@ -102,7 +103,7 @@ export default function Footer() {
         <Corners name={art.corner} bottom className="w-24 sm:w-36 lg:w-44" />
 
         <Reveal className="mx-auto max-w-2xl px-4">
-          <Art name="gold_mandala_monogram_crest" sizes="140px" className="deco mx-auto h-24 w-24 sm:h-28 sm:w-28" />
+          <Art name={pick("gold_mandala_monogram_crest")} sizes="140px" className="deco mx-auto h-24 w-24 sm:h-28 sm:w-28" />
           <p className="mt-2 whitespace-nowrap font-script text-[clamp(2.6rem,12vw,4.5rem)] text-maroon">
             <T en={a.en} hi={a.hi} /> <span className="text-gold-deep">&amp;</span>{" "}
             <T en={b.en} hi={b.hi} />

@@ -110,20 +110,20 @@ export default function Home() {
           <p className="mt-3 text-center font-display text-[0.68rem] uppercase tracking-[0.22em] text-maroon">Tap any to open it live</p>
         </section>
 
-        {/* ---------- for every ceremony ---------- */}
-        <section className="px-4 py-14 sm:px-6 sm:py-24">
-          <div className="mx-auto max-w-6xl">
-            <Heading eyebrow="For every ceremony" before="Made for" accent="your traditions" />
-            <CeremonyTiles />
-          </div>
-        </section>
-
         {/* ---------- the collection ---------- */}
         <section id="themes" className="scroll-mt-20 px-4 py-14 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-6xl">
             <Heading eyebrow="The collection" before="Choose your" accent="design" />
             <p className="mx-auto mt-4 max-w-2xl text-center font-serif text-lg text-ink-soft">Pick a colour, then open the live demo.</p>
             <Gallery />
+          </div>
+        </section>
+
+        {/* ---------- for every ceremony ---------- */}
+        <section className="px-4 py-14 sm:px-6 sm:py-24">
+          <div className="mx-auto max-w-6xl">
+            <Heading eyebrow="For every ceremony" before="Made for" accent="your traditions" />
+            <CeremonyTiles />
           </div>
         </section>
 

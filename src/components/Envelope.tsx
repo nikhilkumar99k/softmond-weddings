@@ -11,9 +11,11 @@ import Art, { GoldDivider, type ArtName } from "./Art";
 import { LangToggle, T } from "./Lang";
 import { celebrate } from "./Celebration";
 import { Mandala } from "./Ornaments";
+import CurtainOpening from "./CurtainOpening";
+import SpotlightOpening from "./stage/SpotlightOpening";
 
 /**
- * Opening experience: the royal palace gate.
+ * Opening experience: the royal palace gate (velvet curtains for Rose Velvet: CurtainOpening.tsx).
  * The two carved doors swing open (transform/opacity only → smooth on phones), we glide
  * through the doorway towards the couple's names, then the overlay fades into the site.
  * Door geometry (as % of the 672×900 gate art): doorway x 20.09%–79.91%, y 25%–94.56%.
@@ -101,9 +103,10 @@ export default function Envelope() {
     start(); // if the browser blocks sound (doors opened by the timer), it starts on the guest's first tap
     setStage("opening");
     window.scrollTo({ top: 0 });
-    // as the doors part (or the card lifts), flowers shower down to welcome the guest — the minimal theme stays quiet
-    if (style !== "minimal") setTimeout(() => celebrate({ mode: "shower" }), style === "gate" ? 700 : 350);
-    setTimeout(() => setStage("done"), style === "gate" ? 3200 : style === "card" ? 1500 : 1700);
+    // as the doors part (or the curtains, or the card lifts), flowers shower down to welcome the guest — the minimal theme stays quiet
+    // (the modern spotlight opening stays quiet too: its glitter and the spotlight are the welcome)
+    if (style !== "minimal" && style !== "spotlight") setTimeout(() => celebrate({ mode: "shower" }), style === "gate" ? 700 : style === "curtain" ? 900 : 350);
+    setTimeout(() => setStage("done"), style === "gate" ? 3200 : style === "curtain" ? 3300 : style === "spotlight" ? 4300 : style === "card" ? 1500 : 1700);
   };
 
   const openRef = useRef(open);
@@ -173,7 +176,7 @@ export default function Envelope() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.9, ease: "easeInOut" }}
         >
-          {style !== "minimal" && (
+          {style !== "minimal" && style !== "curtain" && style !== "spotlight" && (
             <motion.div className="absolute inset-0" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: 0.8, delay: opening ? (style === "gate" ? 0.9 : 0.2) : 0 }}>
               <Art name={art.corner} priority sizes="260px" className="absolute left-0 top-0 h-auto w-28 sm:w-44 lg:w-56" />
               <Art name={art.corner} priority sizes="260px" className="absolute right-0 top-0 h-auto w-28 -scale-x-100 sm:w-44 lg:w-56" />
@@ -187,7 +190,7 @@ export default function Envelope() {
           )}
 
           {/* language switch, available from the very first screen */}
-          <div className="absolute right-3 top-3 z-20 sm:right-6 sm:top-5">
+          <div className="absolute right-3 top-3 z-30 sm:right-6 sm:top-5">
             <LangToggle />
           </div>
 
@@ -195,7 +198,7 @@ export default function Envelope() {
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
-            style={{ background: style === "minimal" ? "none" : "radial-gradient(38% 48% at 50% 50%, rgb(var(--c-gold) / 0.45), rgb(var(--c-gold) / 0.12) 60%, transparent 80%)" }}
+            style={{ background: style === "minimal" || style === "curtain" || style === "spotlight" ? "none" : "radial-gradient(38% 48% at 50% 50%, rgb(var(--c-gold) / 0.45), rgb(var(--c-gold) / 0.12) 60%, transparent 80%)" }}
           />
           <div className="relative flex h-full flex-col items-center justify-center px-4 py-6">
             <AnimatePresence mode="wait">
@@ -215,6 +218,14 @@ export default function Envelope() {
                   <p className="mt-4 font-script text-4xl text-maroon">
                     <T en={`${first.en} & ${second.en}`} hi={`${first.hi} & ${second.hi}`} />
                   </p>
+                </motion.div>
+              ) : style === "spotlight" ? (
+                <motion.div key={`spotlight-${round}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
+                  <SpotlightOpening opening={opening} onOpen={open} />
+                </motion.div>
+              ) : style === "curtain" ? (
+                <motion.div key={`curtain-${round}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
+                  <CurtainOpening opening={opening} onOpen={open} />
                 </motion.div>
               ) : style === "gate" ? (
                 <motion.div

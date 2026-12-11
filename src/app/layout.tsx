@@ -28,7 +28,7 @@ const deva = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Softmond Weddings · Digital Wedding Invitations",
-  description: `20 hand-painted wedding invitation websites for Hindu, Nikah, Punjabi, Christian and South Indian weddings — one link with a grand opening, countdown, events, maps, music and English with हिंदी or ਪੰਜਾਬੀ. ${inr(BUSINESS.priceSite)}, delivered in ${BUSINESS.deliveryDays} days.`,
+  description: `22 hand-painted wedding invitation websites for Hindu, Nikah, Punjabi, Christian and South Indian weddings — one link with a grand opening, countdown, events, maps, music and English with हिंदी or ਪੰਜਾਬੀ. ${inr(BUSINESS.priceSite)}, delivered in ${BUSINESS.deliveryDays} days.`,
   // the link preview (WhatsApp, iMessage, Instagram…): the brand's first page — public/site/og.jpg, kept under 300 KB for WhatsApp
   openGraph: {
     title: "Softmond Weddings · Digital Wedding Invitations",

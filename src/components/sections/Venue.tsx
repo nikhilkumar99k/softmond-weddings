@@ -6,7 +6,7 @@ import { useState } from "react";
 import { mainEventOf, mapsDirectionsUrl, mapsEmbedUrl, mapsSearchUrl, shortDate, shortDateHi, venueOf } from "@/lib/format";
 import type { Wedding, WeddingEvent } from "@/lib/types";
 import Art, { Corners, type ArtName } from "../Art";
-import { useWedding } from "../WeddingContext";
+import { useArt, useWedding } from "../WeddingContext";
 import { T } from "../Lang";
 import { Reveal, SectionHeading } from "../ui";
 
@@ -33,6 +33,7 @@ function venueTabs(w: Wedding) {
 }
 
 export default function Venue() {
+  const pick = useArt();
   const w = useWedding();
   const tabs = venueTabs(w);
   const [[active, dir], setState] = useState<[string, number]>([tabs[0].id, 0]);
@@ -57,9 +58,9 @@ export default function Venue() {
 
   return (
     <section id="venue" aria-label="Venues and directions" className="texture-buti ornate-top relative isolate overflow-hidden bg-ivory-deep/70 pb-12 pt-24 sm:pb-16 sm:pt-28">
-      <Corners name="corner_gold_filigree_bracket" className="w-20 opacity-90 sm:w-28 lg:w-32" />
-      <Art name="floral_gate_pillar_column" sizes="140px" className="deco absolute left-3 top-1/2 -z-10 hidden h-[60%] w-auto -translate-y-1/3 2xl:block" />
-      <Art name="floral_gate_pillar_column" sizes="140px" className="deco absolute right-3 top-1/2 -z-10 hidden h-[60%] w-auto -translate-y-1/3 -scale-x-100 2xl:block" />
+      <Corners name={pick("corner_gold_filigree_bracket")} className="w-20 opacity-90 sm:w-28 lg:w-32" />
+      <Art name={pick("floral_gate_pillar_column")} sizes="140px" className="deco absolute left-3 top-1/2 -z-10 hidden h-[60%] w-auto -translate-y-1/3 2xl:block" />
+      <Art name={pick("floral_gate_pillar_column")} sizes="140px" className="deco absolute right-3 top-1/2 -z-10 hidden h-[60%] w-auto -translate-y-1/3 -scale-x-100 2xl:block" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           eyebrow={<T en="Venue & Location" hi="स्थान एवं पता" />}

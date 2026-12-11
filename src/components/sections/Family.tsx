@@ -4,7 +4,7 @@ import { flowersOf } from "@/lib/themes";
 import { Home } from "lucide-react";
 import { splitPair } from "@/lib/format";
 import type { Person, Wedding } from "@/lib/types";
-import { useTheme, useWedding } from "../WeddingContext";
+import { useArt, useTheme, useWedding } from "../WeddingContext";
 import Art, { Corners, GoldDivider, type ArtName } from "../Art";
 import { Bloom, Reveal, SectionHeading } from "../ui";
 import { T } from "../Lang";
@@ -132,6 +132,7 @@ function HostName({ full, hi = false }: { full: string; hi?: boolean }) {
 function Hosts({ hosts }: { hosts: NonNullable<Wedding["family"]["hosts"]> }) {
   const [mother, father] = splitPair(hosts.names);
   const [motherHi, fatherHi] = splitPair(hosts.namesHi || hosts.names);
+  const pick = useArt();
   const line = "h-px w-12 bg-gradient-to-r from-transparent to-gold sm:w-20";
   return (
     <Reveal className="relative mx-auto mt-20 max-w-xl text-center">
@@ -146,7 +147,7 @@ function Hosts({ hosts }: { hosts: NonNullable<Wedding["family"]["hosts"]> }) {
       </p>
       {/* "Lovingly Invited by" on its ribbon scroll, as printed on the card */}
       <div className="deco relative mx-auto mb-4 max-w-md [container-type:inline-size]">
-        <Art name="floral_ribbon_scroll_banner" sizes="(min-width: 640px) 448px, 90vw" className="h-auto w-full" />
+        <Art name={pick("floral_ribbon_scroll_banner")} sizes="(min-width: 640px) 448px, 90vw" className="h-auto w-full" />
         {/* the ribbon's middle is see-through: a soft cream band keeps the words readable on every colour */}
         <div aria-hidden="true" className="absolute inset-x-[20%] top-[24%] bottom-[40%] rounded-[40%] bg-[rgb(var(--c-on-art-fill)/0.94)] blur-[3px]" />
         <div className="absolute inset-x-[22%] top-[22%] bottom-[38%] flex items-center justify-center text-center">
@@ -186,6 +187,7 @@ function Hosts({ hosts }: { hosts: NonNullable<Wedding["family"]["hosts"]> }) {
 export default function Family() {
   const { family, couple } = useWedding();
   const { art } = useTheme();
+  const pick = useArt();
   const variant = art.layout.family;
   // each theme dresses the couple in its own tradition (North Indian, South Indian, Nikah…)
   const fig = art.figures ?? { bride: "indian_wedding_bride_dulhan", groom: "indian_wedding_groom_dulha" };
@@ -194,7 +196,7 @@ export default function Family() {
   const groom = <PersonCard side="Groom" p={family.groom} figure={fig.groom} symbol="groom_symbol_safa_kalgi" variant={variant} noSymbol={noSymbols} />;
   return (
     <section id="family" aria-label="Families" className="texture-buti ornate-top relative isolate overflow-hidden pb-24 pt-36 sm:pb-32 sm:pt-44 lg:pt-36">
-      <Corners name="corner_vine_hanging_lantern" swap className="w-20 sm:w-28 lg:w-36" />
+      <Corners name={pick("corner_vine_hanging_lantern")} swap className="w-20 sm:w-28 lg:w-36" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
@@ -210,7 +212,7 @@ export default function Family() {
           ) : (
             <Bloom className={`flex items-center justify-center self-stretch ${variant === "figures" ? "md:pt-12" : ""}`}>
               <span className="relative flex h-28 w-28 items-center justify-center">
-                <Art name="gold_mandala_monogram_crest" sizes="120px" className={`absolute inset-0 h-full w-full animate-[spinSlow_40s_linear_infinite] ${variant === "medallions" ? "opacity-60" : ""}`} />
+                <Art name={pick("gold_mandala_monogram_crest")} sizes="120px" className={`absolute inset-0 h-full w-full animate-[spinSlow_40s_linear_infinite] ${variant === "medallions" ? "opacity-60" : ""}`} />
                 <span className="relative font-script text-5xl text-maroon">&amp;</span>
               </span>
             </Bloom>

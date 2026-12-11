@@ -54,6 +54,61 @@ export const demoInputs: Record<ThemeId, WeddingInput> = {
     ],
   },
 
+  "rose-velvet": {
+    slug: "demo/rose-velvet",
+    theme: "rose-velvet",
+    first: "groom",
+    groom: { name: "Vivaan", nameHi: "विवान", parents: "Smt. Archana & Shri Rajendra Singhania", parentsHi: "श्रीमती अर्चना एवं श्री राजेन्द्र सिंघानिया", address: "Fateh Sagar Road, Udaipur (Rajasthan)", addressHi: "फ़तेह सागर रोड, उदयपुर (राजस्थान)", city: "Udaipur" },
+    bride: { name: "Saanvi", nameHi: "सान्वी", parents: "Smt. Nandini & Shri Alok Maheshwari", parentsHi: "श्रीमती नंदिनी एवं श्री आलोक माहेश्वरी", address: "Shastri Nagar, Jodhpur (Rajasthan)", addressHi: "शास्त्री नगर, जोधपुर (राजस्थान)", city: "Jodhpur" },
+    city: "Udaipur",
+    cityHi: "उदयपुर",
+    tagline: "Two Hearts, One Red Rose Promise",
+    taglineHi: "दो दिल, एक लाल गुलाब-सा वचन",
+    grandparents: { names: "Smt. Shanti Devi & Shri Gopal Das Singhania", namesHi: "श्रीमती शांति देवी एवं श्री गोपाल दास सिंघानिया", late: false, of: "groom" },
+    hosts: { names: "Smt. Archana & Shri Rajendra Singhania", namesHi: "श्रीमती अर्चना एवं श्री राजेन्द्र सिंघानिया", phone: "9829012345" },
+    circles: circles("Kabir Singhania", "कबीर सिंघानिया", "9829054321", [["Shri Mahendra Singhania", "श्री महेन्द्र सिंघानिया"], ["Smt. Sudha Singhania", "श्रीमती सुधा सिंघानिया"]], ["Avni, Reyansh & Kiara", "अवनि, रेयांश एवं कियारा"]),
+    contacts: [
+      { name: "Kabir Singhania", nameHi: "कबीर सिंघानिया", phone: "9829054321" },
+      { name: "Shri Rajendra Singhania", nameHi: "श्री राजेन्द्र सिंघानिया", phone: "9829012345" },
+    ],
+    venues: [
+      venue("palace", "The Gulab Bagh Palace", "द गुलाब बाग पैलेस", "Gulab Bagh", "गुलाब बाग", "Udaipur, Rajasthan", "उदयपुर, राजस्थान", "hall"),
+      venue("home", "Singhania Haveli, Fateh Sagar", "सिंघानिया हवेली, फ़तेह सागर", "Singhania Haveli", "सिंघानिया हवेली", "Udaipur, Rajasthan", "उदयपुर, राजस्थान", "home"),
+    ],
+    events: [
+      { kind: "haldi-mehendi", date: "2028-02-12", start: "11:00", venue: "home" },
+      { kind: "ring-sangeet", date: "2028-02-13", start: "18:30", venue: "palace" },
+      { kind: "wedding", date: "2028-02-14", start: "19:30", venue: "palace" },
+    ],
+  },
+
+  "crimson-stage": {
+    slug: "demo/crimson-stage",
+    theme: "crimson-stage",
+    first: "groom",
+    groom: { name: "Veer", nameHi: "वीर", parents: "Smt. Radhika & Shri Sameer Oberoi", parentsHi: "श्रीमती राधिका एवं श्री समीर ओबेरॉय", address: "Juhu, Mumbai (Maharashtra)", addressHi: "जुहू, मुंबई (महाराष्ट्र)", city: "Mumbai" },
+    bride: { name: "Anaya", nameHi: "अनाया", parents: "Smt. Ritu & Shri Nikhil Bhatia", parentsHi: "श्रीमती रितु एवं श्री निखिल भाटिया", address: "Greater Kailash, New Delhi", addressHi: "ग्रेटर कैलाश, नई दिल्ली", city: "Delhi" },
+    city: "Mumbai",
+    cityHi: "मुंबई",
+    tagline: "Our Love Story, Now Showing",
+    taglineHi: "हमारी प्रेम कहानी, अब परदे पर",
+    hosts: { names: "Smt. Radhika & Shri Sameer Oberoi", namesHi: "श्रीमती राधिका एवं श्री समीर ओबेरॉय", phone: "9820098765" },
+    circles: circles("Rhea Oberoi", "रिया ओबेरॉय", "9820011223", [["Shri Vikram Oberoi", "श्री विक्रम ओबेरॉय"], ["Smt. Asha Oberoi", "श्रीमती आशा ओबेरॉय"]], ["Ivaan, Zara & Ayaan", "इवान, ज़ारा एवं अयान"]),
+    contacts: [
+      { name: "Rhea Oberoi", nameHi: "रिया ओबेरॉय", phone: "9820011223" },
+      { name: "Shri Sameer Oberoi", nameHi: "श्री समीर ओबेरॉय", phone: "9820098765" },
+    ],
+    venues: [
+      venue("ballroom", "The Grand Opera Ballroom", "द ग्रैंड ओपेरा बॉलरूम", "Opera Ballroom", "ओपेरा बॉलरूम", "Mumbai, Maharashtra", "मुंबई, महाराष्ट्र", "hall"),
+      venue("home", "Oberoi House, Juhu", "ओबेरॉय हाउस, जुहू", "Oberoi House", "ओबेरॉय हाउस", "Mumbai, Maharashtra", "मुंबई, महाराष्ट्र", "home"),
+    ],
+    events: [
+      { kind: "mehendi", date: "2028-03-17", start: "16:00", venue: "home" },
+      { kind: "sangeet", date: "2028-03-17", start: "20:00", venue: "ballroom" },
+      { kind: "wedding", date: "2028-03-18", start: "19:00", venue: "ballroom" },
+    ],
+  },
+
   "haldi-marigold": {
     slug: "demo/haldi-marigold",
     theme: "haldi-marigold",

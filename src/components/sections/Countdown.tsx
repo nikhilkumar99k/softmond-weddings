@@ -4,7 +4,7 @@ import { flowersOf } from "@/lib/themes";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { fileId, mainEventOf } from "@/lib/format";
-import { useTheme, useWedding } from "../WeddingContext";
+import { useArt, useTheme, useWedding } from "../WeddingContext";
 import { fromEvent } from "@/lib/calendar";
 import AddToCalendar from "../AddToCalendar";
 import Art, { Corners } from "../Art";
@@ -49,6 +49,7 @@ export default function Countdown() {
   const theme = useTheme();
   const { art } = theme;
   const flower = flowersOf(theme)[0];
+  const pick = useArt();
   const style = art.layout.countdown;
   const w = useWedding();
   const TARGET = new Date(w.weddingDateISO).getTime();
@@ -99,7 +100,7 @@ export default function Countdown() {
                   /* the flower gives a little pop every time its number changes */
                   <div className="absolute left-1/2 top-0 z-10 w-7 -translate-x-1/2 sm:w-11">
                     <motion.div key={ready ? p.value : "x"} initial={{ scale: 0.7, rotate: -18 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 380, damping: 12 }}>
-                      <Art name={style === "circles" ? flower : "single_pink_rose_drop_asset"} sizes="48px" className="h-auto w-full drop-shadow-sm" />
+                      <Art name={style === "circles" ? flower : pick("single_pink_rose_drop_asset")} sizes="48px" className="h-auto w-full drop-shadow-sm" />
                     </motion.div>
                   </div>
                 )}

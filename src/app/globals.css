@@ -381,3 +381,236 @@ section[id] {
 [data-form-root] :is(input, textarea, select) {
   scroll-margin: 6rem 0 9rem;
 }
+
+/* ---------- sparkles: gold & white glints (Sparkles.tsx) ---------- */
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1) rotate(45deg); }
+  60% { opacity: 0.85; transform: scale(0.85) rotate(60deg); }
+}
+.sparkle {
+  animation: sparkle 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(255, 228, 170, 0.85));
+  will-change: transform, opacity;
+}
+.ambient-glitter .sparkle { filter: drop-shadow(0 0 3px rgba(255, 228, 170, 0.6)); }
+.ambient-glitter { opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) {
+  .sparkle { display: none; }
+}
+
+/* ---------- Rose Velvet: the opening curtains (CurtainOpening.tsx) ---------- */
+.velvet-drape {
+  background-color: #4a0611;
+  background-image:
+    /* light from above, shadow pooling at the floor */
+    linear-gradient(180deg, rgba(255, 190, 200, 0.1) 0%, transparent 16%, transparent 68%, rgba(0, 0, 0, 0.5) 100%),
+    /* uneven secondary folds */
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 2.5%, transparent 2.5% 6%, rgba(255, 130, 150, 0.07) 6% 7%, transparent 7% 13.5%),
+    /* the main velvet folds: oxblood valleys, crimson crests */
+    repeating-linear-gradient(90deg, #1c0207 0%, #44050f 1.8%, #7a0d1f 3.5%, #a01a2f 4.4%, #760c1d 5.4%, #3a040c 7.2%, #1c0207 8.6%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+}
+.velvet-sheen {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 210, 215, 0.1) 45%, rgba(255, 230, 235, 0.16) 50%, rgba(255, 210, 215, 0.1) 55%, transparent 70%);
+  background-size: 250% 100%;
+  animation: velvet-sheen 7s ease-in-out infinite;
+}
+@keyframes velvet-sheen {
+  0% { background-position: 120% 0; }
+  60%, 100% { background-position: -20% 0; }
+}
+/* gold braid and fringe along the hem */
+.velvet-fringe {
+  height: 30px;
+  border-top: 3px solid #d8b56e;
+  box-shadow: 0 -1px 0 #7a5a26;
+  background: repeating-linear-gradient(90deg, #f1d79a 0 1.5px, #a07a3a 1.5px 3px, transparent 3px 5px);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+.tassel {
+  background:
+    repeating-linear-gradient(90deg, #f3e2b3 0 1px, #b8925a 1px 2px, #8c6a32 2px 3px),
+    #b8925a;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, rgba(0, 0, 0, 0.4));
+  mask-image: linear-gradient(180deg, #000 70%, rgba(0, 0, 0, 0.4));
+  transform-origin: top center;
+  animation: sway 5s ease-in-out infinite;
+}
+.curtain-cta {
+  color: #3a0610;
+  background: linear-gradient(100deg, #b8925a, #f3e2b3 45%, #d8b56e 60%, #9c7a3c);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.curtain-cta:hover { filter: brightness(1.06); transform: translateY(-2px); }
+
+/* ---------- Rose Velvet skin: deep red velvet pages, glowing card edges, a scatter of gold dust ---------- */
+[data-skin="velvet"].theme-root {
+  background-image:
+    radial-gradient(900px 520px at 50% -6%, rgb(var(--c-wash) / 0.55), transparent 70%),
+    radial-gradient(600px 600px at 0% 60%, rgb(var(--c-wash) / 0.22), transparent 70%),
+    radial-gradient(600px 600px at 100% 85%, rgb(var(--c-wash) / 0.22), transparent 70%),
+    var(--grain);
+}
+[data-skin="velvet"] .texture-buti,
+[data-skin="velvet"] .texture-jaali {
+  background-image:
+    radial-gradient(rgb(var(--c-gold-light) / 0.32) 0.8px, transparent 1.4px),
+    radial-gradient(rgb(var(--c-maroon) / 0.2) 0.8px, transparent 1.4px),
+    var(--grain);
+  background-size: 46px 46px, 31px 31px, 180px 180px;
+  background-position: 0 0, 15px 19px, 0 0;
+}
+[data-skin="velvet"] .ornate-card {
+  border-radius: 1.5rem;
+  border-color: rgb(var(--c-gold) / 0.5);
+  background-image: radial-gradient(120% 80% at 50% 0%, rgb(var(--c-ivory-deep)), rgb(var(--c-ivory)) 70%), var(--grain);
+  box-shadow: 0 0 0 1px rgb(var(--c-maroon) / 0.12), 0 24px 50px -28px rgba(0, 0, 0, 0.6), 0 0 40px -18px rgb(var(--c-wash) / 0.7);
+}
+[data-skin="velvet"] .ornate-card::before { border-color: rgb(var(--c-maroon) / 0.22); border-radius: 1.15rem; }
+[data-skin="velvet"] .btn-primary {
+  border: 1px solid rgb(var(--c-gold) / 0.6);
+}
+/* the glow behind the hero's crest: crimson, not gold */
+[data-skin="velvet"] #home > .deco:first-child {
+  background: radial-gradient(42% 55% at 50% 52%, rgb(var(--c-wash) / 0.6), rgb(var(--c-wash) / 0.16) 55%, transparent 75%) !important;
+}
+
+/* ---------- Crimson Stage: modern, cinematic, rich red & white (src/components/stage) ---------- */
+[data-skin="stage"].theme-root {
+  background-color: rgb(var(--c-paper));
+  background-image:
+    radial-gradient(1000px 700px at 50% 0%, rgb(var(--c-wash) / 0.55), transparent 70%),
+    radial-gradient(800px 800px at 50% 100%, rgb(var(--c-wash) / 0.35), transparent 70%);
+}
+[data-skin="stage"] ::selection { background: rgb(var(--c-ink)); color: rgb(var(--c-paper)); }
+/* small spaced capitals, the voice of the whole design */
+.stage-caps {
+  font-family: var(--font-display), var(--font-deva), serif;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgb(var(--c-ink-soft));
+}
+html[lang="hi"] .stage-caps { font-size: 0.85rem; }
+.stage-glow { text-shadow: 0 0 28px rgba(255, 210, 200, 0.35), 0 2px 10px rgba(0, 0, 0, 0.35); }
+.stage-section {
+  position: relative;
+  padding: 6rem 1rem;
+  border-top: 1px solid rgb(var(--c-ink) / 0.08);
+}
+@media (min-width: 640px) { .stage-section { padding: 8rem 1.5rem; } }
+.stage-glass {
+  border-radius: 1.75rem;
+  border: 1px solid rgb(var(--c-ink) / 0.14);
+  background: linear-gradient(160deg, rgb(var(--c-ink) / 0.08), rgb(var(--c-ink) / 0.02) 60%);
+  box-shadow: inset 0 1px 0 rgb(var(--c-ink) / 0.12), 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+}
+.stage-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--c-ink) / 0.45);
+  padding: 0.6rem 1.1rem;
+  font-family: var(--font-display), var(--font-deva), serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(var(--c-ink));
+  transition: background 0.3s, color 0.3s, transform 0.3s;
+}
+.stage-btn:hover { background: rgb(var(--c-ink) / 0.1); transform: translateY(-1px); }
+.stage-btn:focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: 2px; }
+.stage-btn-solid { background: rgb(var(--c-ink)); color: rgb(var(--c-paper)); border-color: rgb(var(--c-ink)); }
+.stage-btn-solid:hover { background: rgb(var(--c-maroon-deep)); color: rgb(var(--c-paper)); }
+.stage-tab {
+  border-radius: 999px;
+  border: 1px solid rgb(var(--c-ink) / 0.25);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-display), var(--font-deva), serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(var(--c-ink-soft));
+}
+.stage-tab.is-on { background: rgb(var(--c-ink)); color: rgb(var(--c-paper)); border-color: rgb(var(--c-ink)); }
+/* the map, tinted to sit in the red */
+.stage-map { filter: grayscale(0.4) sepia(0.25) hue-rotate(-20deg) saturate(1.3) brightness(0.95); }
+/* the calendar button from the classic design, in the stage's style */
+[data-skin="stage"] .btn-outline,
+[data-skin="stage"] .btn-primary {
+  background: transparent;
+  border: 1px solid rgb(var(--c-ink) / 0.45);
+  color: rgb(var(--c-ink));
+  box-shadow: none;
+}
+[data-skin="stage"] .btn-outline:hover,
+[data-skin="stage"] .btn-primary:hover { background: rgb(var(--c-ink) / 0.1); }
+
+/* the stage: a dark red room, a spotlight from above, a pool of light on the floor */
+.stage-bg {
+  background: radial-gradient(90% 70% at 50% 8%, rgb(var(--c-wash)) 0%, rgb(var(--c-paper)) 72%);
+}
+.stage-beam {
+  background: linear-gradient(180deg, rgba(255, 232, 224, 0.3), rgba(255, 220, 210, 0.1) 55%, rgba(255, 220, 210, 0) 100%);
+  clip-path: polygon(43% 0, 57% 0, 88% 100%, 12% 100%);
+  -webkit-mask-image: radial-gradient(70% 100% at 50% 0%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(70% 100% at 50% 0%, #000 40%, transparent 100%);
+  animation: stage-beam 7s ease-in-out infinite;
+}
+@keyframes stage-beam {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+}
+.stage-pool {
+  background: radial-gradient(closest-side, rgba(255, 226, 216, 0.32), rgba(255, 200, 190, 0.08) 60%, transparent);
+}
+/* the satin curtains of the opening: broad soft folds, a satin sheen */
+.satin {
+  background-color: #6e0d0d;
+  background-image:
+    linear-gradient(180deg, rgba(255, 210, 200, 0.08), transparent 20%, transparent 70%, rgba(0, 0, 0, 0.5)),
+    repeating-linear-gradient(90deg, #2b0404 0%, #5a0a0a 3%, #8e1515 6.2%, #c22b25 7.4%, #8a1313 8.8%, #4c0707 11.6%, #2b0404 14%);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.5);
+}
+.satin-sheen {
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 220, 214, 0.12) 46%, rgba(255, 236, 230, 0.2) 50%, rgba(255, 220, 214, 0.12) 54%, transparent 68%);
+  background-size: 260% 100%;
+  animation: velvet-sheen 6s ease-in-out infinite;
+}
+/* the glitter field (Glitter.tsx): two layers trade places, a soft light sweeps across */
+.glitter canvas { will-change: opacity; }
+.glitter-a { animation: glitter-twinkle 2.6s ease-in-out infinite alternate; }
+.glitter-b { animation: glitter-twinkle 2.6s ease-in-out -1.3s infinite alternate-reverse; }
+@keyframes glitter-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.25; }
+}
+.glitter-sweep {
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 190, 180, 0.16) 48%, rgba(255, 230, 222, 0.24) 50%, rgba(255, 190, 180, 0.16) 52%, transparent 65%);
+  background-size: 300% 100%;
+  mix-blend-mode: screen;
+  animation: glitter-sweep 5s ease-in-out infinite;
+}
+@keyframes glitter-sweep {
+  0% { background-position: 110% 0; }
+  70%, 100% { background-position: -10% 0; }
+}
+/* a soft ring that breathes around the monogram seal */
+.stage-ring {
+  border: 1px solid rgb(var(--c-ink) / 0.5);
+  animation: stage-ring 2.4s ease-out infinite;
+}
+@keyframes stage-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitter-a, .glitter-b, .glitter-sweep, .stage-ring, .stage-beam, .satin-sheen { animation: none; }
+}
+[data-skin="stage"] .texture-jaali,
+[data-skin="stage"] .texture-buti { background-image: none; background-color: rgb(var(--c-paper)); }

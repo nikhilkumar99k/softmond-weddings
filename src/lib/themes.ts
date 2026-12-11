@@ -31,17 +31,23 @@ export type ThemeArt = {
   flowers?: ArtName[];
   /** three pieces in the footer's closing band (default: shagun thali, kalash, mithai); null = none */
   closing?: [ArtName, ArtName, ArtName] | null;
+  /** the single falling petal that leads the petals and the flower shower (default: the pink rose petal) */
+  petal?: ArtName;
+  /** the theme's own versions of artwork that every design shares (e.g. the footer's welcome arch) */
+  swap?: Partial<Record<ArtName, ArtName>>;
   /** the three story-card pictures */
   pillars?: [ArtName, ArtName, ArtName];
   /** how each part is presented — this is what makes the themes feel different, not only look different */
   layout: {
-    /** palace doors · an invitation card that lifts away · an envelope sealed with wax */
-    opening: "gate" | "card" | "minimal";
+    /** palace doors · velvet curtains that part · glitter, then satin curtains on a spotlight · an invitation card that lifts away · an envelope sealed with wax */
+    opening: "gate" | "curtain" | "spotlight" | "card" | "minimal";
+    /** the page itself: the classic sections (default) or the modern full-screen "stage" chapters (Crimson Stage) */
+    page?: "classic" | "stage";
     countdown: "arches" | "circles" | "panels" | "minimal";
     events: "cards" | "timeline" | "tiles" | "list";
     family: "figures" | "medallions" | "names";
     /** overall finish: card shapes, textures, ornaments (see globals.css [data-skin]) */
-    skin: "royal" | "festive" | "temple" | "minimal" | "regal" | "garden" | "crimson" | "kasavu" | "mughal" | "midnight" | "postcard";
+    skin: "royal" | "festive" | "temple" | "minimal" | "regal" | "garden" | "crimson" | "kasavu" | "mughal" | "midnight" | "postcard" | "velvet" | "stage";
   };
 };
 
@@ -95,7 +101,7 @@ export const WEDDING_SONG = "/audio/wedding-song.mp3";
 export const KUDMAYI = "/audio/kudmayi.mp3";
 const KUDMAYI_THEMES = ["varmala", "kaleera", "phulkari", "haldi-marigold"];
 export const songFor = (t: Theme) =>
-  t.tags.some((g) => g === "Muslim" || g === "Nikah" || g === "Christian" || g === "Modern") ? undefined : KUDMAYI_THEMES.includes(t.id) ? KUDMAYI : WEDDING_SONG;
+  t.tags.some((g) => g === "Muslim" || g === "Nikah" || g === "Christian") || (t.tags.includes("Modern") && !t.tags.includes("Hindu")) ? undefined : KUDMAYI_THEMES.includes(t.id) ? KUDMAYI : WEDDING_SONG;
 
 export const themes: Theme[] = [
   {
@@ -114,6 +120,20 @@ export const themes: Theme[] = [
     ],
   },
   {
+    id: "crimson-stage",
+    name: "Crimson Stage",
+    tagline: "Modern and cinematic — red glitter, satin curtains and your names in the spotlight.",
+    tier: "Signature",
+    tags: ["Hindu", "Modern", "Dark"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_red_rose_gold_frame", flowers: ["single_red_rose_drop", "single_red_rose_bud"], petal: "red_rose_petal", closing: null, layout: { opening: "spotlight", page: "stage", countdown: "minimal", events: "list", family: "names", skin: "stage" } },
+    colors: [
+      { id: "rich-red", name: "Rich Red", dark: true, palette: { primaryLight: "255 248 245", primary: "255 241 236", primaryDeep: "240 214 208", accentLight: "255 225 218", accent: "240 190 182", accentDeep: "214 150 142", ivory: "110 13 13", ivoryDeep: "88 10 10", champagne: "96 12 12", sand: "80 10 10", paper: "43 4 4", wash: "110 13 13", ink: "255 241 236", inkSoft: "226 184 178", onArt: "110 13 13", onArtFill: "255 241 236" } },
+      { id: "midnight-red", name: "Midnight Red", dark: true, palette: { primaryLight: "255 248 245", primary: "255 241 236", primaryDeep: "240 214 208", accentLight: "255 225 218", accent: "232 178 170", accentDeep: "204 138 130", ivory: "78 7 9", ivoryDeep: "62 5 7", champagne: "70 6 8", sand: "58 5 6", paper: "22 2 3", wash: "82 8 10", ink: "255 241 236", inkSoft: "218 172 168", onArt: "82 8 10", onArtFill: "255 241 236" } },
+      { id: "scarlet", name: "Scarlet", dark: true, palette: { primaryLight: "255 248 245", primary: "255 243 238", primaryDeep: "244 218 212", accentLight: "255 228 222", accent: "246 196 188", accentDeep: "220 158 150", ivory: "150 18 20", ivoryDeep: "124 14 16", champagne: "136 16 18", sand: "112 12 14", paper: "64 6 6", wash: "156 20 22", ink: "255 243 238", inkSoft: "240 198 192", onArt: "140 16 18", onArtFill: "255 243 238" } },
+    ],
+  },
+  {
     id: "varmala",
     name: "Varmala",
     tagline: "A classic North Indian wedding — crimson, gold and the varmala moment.",
@@ -125,6 +145,20 @@ export const themes: Theme[] = [
       { id: "crimson", name: "Crimson", dark: false, palette: { primaryLight: "184 42 60", primary: "158 27 46", primaryDeep: "110 15 30", accentLight: "232 200 120", accent: "201 154 58", accentDeep: "154 112 32", ivory: "255 248 236", ivoryDeep: "249 230 196", champagne: "246 221 176", sand: "238 219 184", paper: "252 239 216", wash: "242 196 122", ink: "62 26 20", inkSoft: "112 72 58", onArt: "158 27 46", onArtFill: "255 248 236" } },
       { id: "rani", name: "Rani & Gold", dark: false, palette: { primaryLight: "194 59 106", primary: "163 40 87", primaryDeep: "117 24 60", accentLight: "236 203 130", accent: "204 158 72", accentDeep: "156 114 40", ivory: "255 248 240", ivoryDeep: "248 228 214", champagne: "244 220 203", sand: "236 217 204", paper: "251 239 228", wash: "238 201 168", ink: "62 28 38", inkSoft: "116 76 86", onArt: "163 40 87", onArtFill: "255 248 240" } },
       { id: "crimson-night", name: "Crimson Night", dark: true, palette: { primaryLight: "242 213 154", primary: "232 196 126", primaryDeep: "203 164 92", accentLight: "236 207 150", accent: "205 167 92", accentDeep: "168 132 62", ivory: "60 12 22", ivoryDeep: "74 18 32", champagne: "88 24 38", sand: "74 18 32", paper: "43 7 16", wash: "138 30 46", ink: "247 231 206", inkSoft: "218 194 162", onArt: "158 27 46", onArtFill: "255 248 236" } },
+    ],
+  },
+  {
+    id: "rose-velvet",
+    name: "Rose Velvet",
+    tagline: "Red velvet curtains part on a world of deep red roses, gold and sparkle.",
+    tier: "Signature",
+    tags: ["Hindu", "Royal", "Dark"],
+    placeholder: false,
+    art: { frame: { kind: "inside", art: "red_rose_crest_plaque", ratio: "1200/692", box: [31.34, 22.84, 37.23, 45.67], shape: "wide", round: true, nameCqw: 20.4 }, onArt: true, hang: "red_rose_hanging_strands", feet: ["red_rose_bouquet", "red_rose_bouquet"], garland: "red_rose_garland_swag", corner: "corner_red_rose_gold_frame", figures: { bride: "bride_north_indian_crimson_lehenga", groom: "groom_north_indian_ivory_sherwani" }, flowers: ["single_red_rose_drop", "single_red_rose_bud"], petal: "red_rose_petal", swap: { single_pink_rose_drop_asset: "single_red_rose_drop", gold_mandala_monogram_crest: "red_rose_mandala_crest", corner_vine_hanging_lantern: "red_rose_vine_lantern_corner", hero_welcome_arch_gate: "red_curtain_welcome_arch", floral_gate_pillar_column: "red_rose_pillar_column", floral_ribbon_scroll_banner: "red_rose_ribbon_banner", peacock_feathers: "red_rose_bouquet", corner_gold_filigree_bracket: "corner_red_rose_gold_frame" }, closing: ["red_rose_bouquet", "wedding_rings_red_roses", "red_rose_bouquet"], eventArt: { haldi: ["red_rose_bouquet"], rings: ["wedding_rings_red_roses"], vivah: ["dulha_dulhan_varmala", "havan_kund_sacred_fire"] }, pillars: ["single_red_rose_drop", "wedding_rings_red_roses", "red_rose_bouquet"], layout: { opening: "curtain", countdown: "circles", events: "cards", family: "figures", skin: "velvet" } },
+    colors: [
+      { id: "oxblood", name: "Oxblood Velvet", dark: true, palette: { primaryLight: "252 218 222", primary: "246 196 203", primaryDeep: "226 160 172", accentLight: "238 210 156", accent: "214 176 110", accentDeep: "178 140 78", ivory: "60 8 18", ivoryDeep: "74 12 24", champagne: "88 16 30", sand: "74 12 24", paper: "36 4 10", wash: "130 16 36", ink: "252 236 234", inkSoft: "228 192 194", onArt: "120 12 30", onArtFill: "253 242 240" } },
+      { id: "crimson", name: "Crimson Rose", dark: true, palette: { primaryLight: "255 224 226", primary: "255 204 208", primaryDeep: "236 168 176", accentLight: "242 214 160", accent: "220 182 116", accentDeep: "184 146 84", ivory: "92 10 24", ivoryDeep: "108 14 30", champagne: "122 18 36", sand: "108 14 30", paper: "62 4 14", wash: "176 24 46", ink: "255 240 238", inkSoft: "240 200 202", onArt: "128 12 32", onArtFill: "253 242 240" } },
+      { id: "rose-ivory", name: "Rose Ivory", dark: false, palette: { primaryLight: "158 24 46", primary: "124 10 30", primaryDeep: "86 4 18", accentLight: "226 196 140", accent: "190 150 86", accentDeep: "146 108 50", ivory: "255 248 247", ivoryDeep: "248 226 226", champagne: "246 218 218", sand: "240 214 214", paper: "252 238 237", wash: "240 180 188", ink: "62 8 18", inkSoft: "120 62 70", onArt: "124 10 30", onArtFill: "255 248 247" } },
     ],
   },
   {
@@ -414,6 +448,7 @@ export function themeVars(c: ThemeColor): Record<string, string> {
 }
 
 export const flowersOf = (t: Theme) => t.art.flowers ?? DEFAULT_FLOWERS;
+export const petalOf = (t: Theme): ArtName => t.art.petal ?? "single_falling_rose_petal";
 export const DEFAULT_CLOSING: [ArtName, ArtName, ArtName] = ["shagun_thali_with_coconut_pan", "mangal_kalash", "indian_sweets_mithai_platter"];
 
 /** every theme × colour, for the gallery */

@@ -33,8 +33,10 @@ const DEFAULT_SPRITES = [
 
 /** the theme's flowers (ThemeRoot's data-flowers) — e.g. no marigold for Nikah designs */
 function sprites() {
-  const own = document.querySelector<HTMLElement>("[data-flowers]")?.dataset.flowers;
-  return own ? ["/art/single_falling_rose_petal.webp", "/art/single_falling_rose_petal.webp", ...own.split(",").map((n) => `/art/${n}.webp`)] : DEFAULT_SPRITES;
+  const root = document.querySelector<HTMLElement>("[data-flowers]");
+  const own = root?.dataset.flowers;
+  const petal = `/art/${root?.dataset.petal ?? "single_falling_rose_petal"}.webp`;
+  return own ? [petal, petal, ...own.split(",").map((n) => `/art/${n}.webp`)] : DEFAULT_SPRITES;
 }
 
 type Particle = {

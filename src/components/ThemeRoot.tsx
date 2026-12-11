@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { colorOf, flowersOf, hex, themeById, themes, themeVars } from "@/lib/themes";
+import { colorOf, flowersOf, hex, petalOf, themeById, themes, themeVars } from "@/lib/themes";
 
 /**
  * Applies a theme's colour option to everything inside (the invitation, its gate and floating buttons).
@@ -28,7 +28,7 @@ export default function ThemeRoot({ themeId, color, demo, children }: { themeId:
   };
 
   return (
-    <div data-theme={theme.id} data-skin={theme.art.layout.skin} data-color={current.id} data-dark={current.dark || undefined} data-flowers={flowersOf(theme).join(",")} className="theme-root min-h-screen" style={{ ...themeVars(current), "--flower": `url("/art/${flowersOf(theme)[0]}.webp")` } as CSSProperties}>
+    <div data-theme={theme.id} data-skin={theme.art.layout.skin} data-color={current.id} data-dark={current.dark || undefined} data-flowers={flowersOf(theme).join(",")} data-petal={petalOf(theme)} className="theme-root min-h-screen" style={{ ...themeVars(current), "--flower": `url("/art/${flowersOf(theme)[0]}.webp")` } as CSSProperties}>
       {children}
 
       {demo && (

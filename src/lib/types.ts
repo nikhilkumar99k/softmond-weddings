@@ -5,6 +5,8 @@
 
 export type ThemeId =
   | "royal-palace"
+  | "rose-velvet"
+  | "crimson-stage"
   | "varmala"
   | "haldi-marigold"
   | "south-temple"

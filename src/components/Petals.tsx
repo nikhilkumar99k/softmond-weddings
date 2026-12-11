@@ -17,8 +17,10 @@ const FLOWERS = [
 ];
 /** the theme's flowers (ThemeRoot's data-flowers), or the default set */
 function pool() {
-  const own = typeof document !== "undefined" ? document.querySelector<HTMLElement>("[data-flowers]")?.dataset.flowers : undefined;
-  const list = own ? [{ src: "/art/single_falling_rose_petal.webp", weight: 6 }, ...own.split(",").map((n) => ({ src: `/art/${n}.webp`, weight: 2 }))] : FLOWERS;
+  const root = typeof document !== "undefined" ? document.querySelector<HTMLElement>("[data-flowers]") : null;
+  const own = root?.dataset.flowers;
+  const petal = `/art/${root?.dataset.petal ?? "single_falling_rose_petal"}.webp`;
+  const list = own ? [{ src: petal, weight: 6 }, ...own.split(",").map((n) => ({ src: `/art/${n}.webp`, weight: 2 }))] : FLOWERS;
   return list.flatMap((f) => Array<string>(f.weight).fill(f.src));
 }
 

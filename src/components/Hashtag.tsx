@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Check, Copy, MailOpen } from "lucide-react";
 import { useState } from "react";
 import { dateRange, dateRangeHi, hashtagParts } from "@/lib/format";
-import { useTheme, useWedding } from "./WeddingContext";
+import { useArt, useTheme, useWedding } from "./WeddingContext";
 import Art from "./Art";
 import { celebrateFrom } from "./Celebration";
 import { T } from "./Lang";
@@ -21,6 +21,7 @@ export function replayInvitation() {
 export default function Hashtag() {
   const w = useWedding();
   const flower = flowersOf(useTheme())[0];
+  const pick = useArt();
   const HASHTAG = w.hashtag;
   const parts = hashtagParts(HASHTAG);
   const [copied, setCopied] = useState(false);
@@ -49,8 +50,8 @@ export default function Hashtag() {
           <Mandala className="deco pointer-events-none absolute left-1/2 top-1/2 h-[140%] w-[140%] -translate-x-1/2 -translate-y-1/2 animate-spin-slow text-gold-light/10" />
           {/* marigold & rose accents in the corners */}
           <Art name={flower} sizes="64px" className="deco absolute left-4 top-4 h-auto w-7 sm:left-5 sm:top-5 sm:w-11" />
-          <Art name="single_pink_rose_drop_asset" sizes="64px" className="deco absolute right-4 top-4 h-auto w-7 sm:right-5 sm:top-5 sm:w-11" />
-          <Art name="single_pink_rose_drop_asset" sizes="64px" className="deco absolute bottom-4 left-4 h-auto w-7 -scale-x-100 sm:bottom-5 sm:left-5 sm:w-10" />
+          <Art name={pick("single_pink_rose_drop_asset")} sizes="64px" className="deco absolute right-4 top-4 h-auto w-7 sm:right-5 sm:top-5 sm:w-11" />
+          <Art name={pick("single_pink_rose_drop_asset")} sizes="64px" className="deco absolute bottom-4 left-4 h-auto w-7 -scale-x-100 sm:bottom-5 sm:left-5 sm:w-10" />
           <Art name={flower} sizes="64px" className="deco absolute bottom-4 right-4 h-auto w-7 sm:bottom-5 sm:right-5 sm:w-10" />
 
           <p className="eyebrow relative px-8 !text-gold-light on-card-accent">

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Wedding } from "@/lib/types";
 import { SecondLang } from "./Lang";
 import { themeById, themes } from "@/lib/themes";
+import type { ArtName } from "./Art";
 
 const Ctx = createContext<Wedding | null>(null);
 
@@ -30,6 +31,12 @@ export function useWedding() {
 /** The couple's theme (artwork + colours). */
 export function useTheme() {
   return themeById(useWedding().theme) ?? themes[0];
+}
+
+/** A shared artwork, or the theme's own version of it (Rose Velvet repaints pink roses red). */
+export function useArt() {
+  const swap = useTheme().art.swap;
+  return (name: ArtName): ArtName => swap?.[name] ?? name;
 }
 
 /**

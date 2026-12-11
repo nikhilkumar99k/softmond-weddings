@@ -7,6 +7,8 @@ import FloatingControls from "./FloatingControls";
 import { MusicProvider } from "./MusicProvider";
 import Navbar from "./Navbar";
 import Petals from "./Petals";
+import StageInvitation from "./stage/StageInvitation";
+import Sparkles from "./Sparkles";
 import Providers from "./Providers";
 import { WeddingProvider } from "./WeddingContext";
 import Countdown from "./sections/Countdown";
@@ -20,23 +22,38 @@ import Venue from "./sections/Venue";
 /** One complete invitation, in the couple's theme. `demo` adds a small "order this design" pill. */
 export default function Invitation({ wedding, demo = false }: { wedding: Wedding; demo?: boolean }) {
   const theme = themeById(wedding.theme) ?? themeById("royal-palace")!;
+  const stage = theme.art.layout.page === "stage";
   return (
     <WeddingProvider wedding={wedding}>
       <ThemeRoot themeId={theme.id} color={wedding.color} demo={demo}>
         <Providers>
           <MusicProvider track={wedding.music ?? songFor(theme)}>
             <Envelope />
-            <Petals />
-            <Navbar />
-            <main>
-              <Hero />
-              <Countdown />
-              <Story />
-              <Events />
-              <Family />
-              <Venue />
-            </main>
-            <Footer />
+            {stage ? (
+              /* Crimson Stage: its own modern page — no falling petals, full-screen chapters */
+              <>
+                {/* a light twinkle over the whole page */}
+                <Sparkles count={24} mobileCount={14} tones={["white", "rose", "white", "gold"]} className="ambient-glitter fixed inset-0 z-30" />
+                <Navbar />
+                <StageInvitation />
+              </>
+            ) : (
+              <>
+                <Petals />
+                {/* Rose Velvet: a light glitter that twinkles over the whole page */}
+                {theme.art.layout.skin === "velvet" && <Sparkles count={28} mobileCount={16} className="ambient-glitter fixed inset-0 z-30" />}
+                <Navbar />
+                <main>
+                  <Hero />
+                  <Countdown />
+                  <Story />
+                  <Events />
+                  <Family />
+                  <Venue />
+                </main>
+                <Footer />
+              </>
+            )}
             <FloatingControls />
             <Celebration />
           </MusicProvider>
