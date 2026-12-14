@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ceremonies } from "@/data/ceremonies";
 import { Mail } from "lucide-react";
 import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
 import InstagramIcon from "../InstagramIcon";
@@ -74,6 +75,9 @@ export function SiteFooter() {
           <p className="eyebrow">Explore</p>
           <ul className="mt-3 space-y-2 font-serif text-lg text-ink">
             <li><Link href="/#themes" className="hover:text-maroon">Themes &amp; live demos</Link></li>
+            {ceremonies.map((c) => (
+              <li key={c.slug}><Link href={`/designs/${c.slug}/`} className="hover:text-maroon">{c.h1}</Link></li>
+            ))}
             <li><Link href="/order" className="hover:text-maroon">Order your invitation</Link></li>
             <li><Link href="/policies" className="hover:text-maroon">Refund, privacy &amp; terms</Link></li>
           </ul>

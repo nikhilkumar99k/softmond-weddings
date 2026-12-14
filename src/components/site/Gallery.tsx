@@ -30,7 +30,7 @@ export const mixedColor = (t: Theme, i: number) => (i % 2 ? t.colors.find((c) =>
 const swatch = (c: Theme["colors"][number]) => `linear-gradient(135deg, ${hex(c.palette.paper)} 0 48%, ${hex(c.palette.primary)} 52% 100%)`;
 
 /** One template: its preview, and its colour options as dots below it */
-function TemplateCard({ t, i }: { t: Theme; i: number }) {
+export function TemplateCard({ t, i }: { t: Theme; i: number }) {
   const [colorId, setColorId] = useState(mixedColor(t, i));
   const c = colorOf(t, colorId);
   const signature = t.id === themes[0].id; // the hero product

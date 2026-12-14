@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ceremonyForTag } from "@/data/ceremonies";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MapPin, Music2, Navigation, Sparkles } from "lucide-react";
@@ -282,19 +283,15 @@ const CEREMONIES = [
   { tag: "South Indian", title: "South Indian", sub: "Muhurtham · Kasavu · Temple", line: "शुभ मुहूर्तम्", font: "font-deva", img: "kerala-kasavu" },
 ];
 
-/** Five doors into the collection, one per ceremony — each picks the gallery filter */
+/** Five doors into the collection, one per ceremony — each opens that ceremony's page (/designs/…) */
 export function CeremonyTiles() {
-  const pick = (tag: string) => {
-    window.dispatchEvent(new CustomEvent("gallery-tag", { detail: tag }));
-    document.getElementById("themes")?.scrollIntoView({ behavior: "smooth" });
-  };
   return (
     <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
       {CEREMONIES.map((c) => (
-        <button key={c.tag} type="button" onClick={() => pick(c.tag)} className="group relative w-[12.5rem] shrink-0 snap-center overflow-hidden rounded-[1.6rem] border border-gold/40 bg-ivory text-left shadow-card transition duration-500 hover:-translate-y-1.5 md:w-auto">
+        <Link key={c.tag} href={`/designs/${ceremonyForTag(c.tag)?.slug ?? ""}/`} className="group relative w-[12.5rem] shrink-0 snap-center overflow-hidden rounded-[1.6rem] border border-gold/40 bg-ivory text-left shadow-card transition duration-500 hover:-translate-y-1.5 md:w-auto">
           <div className="relative h-56 overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/themes/${c.img}.jpg`} alt="" loading="lazy" className="h-full w-full object-cover object-[50%_30%] transition duration-700 group-hover:scale-105" />
+            <img src={`/themes/${c.img}.jpg`} alt={`${c.title} wedding invitation design`} loading="lazy" className="h-full w-full object-cover object-[50%_30%] transition duration-700 group-hover:scale-105" />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#1a0d10]/85 via-[#1a0d10]/15 to-transparent" />
             <p className={`absolute inset-x-3 bottom-3 text-center text-[#F2DDA6] ${c.font} text-base leading-snug`}>{c.line}</p>
           </div>
@@ -303,7 +300,7 @@ export function CeremonyTiles() {
             <p className="mt-0.5 font-display text-[0.58rem] uppercase tracking-[0.16em] text-ink-soft">{c.sub}</p>
             <p className="mt-2 font-display text-[0.62rem] uppercase tracking-[0.18em] text-maroon transition group-hover:translate-x-1">See designs →</p>
           </div>
-        </button>
+        </Link>
       ))}
     </div>
   );
