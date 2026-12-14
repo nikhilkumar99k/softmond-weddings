@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, DoorOpen, Flower2, PencilLine, PhoneCall, UserRound, X } from "lucide-react";
 import { GoldDivider } from "@/components/Art";
@@ -13,6 +14,32 @@ import { CeremonyTiles, HeroPhone, LiveFeatures, StickyOrderBar } from "@/compon
 
 /** the browser bar matches the site header (the root layout's red is for the invitations) */
 export const viewport = { themeColor: "#FFFDFA" };
+
+const TITLE = "Wedding Invitation Website & Digital E-Invite in India | Softmond Weddings";
+const DESCRIPTION = `Personalised wedding invitation website for WhatsApp — ${themes.length} hand-painted designs for Hindu, Nikah, Punjabi, Christian & South Indian weddings, with events, maps, music, countdown and Hindi. ${inr(BUSINESS.priceSite)}, ready in ${BUSINESS.deliveryDays} days.`;
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  keywords: [
+    "wedding invitation website",
+    "digital wedding invitation",
+    "online wedding invitation",
+    "wedding e-invite",
+    "WhatsApp wedding invitation",
+    "wedding invitation link",
+    "Hindu wedding invitation",
+    "Nikah invitation online",
+    "Punjabi wedding invitation",
+    "South Indian wedding invitation",
+    "Christian wedding invitation",
+    "wedding invitation in Hindi",
+    "animated wedding invitation",
+    "wedding invitation video",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/" },
+};
 
 const EXTRAS = [
   { icon: DoorOpen, title: "A grand opening", text: "Palace doors, a sealed envelope or a card that lifts away." },
@@ -32,7 +59,7 @@ const COMPARE: { row: string; video: boolean | string; us: boolean | React.React
 
 const FAQ = [
   { q: "What's included?", a: `A grand opening (palace doors, a sealed envelope or a card), a live countdown, every event with maps and directions, both families with tap-to-call numbers, music and a flower shower, in English with हिंदी or ਪੰਜਾਬੀ. Guests need no app — and with “…?to=Sharma Ji” the invitation greets each guest by name. Small corrections are free.` },
-  { q: "How do I order?", a: <>{"Pick a design, then fill the order form (about 10 minutes) or simply send your details on WhatsApp. Pay "}<Price amount={BUSINESS.priceSite} />{` online (any UPI app, card or netbanking) — you get an order ID and an email with your order summary. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`}</> },
+  { q: "How do I order?", text: `Pick a design, then fill the order form (about 10 minutes) or simply send your details on WhatsApp. Pay ${inr(BUSINESS.priceSite)} online (any UPI app, card or netbanking) — you get an order ID and an email with your order summary. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`, a: <>{"Pick a design, then fill the order form (about 10 minutes) or simply send your details on WhatsApp. Pay "}<Price amount={BUSINESS.priceSite} />{` online (any UPI app, card or netbanking) — you get an order ID and an email with your order summary. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`}</> },
   { q: "Do you make Nikah, Sikh, Christian and South Indian invitations?", a: "Yes. Nikah designs open with Bismillah and use only Nikah artwork; Punjabi designs come in English + ਪੰਜਾਬੀ with ੴ; Christian designs are English-only with a Bible verse; South Indian designs have Muhurtham and Kasavu details." },
   { q: "When will I get my invitation?", a: `Within ${BUSINESS.deliveryDays} days of payment confirmation, usually sooner. We share a private preview first so you can ask for changes.` },
   { q: "What will my link look like?", a: "wedding-invitation.softmond.com/yourname-weds-partnername — one clean link to share on WhatsApp, Instagram or SMS. Add ?to=Guest Name and it greets each guest personally." },
@@ -309,15 +336,47 @@ export default function Home() {
         </section>
       </main>
       <SiteFooter />
-      {/* tells search engines the Instagram page is this business */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: BUSINESS.name, url: SITE_URL, logo: `${SITE_URL}/icon.png`, email: BUSINESS.email, sameAs: [BUSINESS.instagram] }),
-        }}
-      />
+      {/* structured data: who we are, what we sell and the FAQ — so Google can show rich results */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()) }} />
       <WhatsAppFab className="max-md:hidden" />
       <StickyOrderBar />
     </div>
   );
+}
+
+/** schema.org data for the home page (plain text only — no JSX) */
+function structuredData() {
+  const org = {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#org`,
+    name: BUSINESS.name,
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/icon.png`,
+    email: BUSINESS.email,
+    telephone: BUSINESS.whatsappLabel.replace(/\s/g, ""),
+    areaServed: "IN",
+    sameAs: [BUSINESS.instagram],
+    contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: BUSINESS.whatsappLabel.replace(/\s/g, ""), email: BUSINESS.email, availableLanguage: ["English", "Hindi"] },
+  };
+  const site = { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: `${SITE_URL}/`, name: BUSINESS.name, publisher: { "@id": `${SITE_URL}/#org` }, inLanguage: "en-IN" };
+  const product = {
+    "@type": "Product",
+    name: "Wedding Invitation Website",
+    description: `A personalised wedding invitation website on one link: grand opening, countdown, every event with maps, both families, music and English with Hindi or Punjabi. ${themes.length} designs.`,
+    brand: { "@type": "Brand", name: BUSINESS.name },
+    image: themes.slice(0, 6).map((t) => `${SITE_URL}/themes/${t.id}.jpg`),
+    offers: {
+      "@type": "Offer",
+      price: BUSINESS.priceSite,
+      priceCurrency: "INR",
+      availability: "https://schema.org/InStock",
+      url: `${SITE_URL}/order/`,
+      seller: { "@id": `${SITE_URL}/#org` },
+    },
+  };
+  const faq = {
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: typeof f.a === "string" ? f.a : f.text ?? "" } })),
+  };
+  return { "@context": "https://schema.org", "@graph": [org, site, product, faq] };
 }
