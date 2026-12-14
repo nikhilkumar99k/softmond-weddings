@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Google Search Console ownership check (HTML tag method)
   verification: { google: "oxIWxR0brkpIZ8foO9Nr7saAu3cey_30H6gXMWD625s" },
+  // Pinterest website claim
+  other: { "p:domain_verify": "1914fe11ddb9dbc0b0eb49c8c61eae79" },
   title: "Softmond Weddings · Digital Wedding Invitations",
   description: `22 hand-painted wedding invitation websites for Hindu, Nikah, Punjabi, Christian and South Indian weddings — one link with a grand opening, countdown, events, maps, music and English with हिंदी or ਪੰਜਾਬੀ. ${inr(BUSINESS.priceSite)}, delivered in ${BUSINESS.deliveryDays} days.`,
   // the link preview (WhatsApp, iMessage, Instagram…): the brand's first page — public/site/og.jpg, kept under 300 KB for WhatsApp

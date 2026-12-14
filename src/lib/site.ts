@@ -7,6 +7,7 @@ export const BUSINESS = {
   whatsappLabel: "+91 80761 59594",
   instagram: "https://www.instagram.com/softmondweddings/",
   instagramHandle: "@softmondweddings",
+  pinterest: "https://www.pinterest.com/softmondweddings/",
   upi: "softmond@upi",
   upiName: "Softmond",
   /**

@@ -355,7 +355,7 @@ function structuredData() {
     email: BUSINESS.email,
     telephone: BUSINESS.whatsappLabel.replace(/\s/g, ""),
     areaServed: "IN",
-    sameAs: [BUSINESS.instagram],
+    sameAs: [BUSINESS.instagram, BUSINESS.pinterest],
     contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: BUSINESS.whatsappLabel.replace(/\s/g, ""), email: BUSINESS.email, availableLanguage: ["English", "Hindi"] },
   };
   const site = { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: `${SITE_URL}/`, name: BUSINESS.name, publisher: { "@id": `${SITE_URL}/#org` }, inLanguage: "en-IN" };

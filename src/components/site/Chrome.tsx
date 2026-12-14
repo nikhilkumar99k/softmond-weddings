@@ -3,6 +3,7 @@ import { ceremonies } from "@/data/ceremonies";
 import { Mail } from "lucide-react";
 import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
 import InstagramIcon from "../InstagramIcon";
+import PinterestIcon from "../PinterestIcon";
 import WhatsAppIcon from "../WhatsAppIcon";
 
 /** Softmond's circle mark in gold (as on softmond.com) + "Softmond" wordmark: script S (the clear one) + serif rest */
@@ -67,6 +68,11 @@ export function SiteFooter() {
             <li>
               <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-maroon">
                 <InstagramIcon className="h-4 w-4 text-[#C13584]" /> {BUSINESS.instagramHandle}
+              </a>
+            </li>
+            <li>
+              <a href={BUSINESS.pinterest} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-maroon">
+                <PinterestIcon className="h-4 w-4 text-[#E60023]" /> Pinterest
               </a>
             </li>
           </ul>
