@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Amita, Baloo_Paaji_2, EB_Garamond, Jost, Noto_Serif_Gurmukhi, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
 import localFont from "next/font/local";
 import { BUSINESS, inr, SITE_URL } from "@/lib/site";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 
 const serif = EB_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="font-serif antialiased">
         {children}
+        <Analytics />
       </body>
     </html>
   );

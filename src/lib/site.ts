@@ -29,6 +29,12 @@ export const BUSINESS = {
  */
 export const ORDER_ENDPOINT = process.env.NEXT_PUBLIC_ORDER_ENDPOINT || "/api/order/";
 
+/**
+ * Google Analytics 4 "Measurement ID" (G-XXXXXXXXXX), from analytics.google.com → Admin → Data streams.
+ * It is public (every visitor's browser sees it), so it can live here. Empty = analytics off.
+ */
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "G-2C0QB4DDSY";
+
 /** Public address of the site */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wedding-invitation.softmond.com";
 
