@@ -83,6 +83,9 @@ export default async function CeremonyPage({ params }: { params: Promise<{ cerem
             <h1 className="mt-4 text-balance font-serif text-[clamp(2.3rem,6vw,4rem)] font-normal leading-[1.05] text-ink">{c.h1}</h1>
             {c.native && <p className="mt-3 font-deva text-xl text-maroon">{c.native}</p>}
             <GoldDivider className="mx-auto mt-5 w-48" />
+            <p className="answer mt-6 rounded-2xl border-l-4 border-gold bg-ivory/90 px-5 py-4 text-left font-serif text-lg leading-relaxed text-ink sm:text-xl">
+              <b className="font-medium">In short:</b> {c.description}
+            </p>
             <div className="mt-6 space-y-4 text-left font-serif text-lg leading-relaxed text-ink-soft sm:text-center sm:text-xl">
               {c.intro.map((p) => (
                 <p key={p.slice(0, 20)}>{p}</p>

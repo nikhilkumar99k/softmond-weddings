@@ -85,6 +85,7 @@ export function SiteFooter() {
               <li key={c.slug}><Link href={`/designs/${c.slug}/`} className="hover:text-maroon">{c.h1}</Link></li>
             ))}
             <li><Link href="/order" className="hover:text-maroon">Order your invitation</Link></li>
+            <li><Link href="/guide/digital-wedding-invitation/" className="hover:text-maroon">Guide: digital wedding invitations</Link></li>
             <li><Link href="/policies" className="hover:text-maroon">Refund, privacy &amp; terms</Link></li>
           </ul>
         </div>

@@ -9,6 +9,7 @@ import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
 import { BUSINESS, inr, SITE_URL, whatsappOrderUrl } from "@/lib/site";
 import { themes } from "@/lib/themes";
+import { FACTS, SUMMARY } from "@/data/facts";
 import Gallery, { Phone, TemplateMarquee } from "@/components/site/Gallery";
 import { CeremonyTiles, HeroPhone, LiveFeatures, StickyOrderBar } from "@/components/site/Landing";
 
@@ -295,6 +296,28 @@ export default function Home() {
                 <Link href="/order?video=1" className="btn-primary mt-auto">Order with video</Link>
               </Reveal>
             </div>
+          </div>
+        </section>
+
+        {/* ---------- at a glance: short, quotable facts for people, search snippets and AI assistants ---------- */}
+        <section id="at-a-glance" aria-labelledby="glance-h" className="px-4 py-14 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-4xl">
+            <Reveal className="text-center">
+              <p className="eyebrow">At a glance</p>
+              <h2 id="glance-h" className="mt-3 font-serif text-[clamp(2.1rem,5.4vw,3.6rem)] font-normal leading-[1.08] text-ink">{BUSINESS.name} <em className="font-script text-[1.25em] font-normal not-italic gold-foil">in short</em></h2>
+            </Reveal>
+            <p className="answer mx-auto mt-8 max-w-3xl rounded-2xl border-l-4 border-gold bg-ivory/90 px-5 py-4 font-serif text-xl leading-relaxed text-ink">{SUMMARY}</p>
+            <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-gold/30 bg-gold/20 sm:grid-cols-2">
+              {FACTS.map((f) => (
+                <div key={f.label} className="bg-ivory px-5 py-4">
+                  <dt className="font-display text-[0.66rem] uppercase tracking-[0.18em] text-maroon">{f.label}</dt>
+                  <dd className="mt-1 font-serif text-lg leading-snug text-ink">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 text-center font-serif text-lg text-ink-soft">
+              New to digital invitations? Read the <Link href="/guide/digital-wedding-invitation/" className="text-maroon underline decoration-gold/60 underline-offset-4">complete guide</Link>.
+            </p>
           </div>
         </section>
 
