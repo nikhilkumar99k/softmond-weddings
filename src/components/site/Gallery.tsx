@@ -37,10 +37,10 @@ export function TemplateCard({ t, i }: { t: Theme; i: number }) {
   return (
     <Reveal
       delay={(i % 3) * 0.07}
-      className={`relative flex flex-col items-center text-center ${signature ? "col-span-2 sm:col-span-1 rounded-[2rem] bg-[radial-gradient(80%_60%_at_50%_30%,rgb(var(--c-gold)/.28),transparent_75%)] px-3 pb-6 pt-12 ring-2 ring-gold/70 shadow-[0_30px_60px_-30px_rgb(var(--c-maroon-deep)/.4)]" : ""}`}
+      className={`relative flex flex-col items-center text-center ${signature ? "col-span-2 sm:col-span-1 glass-card glass-accent rounded-[2rem] px-3 pb-6 pt-12" : ""}`}
     >
       {signature && (
-        <span className="absolute -top-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-maroon via-maroon-light to-maroon px-4 py-2 font-display text-[0.62rem] uppercase tracking-[0.18em] text-ivory shadow-card">
+        <span className="absolute -top-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap gloss rounded-full bg-marigold2 px-4 py-2 text-[#1a1206] font-display text-[0.62rem] uppercase tracking-[0.18em]">
           <Star className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden="true" /> Our signature design · Best seller
         </span>
       )}
@@ -91,11 +91,11 @@ export function TemplateCard({ t, i }: { t: Theme; i: number }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Order ${t.name} on WhatsApp`}
-          className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-full border border-[#25D366] bg-[#25D366]/10 px-1 py-2 font-display text-[0.6rem] uppercase tracking-[0.05em] text-[#128C4B] transition hover:bg-[#25D366] hover:text-white sm:gap-1.5 sm:py-2.5 sm:text-[0.66rem] sm:tracking-[0.12em]"
+          className="press inline-flex min-h-[42px] items-center justify-center gap-1 rounded-full border border-[#25D366] bg-[#25D366]/10 px-1 py-2 font-display text-[0.6rem] uppercase tracking-[0.05em] text-[#128C4B] hover:bg-[#25D366] [.site-theme_&]:text-[#3ddc84] hover:text-white sm:gap-1.5 sm:py-2.5 sm:text-[0.66rem] sm:tracking-[0.12em]"
         >
           <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" /> WhatsApp
         </a>
-        <Link href={`/order?theme=${t.id}&color=${c.id}`} className="btn-primary col-span-2 min-h-[44px] !py-2.5 !text-[0.64rem] sm:!text-[0.7rem]">
+        <Link href={`/order/?theme=${t.id}&color=${c.id}`} className="btn-primary col-span-2 min-h-[44px] !py-2.5 !text-[0.64rem] sm:!text-[0.7rem]">
           Order now <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -109,7 +109,7 @@ const PHONE_FIRST = 7;
 const TAG_ORDER = ["Hindu", "Nikah", "Punjabi", "Sikh", "Christian", "South Indian", "North Indian", "Royal", "Modern", "Minimal", "Garden", "Dark", "Reception", "Destination", "Haldi & Mehendi"];
 
 /** The collection: filter chips, then one card per template */
-export default function Gallery() {
+export default function Gallery({ first }: { first?: number } = {}) {
   // ceremony first (Hindu, Nikah, Punjabi, Christian…), then style; "Muslim" is the same set as "Nikah"
   const tags = useMemo(() => {
     // one row of chips: only tags shared by two or more templates ("Muslim" = "Nikah", "Sikh" sits under "Punjabi")
@@ -135,7 +135,7 @@ export default function Gallery() {
             role="tab"
             aria-selected={tag === g}
             onClick={() => setTag(g)}
-            className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2.5 font-display text-[0.7rem] uppercase tracking-[0.14em] transition ${tag === g ? "border-maroon bg-maroon text-ivory" : "border-gold/50 bg-ivory/70 text-ink hover:border-maroon/60"}`}
+            className="glass-chip shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 font-display text-[0.7rem] uppercase tracking-[0.14em]"
           >
             {g}
             {g !== "All" && <span className="ml-1 opacity-60">{themes.filter((t) => t.tags.includes(g)).length}</span>}
@@ -144,14 +144,14 @@ export default function Gallery() {
       </div>
       <div className="mt-12 grid grid-cols-2 gap-x-3 gap-y-12 sm:gap-x-8 sm:gap-y-16 lg:grid-cols-3">
         {shown.map((t, i) => (
-          <div key={t.id} className={`contents ${!showAll && i >= PHONE_FIRST ? "max-sm:[&>*]:hidden" : ""}`}>
+          <div key={t.id} className={`contents ${!showAll && first !== undefined && i >= first ? "[&>*]:hidden" : !showAll && i >= PHONE_FIRST ? "max-sm:[&>*]:hidden" : ""}`}>
             <TemplateCard t={t} i={i} />
           </div>
         ))}
       </div>
-      {!showAll && shown.length > PHONE_FIRST && (
-        <div className="mt-10 text-center sm:hidden">
-          <button type="button" onClick={() => setShowAll(true)} className="btn-outline w-full">
+      {!showAll && shown.length > (first ?? PHONE_FIRST) && (
+        <div className={`mt-12 text-center ${first !== undefined ? "" : "sm:hidden"}`}>
+          <button type="button" onClick={() => setShowAll(true)} className="btn-outline w-full sm:w-auto sm:px-10">
             Show all {shown.length} designs
           </button>
         </div>

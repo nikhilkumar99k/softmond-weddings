@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteFonts } from "@/lib/siteFonts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Flower2 } from "lucide-react";
@@ -14,7 +15,7 @@ import { themes } from "@/lib/themes";
 
 /** /designs/<ceremony>/ — a landing page per kind of wedding (data: src/data/ceremonies.ts) */
 export const dynamicParams = false;
-export const viewport = { themeColor: "#FFFDFA" };
+export const viewport = { themeColor: "#0C0B0A" };
 
 export function generateStaticParams() {
   return ceremonies.map((c) => ({ ceremony: c.slug }));
@@ -70,14 +71,14 @@ export default async function CeremonyPage({ params }: { params: Promise<{ cerem
   };
 
   return (
-    <div className="site-theme theme-root min-h-screen">
+    <div className={`site-theme theme-root min-h-screen ${siteFonts}`}>
       <SiteHeader />
       <main>
         {/* ---------- what this page is about ---------- */}
         <section className="texture-buti px-4 pb-10 pt-12 sm:px-6 sm:pb-14 sm:pt-20">
           <div className="mx-auto max-w-3xl text-center">
             <nav aria-label="Breadcrumb" className="font-display text-[0.68rem] uppercase tracking-[0.18em] text-ink-soft">
-              <Link href="/" className="hover:text-maroon">Home</Link> <span aria-hidden="true">/</span> <span className="text-maroon">{c.label}</span>
+              <Link href="/" className="-my-2.5 inline-block py-2.5 hover:text-maroon">Home</Link> <span aria-hidden="true">/</span> <span className="text-maroon">{c.label}</span>
             </nav>
             <p className="eyebrow mt-6">{c.eyebrow}</p>
             <h1 className="mt-4 text-balance font-serif text-[clamp(2.3rem,6vw,4rem)] font-normal leading-[1.05] text-ink">{c.h1}</h1>
@@ -95,7 +96,7 @@ export default async function CeremonyPage({ params }: { params: Promise<{ cerem
               <Link href={`/order/${designs[0] ? `?theme=${designs[0].id}` : ""}`} className="btn-primary w-full sm:w-auto">
                 Order now · <Price amount={BUSINESS.priceSite} />
               </Link>
-              <a href={whatsappOrderUrl(`Hi Softmond! I'd like a ${c.label} wedding invitation website.`)} target="_blank" rel="noopener noreferrer" className="btn-outline w-full !bg-transparent sm:w-auto">
+              <a href={whatsappOrderUrl(`Hi Softmond! I'd like a ${c.label} wedding invitation website.`)} target="_blank" rel="noopener noreferrer" className="btn-outline w-full sm:w-auto">
                 <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> Ask on WhatsApp
               </a>
             </div>
@@ -125,7 +126,7 @@ export default async function CeremonyPage({ params }: { params: Promise<{ cerem
             </h2>
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               {c.points.map((p, i) => (
-                <Reveal key={p.title} delay={(i % 2) * 0.06} className="rounded-2xl border border-gold/35 bg-ivory/80 px-6 py-5">
+                <Reveal key={p.title} delay={(i % 2) * 0.06} className="glass-card rounded-2xl px-6 py-5">
                   <h3 className="flex items-center gap-2 font-serif text-xl text-ink">
                     <Check className="h-5 w-5 shrink-0 text-gold-deep" aria-hidden="true" /> {p.title}
                   </h3>
@@ -135,7 +136,7 @@ export default async function CeremonyPage({ params }: { params: Promise<{ cerem
             </div>
             <ol className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
               {["Pick a design and open its live demo", "Fill the order form or send details on WhatsApp", `Get a private preview, then your link in ${BUSINESS.deliveryDays} days`].map((x, i) => (
-                <li key={x} className="rounded-2xl bg-champagne/50 px-5 py-5 text-center">
+                <li key={x} className="glass-card rounded-2xl px-5 py-5 text-center">
                   <span className="font-display text-2xl font-light text-maroon">0{i + 1}</span>
                   <p className="mt-2 font-serif text-lg text-ink">{x}</p>
                 </li>
@@ -152,7 +153,7 @@ export default async function CeremonyPage({ params }: { params: Promise<{ cerem
             </h2>
             <div className="mt-10 space-y-3">
               {c.faq.map((f) => (
-                <details key={f.q} className="group rounded-2xl border border-gold/35 bg-ivory px-6 py-4 open:shadow-card">
+                <details key={f.q} className="glass-card group rounded-2xl px-6 py-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-xl text-ink">
                     {f.q}
                     <Flower2 className="h-5 w-5 shrink-0 text-gold-deep transition duration-300 group-open:rotate-90" aria-hidden="true" />
@@ -171,13 +172,13 @@ export default async function CeremonyPage({ params }: { params: Promise<{ cerem
             <ul className="mt-5 flex flex-wrap justify-center gap-2">
               {others.map((o) => (
                 <li key={o.slug}>
-                  <Link href={`/designs/${o.slug}/`} className="inline-block rounded-full border border-gold/50 bg-ivory/70 px-4 py-2.5 font-serif text-lg text-ink hover:border-maroon/60 hover:text-maroon">
+                  <Link href={`/designs/${o.slug}/`} className="glass-chip inline-block rounded-full px-4 py-2.5 font-serif text-lg">
                     {o.h1}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/#themes" className="inline-block rounded-full border border-maroon bg-maroon px-4 py-2.5 font-serif text-lg text-ivory">All {themes.length} designs</Link>
+                <Link href="/#themes" data-on className="glass-chip inline-block rounded-full px-4 py-2.5 font-serif text-lg">All {themes.length} designs</Link>
               </li>
             </ul>
           </div>

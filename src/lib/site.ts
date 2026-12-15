@@ -8,6 +8,9 @@ export const BUSINESS = {
   instagram: "https://www.instagram.com/softmondweddings/",
   instagramHandle: "@softmondweddings",
   pinterest: "https://www.pinterest.com/softmondweddings/",
+  /** Softmond (the studio behind Softmond Weddings) — as linked from softmond.com */
+  linkedin: "https://www.linkedin.com/company/we-softmond/",
+  facebook: "https://www.facebook.com/people/softmond/61589266889065/",
   upi: "softmond@upi",
   upiName: "Softmond",
   /**
@@ -38,6 +41,9 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "G-2C0QB4DDSY";
 
 /** Public address of the site */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wedding-invitation.softmond.com";
+
+/** The product the home hero shows and its "Create my invitation" button orders: the signature Royal Palace, in ivory */
+export const HERO_DESIGN = { theme: "royal-palace", color: "classic" } as const;
 
 export function whatsappOrderUrl(message: string) {
   return `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;

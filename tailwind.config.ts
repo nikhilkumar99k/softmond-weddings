@@ -17,12 +17,21 @@ export default {
         ink: { DEFAULT: "rgb(var(--c-ink) / <alpha-value>)", soft: "rgb(var(--c-ink-soft) / <alpha-value>)" },
         blush: { DEFAULT: "#EFC9C3", deep: "#D99A93" },
         leaf: "#7D8A5A",
+        // Softmond site (dark): night, kohl, ivory text, ash, marigold
+        night: "#0C0B0A",
+        kohl: "#171512",
+        bone: "#ECE4D6",
+        ash: "#9A9184",
+        marigold2: "#F1A532",
       },
       fontFamily: {
         serif: ["var(--font-serif)", "var(--font-deva)", "var(--font-guru)", "Georgia", "serif"],
         script: ["var(--font-script-s)", "var(--font-script)", "var(--font-script-hi)", "var(--font-script-pa)", "cursive"],
         display: ["var(--font-display)", "var(--font-deva)", "var(--font-guru)", "serif"],
         deva: ["var(--font-deva)", "var(--font-guru)", "serif"],
+        // Softmond's own pages
+        didone: ["var(--font-didone)", "Didot", "Georgia", "serif"],
+        ui: ["var(--font-ui)", "var(--font-deva)", "system-ui", "sans-serif"],
       },
       boxShadow: {
         card: "0 1px 0 rgba(184,146,90,0.25), 0 18px 40px -24px rgba(86,20,32,0.35)",

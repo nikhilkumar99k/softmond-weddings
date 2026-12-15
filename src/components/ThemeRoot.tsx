@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf, flowersOf, hex, petalOf, themeById, themes, themeVars } from "@/lib/themes";
+import { whatsappOrderUrl } from "@/lib/site";
+import { WHATSAPP_TEMPLATE } from "@/lib/order";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 /**
  * Applies a theme's colour option to everything inside (the invitation, its gate and floating buttons).
- * On demo pages it also shows colour swatches (and reads/writes ?color=) so visitors can try every option.
+ * On demo pages it also shows colour swatches (and reads/writes ?color=) so visitors can try every option,
+ * a WhatsApp button to ask for this design in this colour, and a link to order it.
  */
 export default function ThemeRoot({ themeId, color, demo, children }: { themeId: string; color?: string; demo?: boolean; children: ReactNode }) {
   const theme = themeById(themeId) ?? themes[0];
@@ -32,8 +36,9 @@ export default function ThemeRoot({ themeId, color, demo, children }: { themeId:
       {children}
 
       {demo && (
-        <div data-demo-pill className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-[3.6rem] sm:bottom-5">
-          <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-gold/50 bg-ivory/95 py-1.5 pl-2 pr-1.5 shadow-soft backdrop-blur">
+        <div data-demo-pill className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-[3.6rem] max-[359px]:bottom-[4.25rem] max-[359px]:px-3 sm:bottom-5">
+          {/* sits between the music button (bottom left) and back-to-top (bottom right); on the narrowest phones it rides just above them */}
+          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-gold/50 bg-ivory/95 py-1 pl-1.5 pr-1 shadow-soft backdrop-blur sm:gap-1.5 sm:py-1.5 sm:pl-2 sm:pr-1.5">
             <div className="flex items-center gap-1" role="radiogroup" aria-label="Colour">
               {theme.colors.map((c) => (
                 <button
@@ -44,16 +49,26 @@ export default function ThemeRoot({ themeId, color, demo, children }: { themeId:
                   aria-label={c.name}
                   title={c.name}
                   onClick={() => pick(c.id)}
-                  className={`h-7 w-7 rounded-full border-2 transition ${c.id === current.id ? "scale-110 border-maroon" : "border-transparent hover:scale-105"}`}
+                  className={`h-6 w-6 rounded-full border-2 transition sm:h-7 sm:w-7 ${c.id === current.id ? "scale-110 border-maroon" : "border-transparent hover:scale-105"}`}
                   style={{ background: `linear-gradient(135deg, ${hex(c.palette.paper)} 0 48%, ${hex(c.palette.primary)} 52% 100%)` }}
                 />
               ))}
             </div>
-            <Link
-              href={`/order?theme=${theme.id}&color=${current.id}`}
-              className="whitespace-nowrap rounded-full bg-maroon px-3 py-2.5 font-display text-[0.66rem] uppercase tracking-[0.1em] text-ivory transition hover:bg-maroon-deep sm:text-[0.68rem]"
+            <a
+              href={whatsappOrderUrl(WHATSAPP_TEMPLATE(`${theme.name}, ${current.name}`))}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ask for ${theme.name} in ${current.name} on WhatsApp`}
+              title="Ask on WhatsApp"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white sm:h-9 sm:w-9 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_6px_14px_-8px_rgb(37_211_102/.8)] transition hover:brightness-105 active:scale-95"
             >
-              Order this →
+              <WhatsAppIcon className="h-4 w-4 sm:h-[1.15rem] sm:w-[1.15rem]" />
+            </a>
+            <Link
+              href={`/order/?theme=${theme.id}&color=${current.id}`}
+              className="whitespace-nowrap rounded-full bg-maroon px-2.5 py-2 font-display text-[0.66rem] uppercase tracking-[0.1em] text-ivory transition hover:bg-maroon-deep sm:px-3 sm:py-2.5 sm:text-[0.68rem]"
+            >
+              Order<span className="max-sm:hidden"> this</span> →
             </Link>
           </div>
         </div>

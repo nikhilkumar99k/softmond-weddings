@@ -97,7 +97,7 @@ async function payOnline(o: Order): Promise<PayResult> {
 /* ---------------- small form pieces ---------------- */
 
 const inputCls =
-  "w-full rounded-xl border border-gold/40 bg-ivory-deep px-4 py-3 font-serif text-lg text-ink placeholder:text-ink-soft/45 transition focus:border-maroon/60 focus:bg-sand focus:outline-none focus:ring-2 focus:ring-gold/30";
+  "glass-field w-full rounded-xl px-4 py-3 font-serif text-lg text-ink placeholder:text-ink-soft/45";
 
 /**
  * A labelled field. `pv` names the part of the invitation it fills (home, events, venue, family):
@@ -159,7 +159,7 @@ function Pills<T extends string>({ value, onChange, options }: { value: T; onCha
           role="radio"
           aria-checked={value === o.v}
           onClick={() => onChange(o.v)}
-          className={`flex items-center gap-1.5 rounded-full border px-4 py-2.5 font-serif text-base transition ${value === o.v ? "border-maroon bg-maroon text-ivory shadow-[0_8px_18px_-10px_rgb(var(--c-maroon-deep)/.7)]" : "border-gold/50 bg-ivory-deep text-ink hover:border-maroon/60"}`}
+          className="glass-chip flex items-center gap-1.5 rounded-full px-4 py-2.5 font-serif text-base"
         >
           {value === o.v && <Check className="h-4 w-4" aria-hidden="true" />}
           {o.label}
@@ -171,7 +171,7 @@ function Pills<T extends string>({ value, onChange, options }: { value: T; onCha
 
 function Card({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-gold/30 bg-ivory/80 p-5 shadow-[0_14px_30px_-26px_rgb(var(--c-maroon-deep)/.5)] sm:p-6">
+    <div className="glass-card rounded-2xl p-5 sm:p-6">
       {title && (
         <h3 className="mb-4 font-script text-3xl leading-tight text-maroon">
           {title}
@@ -295,7 +295,7 @@ function DesignPicker({ o, set }: StepProps) {
 
       {/* the rest of the collection — only when asked for */}
       {browsing && (
-        <div className="rounded-2xl border border-gold/30 bg-ivory/70 p-4 sm:p-5">
+        <div className="glass-card rounded-2xl p-4 sm:p-5">
           <p className="mb-4 text-center font-serif text-base text-ink-soft">Tap a design to switch to it.</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {themes.map((x) => (
@@ -580,11 +580,11 @@ function Summary({ o, go }: { o: Order; go?: (n: number) => void }) {
         .filter((s) => s.title !== "Customer & payment")
         .map((s) => ({ ...s, rows: s.title === "Style" ? s.rows.filter(([k]) => k !== "Notes") : s.rows }))
         .map((s) => (
-          <div key={s.title} className="rounded-2xl border border-gold/30 bg-ivory/80 p-5 sm:p-6">
+          <div key={s.title} className="glass-card rounded-2xl p-5 sm:p-6">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h3 className="font-script text-3xl leading-tight text-maroon">{s.title}</h3>
               {go && EDIT_STEP[s.title] !== undefined && (
-                <button type="button" onClick={() => go(EDIT_STEP[s.title])} className="flex items-center gap-1.5 rounded-full border border-gold/50 px-3 py-1.5 font-display text-[0.62rem] uppercase tracking-[0.14em] text-maroon transition hover:border-maroon">
+                <button type="button" onClick={() => go(EDIT_STEP[s.title])} className="glass-chip flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-[0.62rem] uppercase tracking-[0.14em] text-maroon">
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
                 </button>
               )}
@@ -820,8 +820,8 @@ function PreviewSheet({ open, onClose, frameRef }: { open: boolean; onClose: () 
   }, [open, onClose]);
   return (
     <div className={`fixed inset-0 z-50 transition-[visibility] duration-500 lg:hidden ${open ? "visible" : "invisible"}`} aria-hidden={!open} role="dialog" aria-modal="true" aria-label="Live preview">
-      <div onClick={onClose} className={`absolute inset-0 bg-[#1a0d08]/55 backdrop-blur-[2px] transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
-      <div className={`absolute inset-x-0 bottom-0 flex h-[94svh] flex-col overflow-hidden rounded-t-[1.75rem] bg-ivory shadow-[0_-20px_60px_-20px_rgba(0,0,0,.5)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${open ? "translate-y-0" : "translate-y-full"}`}>
+      <div onClick={onClose} className={`absolute inset-0 bg-black/45 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
+      <div className={`absolute inset-x-0 bottom-0 glass flex h-[94svh] flex-col overflow-hidden rounded-t-[1.75rem] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${open ? "translate-y-0" : "translate-y-full"}`}>
         <span className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-ink/20" aria-hidden="true" />
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gold/30 px-4 pb-3 pt-2">
           <div className="min-w-0">
@@ -1152,7 +1152,7 @@ export default function OrderForm() {
                     disabled={i > reach || cur}
                     aria-current={cur ? "step" : undefined}
                     aria-label={`Step ${i + 1}: ${l}`}
-                    className={`flex items-center gap-1.5 rounded-full border py-1.5 pl-1.5 font-display text-[0.64rem] uppercase tracking-[0.14em] transition disabled:cursor-default ${cur ? "border-maroon bg-maroon pr-3.5 text-ivory shadow-[0_8px_18px_-10px_rgb(var(--c-maroon-deep)/.8)]" : past ? "border-gold/60 bg-ivory pr-1.5 text-maroon hover:border-maroon sm:pr-3" : "border-gold/30 pr-1.5 text-ink-soft sm:pr-3"} ${i > reach ? "opacity-50" : ""}`}
+                    className={`glass-chip flex items-center gap-1.5 rounded-full py-1.5 pl-1.5 font-display text-[0.64rem] uppercase tracking-[0.14em] disabled:cursor-default ${cur ? "pr-3.5" : past ? "pr-1.5 sm:pr-3" : "pr-1.5 text-ink-soft sm:pr-3"}`}
                   >
                     <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[0.62rem] ${cur ? "bg-ivory text-maroon" : past ? "bg-maroon text-ivory" : "bg-gold/20 text-ink-soft"}`}>{past ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}</span>
                     <span className={cur ? "" : "max-sm:hidden"}>{l}</span>
@@ -1170,7 +1170,7 @@ export default function OrderForm() {
             Step {step + 1} of {total} · <Price amount={amount(o)} className="text-maroon" />
           </p>
         </div>
-        <p className={`mb-6 mt-1 font-serif text-lg leading-snug text-ink-soft ${isPayment ? "max-sm:hidden" : ""}`}>
+        <p className={`mb-6 mt-3 font-serif text-lg leading-snug text-ink-soft ${isPayment ? "max-sm:hidden" : ""}`}>
           {s.sub}
           {!isPayment && step < 4 && <span className="lg:hidden"> Tap <b className="font-medium text-maroon">Preview</b> to see it.</span>}
         </p>
@@ -1188,7 +1188,7 @@ export default function OrderForm() {
           </div>
         )}
 
-        <div data-order-bar className={`sticky bottom-0 z-30 -mx-4 mt-8 flex gap-2.5 border-t border-gold/30 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-0 sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none`}>
+        <div data-order-bar className="max-sm:glass-bar sticky bottom-0 z-30 -mx-4 mt-8 flex gap-2.5 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:gap-3 sm:p-0">
           {step > 0 && (
             <button type="button" onClick={() => go(step - 1)} className="btn-outline !px-4 sm:!px-6" aria-label="Back">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="max-sm:sr-only">Back</span>
@@ -1196,7 +1196,7 @@ export default function OrderForm() {
           )}
           {!isPayment && (
             <button type="button" onClick={openPreview} className="btn-outline relative !px-4 lg:hidden">
-              <Eye className="h-4 w-4" aria-hidden="true" /> Preview
+              <Eye className="h-4 w-4" aria-hidden="true" /> <span className="max-[359px]:sr-only">Preview</span>
               {started && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-[#25D366]" aria-hidden="true" />}
             </button>
           )}
@@ -1229,8 +1229,8 @@ export default function OrderForm() {
 /** covers the page while the order is placed, so nothing can be tapped twice */
 function Placing() {
   return (
-    <div role="status" aria-live="assertive" className="fixed inset-0 z-[100] flex items-center justify-center bg-ivory/85 px-6 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl border border-gold/40 bg-ivory px-6 py-8 text-center shadow-[0_30px_60px_-30px_rgb(var(--c-maroon-deep)/.45)]">
+    <div role="status" aria-live="assertive" className="glass-veil fixed inset-0 z-[100] flex items-center justify-center px-6">
+      <div className="glass w-full max-w-sm rounded-3xl px-6 py-8 text-center">
         <Loader2 className="mx-auto h-9 w-9 animate-spin text-maroon" aria-hidden="true" />
         <p className="mt-4 font-script text-4xl leading-tight text-maroon">Placing your order…</p>
         <p className="mt-2 font-serif text-lg leading-snug text-ink-soft">Preparing your order summary and sending it to Softmond. This takes a few seconds — please keep this page open.</p>

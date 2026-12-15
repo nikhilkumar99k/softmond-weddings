@@ -1,10 +1,11 @@
 import { SiteFooter, SiteHeader } from "@/components/site/Chrome";
+import { siteFonts } from "@/lib/siteFonts";
 import { BUSINESS, inr } from "@/lib/site";
 
 export const metadata = { title: "Refund, privacy & terms · Softmond Weddings" };
 
 /** the browser bar matches the site header (the root layout's red is for the invitations) */
-export const viewport = { themeColor: "#FFFDFA" };
+export const viewport = { themeColor: "#0C0B0A" };
 
 const SECTIONS = [
   {
@@ -47,13 +48,13 @@ const SECTIONS = [
 
 export default function Policies() {
   return (
-    <div className="site-theme theme-root min-h-screen">
+    <div className={`site-theme theme-root min-h-screen ${siteFonts}`}>
       <SiteHeader />
       <main className="texture-buti px-4 pb-24 pt-12 sm:px-6">
         <div className="mx-auto max-w-3xl">
           <h1 className="font-script text-[clamp(2.6rem,9vw,3.8rem)] text-maroon">Refund, privacy &amp; terms</h1>
           {SECTIONS.map((s) => (
-            <section key={s.title} className="mt-8 rounded-2xl border border-gold/30 bg-ivory/80 p-6">
+            <section key={s.title} className="glass-card mt-8 rounded-2xl p-6">
               <h2 className="font-script text-3xl text-maroon">{s.title}</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5 font-serif text-lg text-ink-soft">
                 {s.items.map((i) => (

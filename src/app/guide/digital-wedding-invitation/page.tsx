@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteFonts } from "@/lib/siteFonts";
 import Link from "next/link";
 import { Check, Flower2, X } from "lucide-react";
 import { GoldDivider } from "@/components/Art";
@@ -18,7 +19,7 @@ const TITLE = "Digital Wedding Invitation: Complete Guide for Indian Weddings";
 const DESCRIPTION = "What a digital wedding invitation is, PDF vs video vs website, what to include, when to send it on WhatsApp, how much it costs and how to make one — a practical guide for Indian weddings.";
 const UPDATED = "2026-12-15";
 
-export const viewport = { themeColor: "#FFFDFA" };
+export const viewport = { themeColor: "#0C0B0A" };
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} | ${BUSINESS.name}` },
   description: DESCRIPTION,
@@ -119,12 +120,12 @@ export default function GuidePage() {
   const para = "mt-4 font-serif text-lg leading-relaxed text-ink-soft sm:text-xl";
 
   return (
-    <div className="site-theme theme-root min-h-screen">
+    <div className={`site-theme theme-root min-h-screen ${siteFonts}`}>
       <SiteHeader />
       <main className="texture-buti px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
         <article className="mx-auto max-w-3xl">
           <nav aria-label="Breadcrumb" className="text-center font-display text-[0.68rem] uppercase tracking-[0.18em] text-ink-soft">
-            <Link href="/" className="hover:text-maroon">Home</Link> <span aria-hidden="true">/</span> <span className="text-maroon">Guide</span>
+            <Link href="/" className="-my-2.5 inline-block py-2.5 hover:text-maroon">Home</Link> <span aria-hidden="true">/</span> <span className="text-maroon">Guide</span>
           </nav>
           <header className="mt-6 text-center">
             <p className="eyebrow">The guide</p>
@@ -188,7 +189,7 @@ export default function GuidePage() {
           <Answer>Choose a design, collect your details, place the order, check the private preview, then share the final link on WhatsApp — {BUSINESS.deliveryDays} days from order to link.</Answer>
           <ol className="mt-6 space-y-4">
             {STEPS.map((s, i) => (
-              <li key={s.name} id={`step-${i + 1}`} className="flex gap-4 rounded-2xl border border-gold/30 bg-ivory/80 px-5 py-4">
+              <li key={s.name} id={`step-${i + 1}`} className="glass-card flex gap-4 rounded-2xl px-5 py-4">
                 <span className="font-display text-2xl font-light text-maroon">0{i + 1}</span>
                 <div>
                   <h3 className="font-serif text-xl text-ink">{s.name}</h3>
@@ -209,18 +210,18 @@ export default function GuidePage() {
           <ul className="mt-5 flex flex-wrap gap-2">
             {ceremonies.map((c) => (
               <li key={c.slug}>
-                <Link href={`/designs/${c.slug}/`} className="inline-block rounded-full border border-gold/50 bg-ivory/70 px-4 py-2 font-serif text-lg text-ink hover:border-maroon/60 hover:text-maroon">{c.h1}</Link>
+                <Link href={`/designs/${c.slug}/`} className="glass-chip inline-block rounded-full px-4 py-2 font-serif text-lg">{c.h1}</Link>
               </li>
             ))}
             <li>
-              <Link href="/#themes" className="inline-block rounded-full border border-maroon bg-maroon px-4 py-2 font-serif text-lg text-ivory">All {themes.length} designs</Link>
+              <Link href="/#themes" data-on className="glass-chip inline-block rounded-full px-4 py-2 font-serif text-lg">All {themes.length} designs</Link>
             </li>
           </ul>
 
           <h2 className={h2}>Questions people ask</h2>
           <div className="mt-6 space-y-3">
             {FAQ.map((f) => (
-              <details key={f.q} className="group rounded-2xl border border-gold/35 bg-ivory px-6 py-4 open:shadow-card">
+              <details key={f.q} className="glass-card group rounded-2xl px-6 py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-xl text-ink">
                   <h3 className="font-normal">{f.q}</h3>
                   <Flower2 className="h-5 w-5 shrink-0 text-gold-deep transition duration-300 group-open:rotate-90" aria-hidden="true" />
@@ -230,12 +231,12 @@ export default function GuidePage() {
             ))}
           </div>
 
-          <div className="mt-14 rounded-[2rem] border border-gold/40 bg-champagne/50 px-6 py-10 text-center">
+          <div className="glass-card glass-accent mt-14 rounded-[2rem] px-6 py-10 text-center">
             <p className="font-script text-[clamp(2.2rem,7vw,3.4rem)] leading-tight text-maroon">Make yours</p>
             <p className="mt-2 font-serif text-lg text-ink-soft">{themes.length} designs · English + हिंदी · ready in {BUSINESS.deliveryDays} days</p>
             <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Link href="/order/" className="btn-primary w-full sm:w-auto">Order now · <Price amount={BUSINESS.priceSite} /></Link>
-              <Link href="/#themes" className="btn-outline w-full !bg-transparent sm:w-auto">See the live demos</Link>
+              <Link href="/#themes" className="btn-outline w-full sm:w-auto">See the live demos</Link>
             </div>
           </div>
         </article>
