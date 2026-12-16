@@ -9,7 +9,7 @@ import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
 import { WHATSAPP_TEMPLATE } from "@/lib/order";
 import Price from "../Price";
 import WhatsAppIcon from "../WhatsAppIcon";
-import { colorOf, hex, themes, type Theme } from "@/lib/themes";
+import { colorOf, hex, mixedColor, themes, type Theme } from "@/lib/themes";
 import { Reveal } from "../ui";
 import IPhone from "./IPhone";
 
@@ -24,8 +24,7 @@ export function Phone({ theme, color, className = "", eager = false, movement = 
   );
 }
 
-/** alternate light and dark so the collection reads as a mix: even cards light, odd cards dark (when the template has one) */
-export const mixedColor = (t: Theme, i: number) => (i % 2 ? t.colors.find((c) => c.dark) : t.colors.find((c) => !c.dark))?.id ?? t.colors[0].id;
+export { mixedColor };
 
 const swatch = (c: Theme["colors"][number]) => `linear-gradient(135deg, ${hex(c.palette.paper)} 0 48%, ${hex(c.palette.primary)} 52% 100%)`;
 

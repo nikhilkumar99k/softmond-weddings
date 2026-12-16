@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
+import { BUSINESS, HERO_ORDER, whatsappOrderUrl } from "@/lib/site";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -41,6 +42,8 @@ function RollLink({ href, children, onClick }: { href: string; children: string;
 }
 
 export function SiteHeader() {
+  // "Order" opens the form with the hero design chosen; on the order form itself it keeps whatever design is being filled in
+  const orderHref = usePathname()?.startsWith("/order") ? "/order/" : HERO_ORDER;
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -97,7 +100,7 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/order/" className="btn-gloss group hidden items-center gap-2 overflow-hidden rounded-full py-2.5 pl-5 pr-2.5 text-[0.92rem] font-medium sm:inline-flex">
+            <Link href={orderHref} className="btn-gloss group hidden items-center gap-2 overflow-hidden rounded-full py-2.5 pl-5 pr-2.5 text-[0.92rem] font-medium sm:inline-flex">
               <span className="relative z-10">Order your invitation</span>
               <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-[#1a1206] text-marigold2 transition-transform duration-500 group-hover:rotate-45" aria-hidden="true">
                 <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 9 9 3M4 3h5v5" /></svg>
@@ -133,7 +136,7 @@ export function SiteHeader() {
             className="glass-veil fixed inset-0 z-40 flex flex-col px-5 pb-8 pt-24 sm:px-8"
           >
             <nav aria-label="Menu" className="flex flex-1 flex-col justify-center">
-              {[...NAV, { href: "/order/", label: "Order" }].map((n, i) => (
+              {[...NAV, { href: orderHref, label: "Order" }].map((n, i) => (
                 <div key={n.href} className="overflow-hidden border-b border-bone/10">
                   <motion.div initial={{ y: "100%" }} animate={{ y: "0%" }} exit={{ y: "100%" }} transition={{ duration: 0.8, ease: EASE, delay: 0.15 + i * 0.05 }}>
                     <Link href={n.href} onClick={() => setOpen(false)} className="flex items-baseline justify-between py-3 text-bone">

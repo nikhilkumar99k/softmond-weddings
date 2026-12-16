@@ -418,6 +418,9 @@ export const themes: Theme[] = [
 
 export const themeById = (id: string) => themes.find((t) => t.id === id);
 
+/** the colour a design shows in the collection: even places light, odd places dark (when the design has one), so the grid reads as a mix */
+export const mixedColor = (t: Theme, i: number) => (i % 2 ? t.colors.find((c) => c.dark) : t.colors.find((c) => !c.dark))?.id ?? t.colors[0].id;
+
 /** a theme's colour option by id (falls back to its default) */
 export const colorOf = (t: Theme, id?: string | null) => t.colors.find((c) => c.id === id) ?? t.colors[0];
 

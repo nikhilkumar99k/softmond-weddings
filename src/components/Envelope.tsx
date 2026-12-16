@@ -170,7 +170,7 @@ export default function Envelope() {
           role="dialog"
           aria-modal="true"
           aria-label="Wedding invitation"
-          className="texture-jaali fixed inset-0 z-[100] overflow-hidden bg-ivory"
+          className="texture-jaali fixed inset-x-0 bottom-0 top-[var(--demo-bar,0px)] z-[100] overflow-hidden bg-ivory"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

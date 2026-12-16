@@ -964,3 +964,9 @@ html[data-intro="skip"] .sm-intro { display: none; }
 @keyframes smIntroLeft { to { transform: translateX(-101%); } }
 @keyframes smIntroRight { to { transform: translateX(101%); } }
 @keyframes smIntroGone { to { visibility: hidden; } }
+
+/* ---------- demo pages: the Softmond row on top (ThemeRoot) ---------- */
+.theme-root[data-demo] { --demo-bar: 2.75rem; }
+/* not inside a frame: the home page's hero phone plays a demo in one */
+html[data-framed] .theme-root[data-demo] { --demo-bar: 0px; }
+html[data-framed] :is([data-demo-bar], [data-demo-pill]) { display: none; }

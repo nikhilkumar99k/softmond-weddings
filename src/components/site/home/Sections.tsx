@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, wrap, type MotionValue } from "framer-motion";
 import { ceremonyForTag } from "@/data/ceremonies";
 import { BUSINESS, HERO_DESIGN, inr } from "@/lib/site";
-import { colorOf, themes, type Theme } from "@/lib/themes";
+import { FEATURED } from "@/lib/featured";
+import { colorOf, mixedColor, themes, type Theme } from "@/lib/themes";
 import IPhone from "../IPhone";
-import { Phone, mixedColor } from "../Gallery";
+import { Phone } from "../Gallery";
 import { EASE, useIntroDelay } from "./motion";
 import { Peek } from "./Wedding";
 
@@ -116,7 +117,7 @@ export function CeremonyMarquee() {
   const base = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
-  const boost = useTransform(velocity, [-2000, 0, 2000], [-6, 0, 6], { clamp: false });
+  const boost = useTransform(velocity, [-2000, 0, 2000], [-2.5, 0, 2.5]); // capped: a fast flick no longer whips it past
   const skew = useTransform(velocity, [-2500, 0, 2500], [7, 0, -7]);
   const dir = useRef(1);
   useAnimationFrame((_, delta) => {
@@ -124,7 +125,7 @@ export function CeremonyMarquee() {
     const b = boost.get();
     if (b < 0) dir.current = -1;
     else if (b > 0) dir.current = 1;
-    base.set(base.get() + dir.current * 2.2 * (delta / 1000) * (1 + Math.abs(b)));
+    base.set(base.get() + dir.current * 1.3 * (delta / 1000) * (1 + Math.abs(b)));
   });
   const x = useTransform(base, (v) => `${wrap(-50, 0, -v)}%`);
   const row = (
@@ -179,12 +180,6 @@ export function ScrollLitText({ text, className = "" }: { text: string; classNam
    Selected designs: one full-bleed panel per design, in that design's own night colours.
    Its name drifts across behind three phones as the panel scrolls by.
    ====================================================================================== */
-const FEATURED = [
-  { id: "royal-palace", ceremony: "Hindu", couple: "haldi_couple_umbrella" },
-  { id: "mehfil", ceremony: "Nikah", couple: "nikah_dulha_dulhan" },
-  { id: "phulkari", ceremony: "Punjabi", couple: "sangeet_couple_dholak_dancers" },
-  { id: "cathedral", ceremony: "Christian", couple: "reception_couple_on_sofa_floral_arch" },
-] as const;
 
 const rgb = (s: string, a = 1) => `rgb(${s} / ${a})`;
 

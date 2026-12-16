@@ -42,7 +42,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${hidden ? "-translate-y-full" : "translate-y-0"} ${
+      className={`fixed inset-x-0 top-[var(--demo-bar,0px)] z-50 transition-all duration-500 ${hidden ? "-translate-y-full" : "translate-y-0"} ${
         scrolled ? "border-b border-gold/25 bg-ivory/90 shadow-[0_8px_30px_-20px_rgba(86,20,32,.4)] backdrop-blur-md" : "bg-transparent"
       }`}
     >

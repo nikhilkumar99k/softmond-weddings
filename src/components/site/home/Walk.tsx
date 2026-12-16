@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { BUSINESS, inr } from "@/lib/site";
+import { BUSINESS, HERO_ORDER, inr } from "@/lib/site";
 import { EASE } from "./motion";
 
 const STEPS = [
@@ -165,7 +165,7 @@ function WalkPinned() {
                 </motion.li>
               ))}
             </ol>
-            <Link href="/order/" className="btn-gloss group mt-10 hidden w-max items-center gap-3 rounded-full py-2 pl-6 pr-2 text-[0.98rem] font-medium lg:inline-flex">
+            <Link href={HERO_ORDER} className="btn-gloss group mt-10 hidden w-max items-center gap-3 rounded-full py-2 pl-6 pr-2 text-[0.98rem] font-medium lg:inline-flex">
               Start my invitation
               <span className="grid h-9 w-9 place-items-center rounded-full bg-[#1a1206] text-marigold2 transition-transform duration-500 group-hover:rotate-45">
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>

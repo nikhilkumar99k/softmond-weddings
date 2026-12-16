@@ -22,5 +22,11 @@ export default async function DemoPage({ params }: { params: Promise<{ theme: st
   const { theme } = await params;
   const w = demos[theme as ThemeId];
   if (!w) notFound();
-  return <Invitation wedding={w} demo />;
+  return (
+    <>
+      {/* inside a frame (the home page's hero phone plays this demo in one), the Softmond row and the order pill stay hidden */}
+      <script dangerouslySetInnerHTML={{ __html: "try{if(window.self!==window.top)document.documentElement.dataset.framed=''}catch(e){document.documentElement.dataset.framed=''}" }} />
+      <Invitation wedding={w} demo />
+    </>
+  );
 }

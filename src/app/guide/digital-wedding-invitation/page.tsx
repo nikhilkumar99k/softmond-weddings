@@ -6,7 +6,7 @@ import { GoldDivider } from "@/components/Art";
 import Price from "@/components/Price";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
 import { ceremonies } from "@/data/ceremonies";
-import { BUSINESS, inr, SITE_URL } from "@/lib/site";
+import { BUSINESS, HERO_ORDER, inr, SITE_URL } from "@/lib/site";
 import { themes } from "@/lib/themes";
 
 /**
@@ -235,7 +235,7 @@ export default function GuidePage() {
             <p className="font-script text-[clamp(2.2rem,7vw,3.4rem)] leading-tight text-maroon">Make yours</p>
             <p className="mt-2 font-serif text-lg text-ink-soft">{themes.length} designs · English + हिंदी · ready in {BUSINESS.deliveryDays} days</p>
             <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Link href="/order/" className="btn-primary w-full sm:w-auto">Order now · <Price amount={BUSINESS.priceSite} /></Link>
+              <Link href={HERO_ORDER} className="btn-primary w-full sm:w-auto">Order now · <Price amount={BUSINESS.priceSite} /></Link>
               <Link href="/#themes" className="btn-outline w-full sm:w-auto">See the live demos</Link>
             </div>
           </div>

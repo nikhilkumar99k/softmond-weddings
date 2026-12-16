@@ -44,6 +44,8 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wedding-inv
 
 /** The product the home hero shows and its "Create my invitation" button orders: the signature Royal Palace, in ivory */
 export const HERO_DESIGN = { theme: "royal-palace", color: "classic" } as const;
+/** Where the general "Order" buttons go (header, menu, footer, pricing, sticky bar, design strip): the order form with the hero design chosen — it can be changed in step 1 */
+export const HERO_ORDER = `/order/?theme=${HERO_DESIGN.theme}&color=${HERO_DESIGN.color}`;
 
 export function whatsappOrderUrl(message: string) {
   return `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;

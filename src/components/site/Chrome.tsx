@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ceremonies } from "@/data/ceremonies";
-import { BUSINESS, whatsappOrderUrl } from "@/lib/site";
+import { BUSINESS, HERO_ORDER, whatsappOrderUrl } from "@/lib/site";
 import WhatsAppIcon from "../WhatsAppIcon";
 
 export { Logo, SiteHeader } from "./Header";
@@ -39,7 +39,7 @@ export function SiteFooter() {
           <div className="md:col-span-3">
             <p className="text-sm text-ash">Studio</p>
             <ul className="mt-3 text-[0.98rem] md:mt-4 md:space-y-2">
-              <li><Link href="/order/" className="inline-block py-[5px] text-bone/85 transition hover:text-marigold2 md:py-0">Order your invitation</Link></li>
+              <li><Link href={HERO_ORDER} className="inline-block py-[5px] text-bone/85 transition hover:text-marigold2 md:py-0">Order your invitation</Link></li>
               <li><Link href="/guide/digital-wedding-invitation/" className="inline-block py-[5px] text-bone/85 transition hover:text-marigold2 md:py-0">Guide to digital invitations</Link></li>
               <li><Link href="/policies/" className="inline-block py-[5px] text-bone/85 transition hover:text-marigold2 md:py-0">Refund, privacy &amp; terms</Link></li>
               <li>
@@ -78,6 +78,7 @@ export function WhatsAppFab({ message = "Hi Softmond! I'd like a wedding invitat
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
+      data-place="fab"
       className={`glass press fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full text-[#25D366] hover:bg-[#25D366] hover:text-white ${className}`}
     >
       <WhatsAppIcon className="h-6 w-6" />

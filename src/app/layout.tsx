@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Amita, Baloo_Paaji_2, EB_Garamond, Jost, Noto_Serif_Gurmukhi, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
 import localFont from "next/font/local";
-import { BUSINESS, inr, SITE_URL } from "@/lib/site";
+import { BUSINESS, GA_ID, inr, SITE_URL } from "@/lib/site";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
 
@@ -45,6 +45,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/site/og.jpg"] },
 };
 
+/** Analytics runs only on the built site, never in development */
+const GA_ON = !!GA_ID && process.env.NODE_ENV === "production";
+
 export const viewport: Viewport = { themeColor: "#9E1B24", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -53,6 +56,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* restore the visitor's language before first paint (default: English) */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('lang')==='hi')document.documentElement.lang='hi'}catch(e){}" }} />
+        {/* Google Analytics, started with the page instead of after the app loads: on a slow phone that was ~9 s in,
+            so quick visits (most ad taps) were never counted, and the rest showed 0 s. The tag is async: it never blocks the page.
+            On localhost and the local network events only queue in window.dataLayer (so testing can check them) and nothing is sent. */}
+        {GA_ON && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}');if(!/^(localhost|127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)|\\.local$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s)}`,
+            }}
+          />
+        )}
       </head>
       <body className="font-serif antialiased">
         {children}
