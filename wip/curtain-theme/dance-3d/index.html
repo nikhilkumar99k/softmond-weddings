@@ -1,0 +1,22 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id=c></canvas><script>
+let gl,prog,loc,fb,tex;
+window.init=(src)=>{const c=document.getElementById('c');gl=c.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});
+ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,src));gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+ gl.useProgram(prog);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+ loc={};for(const n of ['R','T','J','S'])loc[n]=gl.getUniformLocation(prog,n);
+ const d=gl.getExtension('WEBGL_debug_renderer_info');return d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):'ok'};
+window.frame=async(T,W,H,AA,motion)=>{const c=gl.canvas;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ gl.viewport(0,0,W,H);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.enable(gl.SCISSOR_TEST);gl.uniform2f(loc.R,W,H);
+ const acc=new Float32Array(W*H*3),buf=new Uint8Array(W*H*4),n=AA*AA,TH=Math.ceil(H/8);
+ for(let s=0;s<n;s++){const jx=((s%AA)+.5)/AA-.5,jy=(Math.floor(s/AA)+.5)/AA-.5;gl.uniform2f(loc.J,jx,jy);gl.uniform1f(loc.S,s);
+  // samples are spread over the shutter time: natural motion blur
+  let t=T+motion*((((s*7)%n)+.5)/n-.5);t-=Math.floor(t);gl.uniform1f(loc.T,t);
+  for(let y=0;y<H;y+=TH){gl.scissor(0,y,W,TH);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish()}
+  gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,buf);for(let i=0,j=0;i<buf.length;i+=4){acc[j++]+=buf[i];acc[j++]+=buf[i+1];acc[j++]+=buf[i+2]}}
+ const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d'),im=x.createImageData(W,H);
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const a=((H-1-y)*W+X)*3,b=(y*W+X)*4;const g=(Math.random()-.5)*1.2;for(let k=0;k<3;k++)im.data[b+k]=acc[a+k]/n+g;im.data[b+3]=255}
+ x.putImageData(im,0,0);return o.toDataURL('image/png')};
+</script>
