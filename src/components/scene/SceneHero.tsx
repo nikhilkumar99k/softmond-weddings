@@ -10,25 +10,25 @@ import SceneImage from "./SceneImage";
 import { useOpened } from "./useOpened";
 
 /** The couple's names, written from left to right once the curtains part. */
-function Names({ film = false }: { film?: boolean }) {
+export function Names({ film = false }: { film?: boolean }) {
   const [a, b] = names(useWedding());
   const on = useOpened() ? "is-on" : "";
   return (
     <h1 className={`scene-names font-script ${film ? "sm:flex sm:flex-wrap sm:items-baseline sm:justify-center sm:gap-x-5" : "flex flex-wrap items-baseline justify-center gap-x-1 lg:block"}`}>
-      <span data-write className={`scene-write block ${on}`} style={{ transitionDelay: "1.1s" }}>
+      <span data-write className={`scene-write block ${on}`} style={{ transitionDelay: "var(--reveal, 1.1s)" }}>
         <T en={a.en} hi={a.hi} />
       </span>
-      <span data-write className={`scene-write scene-and block font-serif italic ${on}`} style={{ transitionDelay: "2s" }}>
+      <span data-write className={`scene-write scene-and block font-serif italic ${on}`} style={{ transitionDelay: "calc(var(--reveal, 1.1s) + .9s)" }}>
         <T en="and" hi="और" />
       </span>
-      <span data-write className={`scene-write block ${on}`} style={{ transitionDelay: "2.3s" }}>
+      <span data-write className={`scene-write block ${on}`} style={{ transitionDelay: "calc(var(--reveal, 1.1s) + 1.2s)" }}>
         <T en={b.en} hi={b.hi} />
       </span>
     </h1>
   );
 }
 
-function When() {
+export function When() {
   const w = useWedding();
   const main = mainEventOf(w);
   const v = venueOf(w, main.venue);

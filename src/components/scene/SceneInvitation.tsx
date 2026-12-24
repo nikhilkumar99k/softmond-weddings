@@ -26,7 +26,7 @@ import SceneImage, { type SceneArt } from "./SceneImage";
 
 const useScene = () => useTheme().art.scene!;
 
-function Title({ en, hi }: { en: string; hi: string }) {
+export function Title({ en, hi }: { en: string; hi: string }) {
   return (
     <Reveal y={16}>
       <h2 className="scene-title text-balance text-center text-maroon">
@@ -49,7 +49,7 @@ function Drawing({ light, dark, alt }: { light: 5 | 6; dark: 7 | 8; alt: string 
 }
 
 /** colours **names** in the story */
-const Marked = ({ text }: { text: string }) => (
+export const Marked = ({ text }: { text: string }) => (
   <>{text.split("**").map((part, i) => (i % 2 ? <span key={i} className="text-maroon">{part}</span> : <Fragment key={i}>{part}</Fragment>))}</>
 );
 
@@ -95,7 +95,7 @@ function Story() {
   );
 }
 
-function Countdown() {
+export function Countdown() {
   const w = useWedding();
   const main = mainEventOf(w);
   const target = new Date(w.weddingDateISO).getTime();
@@ -137,9 +137,36 @@ function Countdown() {
   );
 }
 
-function EventRow({ e }: { e: WeddingEvent }) {
+/** an event's name, time, words, place and buttons */
+export function EventBody({ e }: { e: WeddingEvent }) {
   const w = useWedding();
   const v = venueOf(w, e.venue);
+  return (
+    <>
+      <h3 className="font-serif text-[1.75rem] leading-tight text-ink sm:text-4xl">
+        <T en={e.title} hi={e.hindi} />
+      </h3>
+      <p className="mt-1 font-display text-base text-maroon">
+        <T en={e.time} hi={e.timeHi} />
+      </p>
+      <p className="mt-2 font-serif text-lg leading-snug text-ink-soft">
+        <T en={e.description} hi={e.descriptionHi} />
+      </p>
+      <p className="mt-2 font-serif text-lg text-ink">
+        <T en={v.name} hi={v.nameHi} />
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <a href={mapsDirectionsUrl(v)} target="_blank" rel="noopener noreferrer" className="btn-outline !px-4 !py-2.5">
+          <Navigation className="h-4 w-4" aria-hidden="true" />
+          <T en="Directions" hi="रास्ता देखें" />
+        </a>
+        <AddToCalendar items={[fromEvent(e, w)]} filename={`${fileId(w)}-${e.id}.ics`} compact label={<T en="Calendar" hi="कैलेंडर" />} dropUp />
+      </div>
+    </>
+  );
+}
+
+function EventRow({ e }: { e: WeddingEvent }) {
   const [d, m] = e.dateLabel.split(" ");
   const [dHi, mHi] = e.dateLabelHi.split(" ");
   return (
@@ -155,25 +182,7 @@ function EventRow({ e }: { e: WeddingEvent }) {
         </span>
       </p>
       <div className="min-w-0">
-        <h3 className="font-serif text-[1.75rem] leading-tight text-ink sm:text-4xl">
-          <T en={e.title} hi={e.hindi} />
-        </h3>
-        <p className="mt-1 font-display text-base text-maroon">
-          <T en={e.time} hi={e.timeHi} />
-        </p>
-        <p className="mt-2 font-serif text-lg leading-snug text-ink-soft">
-          <T en={e.description} hi={e.descriptionHi} />
-        </p>
-        <p className="mt-2 font-serif text-lg text-ink">
-          <T en={v.name} hi={v.nameHi} />
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={mapsDirectionsUrl(v)} target="_blank" rel="noopener noreferrer" className="btn-outline !px-4 !py-2.5">
-            <Navigation className="h-4 w-4" aria-hidden="true" />
-            <T en="Directions" hi="रास्ता देखें" />
-          </a>
-          <AddToCalendar items={[fromEvent(e, w)]} filename={`${fileId(w)}-${e.id}.ics`} compact label={<T en="Calendar" hi="कैलेंडर" />} dropUp />
-        </div>
+        <EventBody e={e} />
       </div>
     </Reveal>
   );
@@ -227,12 +236,13 @@ function Side({ p }: { p: Person }) {
   );
 }
 
-function Family() {
+export function Family({ art }: { art?: ReactNode }) {
   const { family, couple } = useWedding();
   const bride = <Side p={family.bride} />;
   const groom = <Side p={family.groom} />;
   return (
     <section id="family" aria-label="Families" className="scene-band px-5 py-20 sm:py-28">
+      {art}
       <Title en="With Love & Blessings" hi="स्नेह एवं आशीर्वाद सहित" />
       {family.grandparents && (
         <Reveal className="mt-8 text-center">
@@ -298,7 +308,7 @@ function CopyButton({ text, children }: { text: string; children: ReactNode }) {
   );
 }
 
-function Venue() {
+export function Venue() {
   const w = useWedding();
   const used = w.venues.filter((v) => w.events.some((e) => e.venue === v.id));
   const [active, setActive] = useState(venueOf(w, mainEventOf(w).venue).id);
@@ -339,24 +349,21 @@ function Venue() {
   );
 }
 
-function Closing() {
+/** the closing words, the flower shower (`blessings`), hashtag, sharing and contacts under one picture (`art`) */
+export function Closing({ art, blessings = false, band = true }: { art: ReactNode; blessings?: boolean; band?: boolean }) {
   const w = useWedding();
-  const film = useScene().kind === "film";
+  const { world } = useTheme().art;
   const [a, b] = names(w);
   const [thanks, setThanks] = useState(0);
   return (
-    <footer className={film ? "" : "scene-band pt-20 sm:pt-28"}>
-      {film ? (
-        <SceneImage name="dance-above" alt="The couple dancing, seen from above" className="scene-tint scene-photo mx-auto h-auto w-full max-w-3xl" />
-      ) : (
-        <Drawing light={6} dark={8} alt="" />
-      )}
+    <footer className={band ? "scene-band pt-20 sm:pt-28" : ""}>
+      {art}
       <div className="px-5 pb-32 pt-10 text-center">
         <Title en="A Heartfelt Invitation" hi="सादर आमंत्रण" />
         <Reveal className="mx-auto mt-5 max-w-xl text-balance font-serif text-xl leading-relaxed text-ink">
           <T en={w.closingMessage} hi={w.closingMessageHi} />
         </Reveal>
-        {!film && (
+        {blessings && (
           <Reveal className="mt-8">
             <button
               type="button"
@@ -410,7 +417,7 @@ function Closing() {
         )}
         <button type="button" onClick={replayInvitation} className="mt-12 inline-flex min-h-[44px] items-center gap-2 font-serif text-lg text-maroon underline decoration-gold underline-offset-4">
           <MailOpen className="h-4 w-4" aria-hidden="true" />
-          <T en="Close the curtains and play again" hi="निमंत्रण फिर से खोलें" />
+          <T en={world ? "Play the opening again" : "Close the curtains and play again"} hi="निमंत्रण फिर से खोलें" />
         </button>
       </div>
     </footer>
@@ -418,6 +425,7 @@ function Closing() {
 }
 
 export default function SceneInvitation() {
+  const film = useScene().kind === "film";
   return (
     <>
       <main>
@@ -428,7 +436,17 @@ export default function SceneInvitation() {
         <Family />
         <Venue />
       </main>
-      <Closing />
+      <Closing
+        band={!film}
+        blessings={!film}
+        art={
+          film ? (
+            <SceneImage name="dance-above" alt="The couple dancing, seen from above" className="scene-tint scene-photo mx-auto h-auto w-full max-w-3xl" />
+          ) : (
+            <Drawing light={6} dark={8} alt="" />
+          )
+        }
+      />
     </>
   );
 }

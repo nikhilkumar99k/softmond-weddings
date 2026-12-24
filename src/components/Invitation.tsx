@@ -9,6 +9,7 @@ import Navbar from "./Navbar";
 import Petals from "./Petals";
 import StageInvitation from "./stage/StageInvitation";
 import SceneInvitation from "./scene/SceneInvitation";
+import WorldInvitation from "./world/WorldInvitation";
 import Sparkles from "./Sparkles";
 import Providers from "./Providers";
 import { WeddingProvider } from "./WeddingContext";
@@ -31,7 +32,12 @@ export default function Invitation({ wedding, demo = false }: { wedding: Wedding
         <Providers>
           <MusicProvider track={wedding.music ?? songFor(theme)}>
             <Envelope />
-            {scene ? (
+            {theme.art.world ? (
+              <>
+                <Navbar />
+                <WorldInvitation />
+              </>
+            ) : scene ? (
               /* First Dance and the devotional designs; petals fall only where the scene is a painting */
               <>
                 {scene.kind === "painting" && <Petals count={14} />}

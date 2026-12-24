@@ -39,10 +39,12 @@ export type ThemeArt = {
   pillars?: [ArtName, ArtName, ArtName];
   /** a film or painting that the whole design is built around, with its own page */
   scene?: SceneSpec;
+  /** one of the eight worlds: its own opening, scene and page (src/components/world) */
+  world?: WorldId;
   /** how each part is presented — this is what makes the themes feel different, not only look different */
   layout: {
     /** palace doors · velvet curtains that part · glitter, then satin curtains on a spotlight · velvet over a film or painting · an invitation card that lifts away · an envelope sealed with wax */
-    opening: "gate" | "curtain" | "spotlight" | "scene" | "card" | "minimal";
+    opening: "gate" | "curtain" | "spotlight" | "scene" | "world" | "card" | "minimal";
     /** the page itself: the classic sections (default) or the modern full-screen "stage" chapters (Crimson Stage) */
     page?: "classic" | "stage";
     countdown: "arches" | "circles" | "panels" | "minimal";
@@ -52,6 +54,8 @@ export type ThemeArt = {
     skin: "royal" | "festive" | "temple" | "minimal" | "regal" | "garden" | "crimson" | "kasavu" | "mughal" | "midnight" | "postcard" | "velvet" | "stage" | "scene";
   };
 };
+
+export type WorldId = "rajasthan" | "ruby" | "temple" | "forest" | "ivory" | "midnight" | "cherry" | "road";
 
 /** The designs built around one film or painting (src/components/scene) */
 export type SceneSpec = {
@@ -184,6 +188,32 @@ export const themes: Theme[] = [
     ],
   },
   {
+    id: "royal-rajasthan",
+    name: "Royal Rajasthan",
+    tagline: "Elephants at the gate, a sandstone palace at sunset, and you walk right in.",
+    tier: "Signature",
+    tags: ["Hindu", "Royal", "North Indian"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_red_rose_drop", "single_pink_rose_drop_asset"], petal: "red_rose_petal", world: "rajasthan", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "maroon-sandstone", name: "Maroon & Sandstone", dark: false, palette: { primaryLight: "158 44 62", primary: "122 20 38", primaryDeep: "86 10 24", accentLight: "232 200 136", accent: "186 138 72", accentDeep: "134 94 38", ivory: "255 246 232", ivoryDeep: "246 226 198", champagne: "248 228 202", sand: "236 208 174", paper: "252 236 214", wash: "236 194 148", ink: "66 32 24", inkSoft: "114 76 58", onArt: "122 20 38", onArtFill: "255 246 232" } },
+      { id: "maroon-night", name: "Maroon Night", dark: true, palette: { primaryLight: "252 224 172", primary: "242 208 146", primaryDeep: "214 170 98", accentLight: "242 214 156", accent: "180 134 74", accentDeep: "226 180 104", ivory: "76 12 26", ivoryDeep: "92 20 34", champagne: "104 28 42", sand: "96 24 38", paper: "52 6 17", wash: "140 40 50", ink: "252 238 218", inkSoft: "226 194 170", onArt: "110 16 32", onArtFill: "255 246 232" } },
+    ],
+  },
+  {
+    id: "enchanted-forest",
+    name: "Enchanted Forest",
+    tagline: "Carry a light into the trees until every lantern glows for the two of you.",
+    tier: "Signature",
+    tags: ["Hindu", "Christian", "Garden"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_mogra_jasmine_drop_asset", "single_ivory_rose_bud_drop_asset"], petal: "single_mogra_jasmine_drop_asset", world: "forest", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "forest-night", name: "Forest & Warm Gold", dark: true, palette: { primaryLight: "250 236 184", primary: "240 216 146", primaryDeep: "212 180 100", accentLight: "240 218 156", accent: "160 140 82", accentDeep: "216 184 108", ivory: "22 44 30", ivoryDeep: "32 58 40", champagne: "40 68 48", sand: "36 62 44", paper: "11 27 18", wash: "66 104 66", ink: "242 244 226", inkSoft: "190 204 176", onArt: "24 56 36", onArtFill: "250 250 238" } },
+      { id: "moss-morning", name: "Moss Morning", dark: false, palette: { primaryLight: "70 108 58", primary: "44 78 40", primaryDeep: "26 52 24", accentLight: "226 208 150", accent: "174 146 76", accentDeep: "116 92 34", ivory: "250 252 242", ivoryDeep: "228 236 212", champagne: "230 238 214", sand: "214 226 196", paper: "241 246 230", wash: "206 222 180", ink: "32 48 30", inkSoft: "84 100 76", onArt: "44 78 40", onArtFill: "250 252 242" } },
+    ],
+  },
+  {
     id: "varmala",
     name: "Varmala",
     tagline: "A classic North Indian wedding — crimson, gold and the varmala moment.",
@@ -237,6 +267,32 @@ export const themes: Theme[] = [
       { id: "kailash-night", name: "Kailash Night", dark: true, palette: { primaryLight: "250 234 196", primary: "238 214 160", primaryDeep: "212 182 118", accentLight: "240 220 172", accent: "160 138 94", accentDeep: "214 186 128", ivory: "22 36 60", ivoryDeep: "30 46 74", champagne: "38 56 88", sand: "34 52 80", paper: "14 25 44", wash: "60 92 140", ink: "238 242 248", inkSoft: "180 194 214", onArt: "24 46 84", onArtFill: "248 250 254" } },
       { id: "himalaya", name: "Himalaya", dark: false, palette: { primaryLight: "66 98 146", primary: "34 64 110", primaryDeep: "20 42 78", accentLight: "222 206 170", accent: "168 144 100", accentDeep: "112 90 48", ivory: "252 253 255", ivoryDeep: "230 237 246", champagne: "228 236 246", sand: "214 225 239", paper: "241 245 250", wash: "208 224 242", ink: "26 38 58", inkSoft: "82 98 122", onArt: "34 64 110", onArtFill: "252 253 255" } },
       { id: "rudraksha", name: "Rudraksha", dark: true, palette: { primaryLight: "248 220 176", primary: "236 200 148", primaryDeep: "210 168 110", accentLight: "240 214 170", accent: "166 128 88", accentDeep: "216 176 122", ivory: "50 32 24", ivoryDeep: "62 41 31", champagne: "76 51 39", sand: "70 46 35", paper: "34 21 15", wash: "120 78 50", ink: "248 238 226", inkSoft: "208 186 168", onArt: "84 44 24", onArtFill: "255 248 238" } },
+    ],
+  },
+  {
+    id: "cherry-blossom",
+    name: "Cherry Blossom",
+    tagline: "A drift of petals, one breath of wind, and spring by the lake.",
+    tier: "Signature",
+    tags: ["Hindu", "Christian", "Garden"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_pink_rose_drop_asset", "single_mogra_jasmine_drop_asset"], petal: "single_falling_rose_petal", world: "cherry", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "blush", name: "Blush & Sage", dark: false, palette: { primaryLight: "176 66 108", primary: "142 40 80", primaryDeep: "100 22 54", accentLight: "222 212 170", accent: "150 164 122", accentDeep: "92 108 66", ivory: "255 252 251", ivoryDeep: "250 232 236", champagne: "252 234 238", sand: "242 220 226", paper: "254 243 244", wash: "246 206 218", ink: "70 36 50", inkSoft: "118 82 94", onArt: "142 40 80", onArtFill: "255 252 251" } },
+      { id: "sage", name: "Sage & Ivory", dark: false, palette: { primaryLight: "84 112 74", primary: "54 82 48", primaryDeep: "34 56 30", accentLight: "240 206 214", accent: "196 136 152", accentDeep: "142 74 94", ivory: "254 254 248", ivoryDeep: "234 240 226", champagne: "236 242 228", sand: "222 230 212", paper: "246 249 240", wash: "214 226 202", ink: "44 54 40", inkSoft: "92 104 84", onArt: "54 82 48", onArtFill: "254 254 248" } },
+    ],
+  },
+  {
+    id: "ruby-hour",
+    name: "The Ruby Hour",
+    tagline: "The clock runs to your hour, the velvet parts, and there you are.",
+    tier: "Signature",
+    tags: ["Hindu", "Modern", "Dark"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_red_rose_drop", "single_pink_rose_drop_asset"], petal: "red_rose_petal", world: "ruby", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "ruby", name: "Ruby & Rose Gold", dark: true, palette: { primaryLight: "255 224 212", primary: "246 204 188", primaryDeep: "222 164 144", accentLight: "246 208 190", accent: "176 112 94", accentDeep: "224 160 140", ivory: "62 8 22", ivoryDeep: "78 14 30", champagne: "90 20 38", sand: "82 16 32", paper: "36 3 12", wash: "132 24 48", ink: "254 238 232", inkSoft: "224 188 180", onArt: "120 14 36", onArtFill: "255 244 240" } },
+      { id: "rose-gold", name: "Rose Gold", dark: false, palette: { primaryLight: "160 32 60", primary: "128 14 40", primaryDeep: "90 6 26", accentLight: "240 204 188", accent: "188 124 104", accentDeep: "142 82 64", ivory: "255 248 245", ivoryDeep: "248 228 222", champagne: "250 230 224", sand: "240 212 204", paper: "253 240 235", wash: "240 200 190", ink: "68 24 32", inkSoft: "122 78 80", onArt: "128 14 40", onArtFill: "255 248 245" } },
     ],
   },
   {
@@ -504,6 +560,58 @@ export const themes: Theme[] = [
       { id: "sandstone", name: "Sandstone", dark: false, palette: { primaryLight: "168 52 48", primary: "132 26 30", primaryDeep: "94 14 18", accentLight: "236 206 152", accent: "194 144 82", accentDeep: "134 86 30", ivory: "255 250 241", ivoryDeep: "247 230 208", champagne: "248 232 210", sand: "238 216 188", paper: "251 241 227", wash: "240 204 160", ink: "64 36 28", inkSoft: "114 80 64", onArt: "132 26 30", onArtFill: "255 250 241" } },
       { id: "deep-aarti", name: "Aarti Night", dark: true, palette: { primaryLight: "252 222 160", primary: "244 206 132", primaryDeep: "218 172 92", accentLight: "246 220 162", accent: "180 136 74", accentDeep: "228 184 108", ivory: "66 14 20", ivoryDeep: "80 20 27", champagne: "94 26 34", sand: "86 23 30", paper: "44 7 12", wash: "140 40 36", ink: "250 236 218", inkSoft: "220 184 166", onArt: "112 18 26", onArtFill: "255 248 234" } },
       { id: "sandhya", name: "Sandhya", dark: true, palette: { primaryLight: "250 218 178", primary: "242 200 150", primaryDeep: "216 168 112", accentLight: "242 214 168", accent: "170 134 96", accentDeep: "220 180 130", ivory: "42 36 70", ivoryDeep: "52 45 84", champagne: "62 54 98", sand: "57 50 90", paper: "28 23 50", wash: "104 76 130", ink: "246 238 240", inkSoft: "198 188 210", onArt: "84 30 58", onArtFill: "255 248 240" } },
+    ],
+  },
+  {
+    id: "ivory-palace",
+    name: "Ivory Palace",
+    tagline: "A chandelier lights, ivory sheers draw back, and the lake palace is yours.",
+    tier: "Signature",
+    tags: ["Hindu", "Christian", "Royal"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_mogra_jasmine_drop_asset", "single_ivory_rose_bud_drop_asset"], petal: "single_mogra_jasmine_drop_asset", world: "ivory", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "ivory-champagne", name: "Ivory & Champagne", dark: false, palette: { primaryLight: "150 116 62", primary: "116 84 36", primaryDeep: "82 58 20", accentLight: "236 218 178", accent: "192 160 102", accentDeep: "130 100 46", ivory: "255 254 250", ivoryDeep: "246 238 222", champagne: "248 240 224", sand: "236 226 206", paper: "252 247 238", wash: "238 222 190", ink: "62 50 34", inkSoft: "112 96 74", onArt: "116 84 36", onArtFill: "255 254 250" } },
+      { id: "champagne-dusk", name: "Champagne Dusk", dark: true, palette: { primaryLight: "252 238 208", primary: "242 222 180", primaryDeep: "216 190 142", accentLight: "242 224 184", accent: "166 142 100", accentDeep: "220 192 142", ivory: "58 48 40", ivoryDeep: "72 60 50", champagne: "84 70 58", sand: "78 65 54", paper: "42 34 28", wash: "126 104 78", ink: "252 246 234", inkSoft: "214 200 180", onArt: "92 68 34", onArtFill: "255 252 244" } },
+    ],
+  },
+  {
+    id: "midnight-royal",
+    name: "Midnight Royal",
+    tagline: "An eclipse, a ring of gold, and a palace lit by a full moon.",
+    tier: "Signature",
+    tags: ["Hindu", "Royal", "Dark", "Reception"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_red_rose_drop", "single_pink_rose_drop_asset"], petal: "red_rose_petal", world: "midnight", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "midnight-gold", name: "Midnight & Gold", dark: true, palette: { primaryLight: "255 236 180", primary: "244 214 138", primaryDeep: "214 176 92", accentLight: "246 220 152", accent: "158 122 62", accentDeep: "222 182 98", ivory: "18 17 24", ivoryDeep: "29 27 36", champagne: "38 35 44", sand: "34 31 40", paper: "8 8 13", wash: "82 62 32", ink: "250 244 230", inkSoft: "200 188 166", onArt: "46 32 12", onArtFill: "255 250 236" } },
+      { id: "bronze", name: "Bronze", dark: true, palette: { primaryLight: "255 226 190", primary: "238 194 146", primaryDeep: "204 152 104", accentLight: "240 200 156", accent: "158 108 72", accentDeep: "220 164 116", ivory: "36 22 17", ivoryDeep: "49 31 24", champagne: "60 39 30", sand: "54 35 27", paper: "21 12 9", wash: "116 72 44", ink: "252 240 228", inkSoft: "210 184 162", onArt: "78 40 20", onArtFill: "255 248 240" } },
+    ],
+  },
+  {
+    id: "road-to-forever",
+    name: "Road to Forever",
+    tagline: "The crossing gate lifts and a little vintage car sets off, with you along for the ride.",
+    tier: "Signature",
+    tags: ["Hindu", "Christian", "Modern", "Destination"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_mogra_jasmine_drop_asset", "single_ivory_rose_bud_drop_asset"], petal: "single_mogra_jasmine_drop_asset", world: "road", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "terracotta-sage", name: "Terracotta & Sage", dark: false, palette: { primaryLight: "184 86 54", primary: "148 58 32", primaryDeep: "106 38 18", accentLight: "232 206 150", accent: "172 142 92", accentDeep: "116 88 44", ivory: "255 251 240", ivoryDeep: "242 232 208", champagne: "244 234 210", sand: "230 220 194", paper: "250 243 226", wash: "222 204 164", ink: "58 46 34", inkSoft: "106 92 70", onArt: "148 58 32", onArtFill: "255 251 240" } },
+      { id: "sunset-drive", name: "Sunset Drive", dark: true, palette: { primaryLight: "255 226 186", primary: "250 200 146", primaryDeep: "224 160 108", accentLight: "248 214 160", accent: "170 126 92", accentDeep: "232 176 118", ivory: "62 36 40", ivoryDeep: "78 48 50", champagne: "90 56 58", sand: "84 52 54", paper: "42 23 29", wash: "150 78 58", ink: "254 242 226", inkSoft: "220 194 176", onArt: "120 46 26", onArtFill: "255 250 240" } },
+    ],
+  },
+  {
+    id: "sacred-mandir",
+    name: "Sacred Mandir",
+    tagline: "Ring the bell: the lamps light, dawn breaks and the temple welcomes you.",
+    tier: "Signature",
+    tags: ["Hindu", "Devotional"],
+    placeholder: false,
+    art: { frame: { kind: "type" }, hang: null, feet: null, garland: null, corner: "corner_floral_gold_frame", closing: null, flowers: ["single_marigold_flower_drop_asset", "single_red_rose_drop"], petal: "red_rose_petal", world: "temple", layout: { opening: "world", countdown: "minimal", events: "timeline", family: "names", skin: "scene" } },
+    colors: [
+      { id: "saffron-cream", name: "Saffron & Cream", dark: false, palette: { primaryLight: "190 84 20", primary: "156 58 10", primaryDeep: "112 38 4", accentLight: "244 208 128", accent: "204 148 48", accentDeep: "136 92 14", ivory: "255 251 240", ivoryDeep: "252 236 204", champagne: "253 234 198", sand: "246 220 172", paper: "255 244 222", wash: "252 206 128", ink: "72 38 14", inkSoft: "122 84 48", onArt: "156 58 10", onArtFill: "255 251 240" } },
+      { id: "temple-gold", name: "Temple Night", dark: true, palette: { primaryLight: "255 226 156", primary: "248 206 118", primaryDeep: "222 170 76", accentLight: "250 220 150", accent: "186 138 62", accentDeep: "232 184 92", ivory: "72 28 10", ivoryDeep: "88 38 16", champagne: "102 46 20", sand: "94 42 18", paper: "48 17 6", wash: "160 78 24", ink: "255 240 216", inkSoft: "226 194 154", onArt: "130 50 10", onArtFill: "255 250 236" } },
     ],
   },
 ];

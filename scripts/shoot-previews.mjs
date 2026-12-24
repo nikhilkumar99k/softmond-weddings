@@ -47,7 +47,7 @@ for (const [t, c] of TODO) {
   await sleep(3000);
   // hide the demo pill and the floating buttons, then let the hero animations finish
   await ev(`document.querySelectorAll('[data-demo-pill], [data-music-toggle], button[aria-label="Back to top"]').forEach(e=>e.style.visibility='hidden');document.fonts.ready.then(()=>1)`);
-  await ev(`window.scrollTo(0, Math.max(0, document.querySelector('#home h1').getBoundingClientRect().top + scrollY - (document.querySelector(".scene-painting") ? 590 : 300)))`);
+  await ev(`window.scrollTo(0, Math.max(0, document.querySelector('#home h1').getBoundingClientRect().top + scrollY - (document.querySelector(".scene-painting, .world-hero") ? 737 : 300)))`);
   await sleep(2500);
   // First Dance: stop its film on a clear pose, not mid-spin
   await ev(`new Promise((r)=>{const v=document.querySelector("#home video");if(!v)return r();v.pause();v.onseeked=()=>setTimeout(r,200);v.currentTime=3.5;setTimeout(r,2500)})`);

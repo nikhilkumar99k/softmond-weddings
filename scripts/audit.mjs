@@ -102,7 +102,7 @@ async function opening(t, reduced) {
   if (!/Sharma Ji/.test(await dialog.innerText())) report(where, "guest name missing");
   for (const p of (await page.evaluate(() => { const d = document.querySelector("[role=dialog]"); return [...d.querySelectorAll("p,button")].filter((e) => { const r = e.getBoundingClientRect(); return e.innerText?.trim() && r.height && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); }).map((e) => e.innerText.trim().slice(0, 30)); }))) report(where, `cut off: "${p}"`);
   const shut = async () => { try { await dialog.waitFor({ state: "detached", timeout: 7000 }); return true; } catch { return false; } };
-  const button = dialog.getByRole("button", { name: /open|seal/i }).last();
+  const button = dialog.locator("[data-open]").or(dialog.getByRole("button", { name: /open|seal/i })).last();
   await button.click({ timeout: 5000 }).catch((e) => report(where, `cannot tap: ${e.message.split("\n")[0]}`));
   if (!(await shut())) report(where, "does not open");
   if ((await page.evaluate(() => document.documentElement.style.overflow)) === "hidden") report(where, "page stays locked");
@@ -111,7 +111,7 @@ async function opening(t, reduced) {
     await page.waitForTimeout(1500);
     if (!(await dialog.count())) report(where, "replay does not close it again");
     await page.keyboard.press("Tab");
-    await dialog.getByRole("button", { name: /open|seal/i }).last().press("Enter").catch(() => report(where, "no keyboard access"));
+    await dialog.locator("[data-open]").or(dialog.getByRole("button", { name: /open|seal/i })).last().press("Enter").catch(() => report(where, "no keyboard access"));
     if (!(await shut())) report(where, "does not open from the keyboard");
   }
   errs.forEach((e) => report(where, `script error: ${e}`));

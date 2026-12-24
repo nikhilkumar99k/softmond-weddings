@@ -1098,3 +1098,208 @@ html[lang="hi"] .scene-title { font-size: clamp(2rem, 8.5vw, 3.4rem); line-heigh
 [data-skin="scene"] .btn-outline[class*="!px-2"] { padding-inline: 1rem !important; }
 [data-skin="scene"] a[href^="tel:"] { font-size: 1.05rem; font-weight: 400; letter-spacing: 0.03em; }
 [data-skin="scene"][data-dark] .scene-map { filter: grayscale(0.5) brightness(0.8); }
+
+/* ---------- The eight worlds (src/components/world) ---------- */
+[data-theme="royal-rajasthan"] { --world-font: var(--font-rozha); }
+[data-theme="ruby-hour"] { --world-font: var(--font-bodoni); }
+[data-theme="sacred-mandir"] { --world-font: var(--font-yatra); }
+[data-theme="enchanted-forest"] { --world-font: var(--font-fell); }
+[data-theme="ivory-palace"] { --world-font: var(--font-italiana); }
+[data-theme="midnight-royal"] { --world-font: var(--font-cinzel); }
+[data-theme="cherry-blossom"] { --world-font: var(--font-pinyon); }
+[data-theme="road-to-forever"] { --world-font: var(--font-limelight); }
+:is([data-theme="royal-rajasthan"], [data-theme="ruby-hour"], [data-theme="sacred-mandir"], [data-theme="enchanted-forest"], [data-theme="ivory-palace"], [data-theme="midnight-royal"], [data-theme="cherry-blossom"], [data-theme="road-to-forever"]) :is(.font-script, .scene-title) {
+  font-family: var(--world-font), var(--font-script-hi), var(--font-script-pa), serif;
+}
+:is([data-theme="ruby-hour"], [data-theme="enchanted-forest"]) :is(.font-script, .scene-title) { font-style: italic; }
+[data-theme="midnight-royal"] .font-script { letter-spacing: 0.02em; }
+
+/* hero */
+.world .scene-names { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 0.18em; font-size: clamp(2rem, 9.6vw, 5.2rem); line-height: 1.15; }
+.world .scene-names .scene-and { font-size: 0.46em; }
+[data-theme="cherry-blossom"] .world .scene-names { font-size: clamp(2.3rem, 11.4vw, 6.4rem); }
+[data-theme="midnight-royal"] .world .scene-names { font-size: clamp(1.7rem, 7.8vw, 4.4rem); }
+[data-theme="road-to-forever"] .world .scene-names { font-size: clamp(1.9rem, 9vw, 5rem); }
+.world .scene-title { font-size: clamp(2rem, 8.4vw, 3.8rem); line-height: 1.2; }
+[data-theme="cherry-blossom"] .world .scene-title { font-size: clamp(2.6rem, 10.5vw, 4.8rem); }
+[data-theme="midnight-royal"] .world .scene-title { font-size: clamp(1.6rem, 6.6vw, 3rem); }
+html[lang="hi"] .world .scene-title { font-size: clamp(1.9rem, 7.6vw, 3.2rem); line-height: 1.4; }
+.world-focus { transform-origin: var(--to, 50% 50%); }
+.world-painting { object-position: var(--at, 50% 50%); }
+.world-words { background: linear-gradient(180deg, transparent, rgb(var(--c-paper) / 0.72) 20%, rgb(var(--c-paper) / 0.94) 42%, rgb(var(--c-paper))); padding-top: min(22svh, 11rem); }
+@media (min-aspect-ratio: 1/1) { .world-focus { transform-origin: var(--to-wide, 50% 50%); } .world-words { padding-bottom: 5rem; } }
+.world-page { background: rgb(var(--c-paper)); }
+.world-hero::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 18svh; background: linear-gradient(180deg, transparent, rgb(var(--c-paper))); pointer-events: none; }
+
+/* pieces */
+.world-story { width: min(74vw, 25rem); }
+.world-closing { width: min(80vw, 27rem); }
+.world-closing[class~="world-piece"] { max-height: 24rem; object-fit: contain; }
+.world-piece { filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.18)); }
+.world-window { width: min(80vw, 26rem); aspect-ratio: 4/5; border-radius: 50% 50% 0 0 / 40% 40% 0 0; overflow: hidden; outline: 1px solid rgb(var(--c-gold)); outline-offset: 9px; }
+.world-window img { animation: world-pan 26s ease-in-out infinite alternate; }
+@keyframes world-pan { from { object-position: 26% 50%; transform: scale(1.04); } to { object-position: 74% 50%; transform: scale(1.16); } }
+@keyframes world-walk { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: translateY(-1.6%) rotate(1.1deg); } }
+.world-walk { transform-origin: 50% 100%; animation: world-walk 1.8s ease-in-out infinite; }
+@keyframes world-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.world-sway { transform-origin: 50% 0; animation: world-sway 5.5s ease-in-out infinite; }
+@keyframes world-flutter { 0%, 100% { transform: translateY(0) scaleX(1); } 25% { transform: translateY(-8px) scaleX(0.72); } 50% { transform: translateY(-3px) scaleX(1); } 75% { transform: translateY(-11px) scaleX(0.76); } }
+.world-flutter { animation: world-flutter 2.6s ease-in-out infinite; }
+
+/* countdown over the scene: always light words on a dark veil, whatever the palette */
+.world-interlude { --c-maroon: 255 240 212; --c-maroon-deep: 244 222 180; --c-ivory: 44 18 16; --c-ink: 255 248 236; --c-ink-soft: 246 232 212; }
+.world-interlude .scene-band { background: transparent; text-shadow: 0 2px 14px rgb(0 0 0 / 0.6); }
+.world-interlude .btn-primary { text-shadow: none; }
+.world-veil { background: linear-gradient(180deg, rgb(var(--c-paper)), rgb(20 10 12 / 0.62) 22%, rgb(20 10 12 / 0.62) 78%, rgb(var(--c-paper))); }
+
+/* events along a line that fills as the guest reads */
+.trail { position: relative; max-width: 60rem; margin: 3.5rem auto 0; display: grid; gap: 4.5rem; }
+.trail-line { position: absolute; top: 0; bottom: 0; left: 2.9rem; width: 2px; margin-left: -1px; background: rgb(var(--c-gold) / 0.28); }
+.trail-done { position: absolute; inset: 0; background: rgb(var(--c-gold)); transform-origin: top; }
+.trail-item { position: relative; display: grid; grid-template-columns: 5.8rem minmax(0, 1fr); gap: 0.9rem; align-items: start; }
+.trail-marker { position: relative; display: flex; justify-content: center; }
+@media (min-width: 1024px) {
+  .trail { gap: 6rem; }
+  .trail-line { left: 50%; }
+  .trail-item { grid-template-columns: 1fr 13rem 1fr; gap: 1.5rem; align-items: center; }
+  .trail-marker { grid-column: 2; grid-row: 1; }
+  .trail-body { grid-column: 3; grid-row: 1; }
+  .trail-odd .trail-body { grid-column: 1; text-align: right; }
+  .trail-odd .trail-body .flex { justify-content: flex-end; }
+}
+.world-lit { filter: brightness(0.5) saturate(0.6); transition: filter 1.1s ease; }
+[data-lit] .world-lit { filter: drop-shadow(0 0 22px rgb(255 190 90 / 0.75)); }
+.world-hand { transition: transform 1.8s cubic-bezier(0.5, 0, 0.2, 1); }
+[data-lit] .world-hand { transform: rotate(var(--turn)); }
+.world-moon { filter: brightness(0.6); transition: filter 1.2s ease; }
+[data-lit] .world-moon { filter: drop-shadow(0 0 18px rgb(250 226 160 / 0.6)); }
+.world-bloom { transform: scale(0.15) rotate(-70deg); transition: transform 1.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+[data-lit] .world-bloom { transform: none; }
+.trail-forest .trail-line { width: 5px; margin-left: -2.5px; border-radius: 9px; background: rgb(var(--c-wash)); }
+.trail-forest .trail-done { background: linear-gradient(90deg, rgb(var(--c-gold-deep)), rgb(var(--c-gold-light))); border-radius: 9px; }
+.trail-cherry .trail-line { width: 6px; margin-left: -3px; border-radius: 9px; background: #7a4a3c33; }
+.trail-cherry .trail-done { background: #7a4a3c; border-radius: 9px; }
+.trail-midnight .trail-line { background: repeating-linear-gradient(180deg, rgb(var(--c-gold) / 0.5) 0 2px, transparent 2px 12px); }
+.trail-midnight .trail-done { background: linear-gradient(180deg, transparent, rgb(var(--c-gold))); }
+/* the ivory palace: each day inside a golden arch, no line */
+.trail-ivory .trail-line { display: none; }
+.trail-ivory { max-width: 26rem; }
+.trail-ivory .trail-item { display: block; text-align: center; padding: 6.6rem 1.8rem 2.2rem; }
+.trail-ivory .trail-item::before { content: ""; position: absolute; inset: 38% 2.2% 0; border: solid rgb(var(--c-gold)); border-width: 0 4px 4px; background: linear-gradient(180deg, transparent, rgb(var(--c-ivory)) 30%); }
+.trail-ivory .trail-body { position: relative; text-align: center; }
+.trail-ivory .trail-body .flex { justify-content: center; }
+.ivory-event-arch { position: absolute; inset: 0 0 auto; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 56%, transparent 74%); mask-image: linear-gradient(#000 56%, transparent 74%); opacity: 0; transform: translateY(14px); transition: opacity 1s ease, transform 1s ease; }
+[data-lit] .ivory-event-arch { opacity: 1; transform: none; }
+/* the road, with the car driving down it */
+.trail-road .trail-line { width: 34px; margin-left: -17px; border-radius: 6px; background: linear-gradient(90deg, transparent 47%, #fbf4e4 47% 53%, transparent 53%) 0 0 / 100% 30px, var(--r-road); -webkit-mask: none; }
+.trail-road .trail-line::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 16px, var(--r-road) 16px 30px); }
+.trail-road .trail-done { display: none; }
+.trail-car { position: absolute; z-index: 2; left: 50%; width: 4.6rem; margin: -1.4rem 0 0 -2.3rem; filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.3)); }
+@media (min-width: 1024px) { .trail-car { width: 7rem; margin: -2.1rem 0 0 -3.5rem; } }
+.milestone { position: relative; width: 4.3rem; border-radius: 2.2rem 2.2rem 5px 5px; overflow: hidden; background: #fffdf5; box-shadow: 0 0 0 1px #0000001f, 0 10px 14px -8px rgb(0 0 0 / 0.5); text-align: center; }
+.milestone span { display: block; }
+.milestone-cap { background: #e8b13c; color: #3a2a12; font-family: var(--font-display), var(--font-deva), sans-serif; padding: 0.95rem 0 0.3rem; font-size: 0.95rem; }
+.milestone-day { color: #2c241c; font-family: var(--font-limelight), var(--font-deva), serif; font-size: 2.1rem; line-height: 1; padding: 0.55rem 0 0.7rem; }
+
+/* buttons on the openings */
+.world-btn-rosegold { background: linear-gradient(120deg, #fbdccd, #d99c86 60%, #f3c5b1); border-color: #fbe3d8; color: #3c0612; }
+.world-btn-gold { background: linear-gradient(120deg, #f8e6b4, #cfa653 60%, #f1d793); border-color: #f8e9c4; color: #33240a; }
+.world-btn-blush { background: #8e2850; border-color: #8e2850; color: #fff6f8; }
+.world-btn-terra { background: #943a20; border-color: #943a20; color: #fff8ec; }
+.world-gold { background: linear-gradient(100deg, #b98a3e, #fbeab8 35%, #cfa04e 60%, #fff1c6 80%, #b98a3e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Sacred Mandir */
+.temple-scene { overflow: hidden; background: linear-gradient(180deg, #1c0a12, #3a1310 55%, #1a0805); }
+.temple-scene::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1.8s ease 0.5s; background: linear-gradient(180deg, #f2a13f, #fbcf82 34%, #fff0cf 62%, #ffe3b0); }
+.temple-scene[data-lit]::before { opacity: 1; }
+[data-theme="sacred-mandir"][data-dark] .temple-scene::before { background: linear-gradient(180deg, #5a1a10, #b4551c 40%, #7a3010 66%, #300f05); }
+.temple-rays { position: absolute; left: 50%; top: 36%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; background: repeating-conic-gradient(rgb(255 236 180 / 0.5) 0 6deg, transparent 6deg 15deg); -webkit-mask-image: radial-gradient(closest-side, #000, transparent 60%); mask-image: radial-gradient(closest-side, #000, transparent 60%); opacity: 0; transition: opacity 1.8s ease 0.9s; animation: world-turn 160s linear infinite; }
+.temple-sun { position: absolute; left: 50%; top: 36%; width: min(92vw, 34rem); aspect-ratio: 1; transform: translate(-50%, -50%) scale(0.5); border-radius: 50%; background: radial-gradient(closest-side, #fff8dc, #ffdf94 45%, transparent); opacity: 0; transition: opacity 1.4s ease 0.4s, transform 2.4s ease 0.4s; }
+[data-lit] > .temple-rays { opacity: 1; }
+[data-lit] > .temple-sun { opacity: 0.95; transform: translate(-50%, -50%); }
+@keyframes world-turn { to { transform: rotate(1turn); } }
+.temple-build { position: absolute; left: 50%; bottom: 41%; width: min(94vw, 46svh); aspect-ratio: 776/778; transform: translateX(-50%); filter: brightness(0.3) saturate(0.7); transition: filter 1.8s ease 0.5s; }
+[data-lit] > .temple-build { filter: drop-shadow(0 18px 20px rgb(120 60 10 / 0.35)); }
+.temple-diya { position: absolute; bottom: -7%; width: 15%; transform: translateX(-50%); opacity: 0; transition: opacity 0.5s ease; }
+[data-lit] .temple-diya { opacity: 1; filter: drop-shadow(0 0 16px rgb(255 190 80 / 0.9)); }
+.temple-bell { position: absolute; z-index: 11; top: -1.5rem; left: 50%; height: min(34svh, 19rem); transform-origin: 50% 0; translate: -50% 0; pointer-events: none; filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.5)); }
+.temple-ring { position: absolute; left: 50%; top: min(25svh, 14rem); width: 9rem; height: 9rem; margin: -4.5rem; border-radius: 50%; border: 3px solid rgb(255 214 130 / 0.9); animation: temple-ring 2.2s cubic-bezier(0.1, 0.6, 0.4, 1) both; pointer-events: none; }
+@keyframes temple-ring { from { transform: scale(0.4); opacity: 0; } 12% { opacity: 1; } to { transform: scale(11); opacity: 0; } }
+.world-hero-temple .world-words { background: linear-gradient(180deg, transparent, rgb(var(--c-paper) / 0.9) 22%, rgb(var(--c-paper)) 46%); padding-top: 6rem; }
+
+/* Enchanted Forest: a round of light that follows the finger, then fills the wood */
+@property --light { syntax: "<length>"; inherits: true; initial-value: 150px; }
+@property --hole { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.forest-dark { --x: 50%; --y: 40%; --light: 150px; background: radial-gradient(circle at var(--x) var(--y), rgb(255 214 120 / 0.1), rgb(5 14 8 / 0.5) calc(var(--light) * 0.6), rgb(4 11 6 / 0.99) var(--light)); transition: --light 2.2s cubic-bezier(0.5, 0, 0.3, 1); }
+.forest-dark[data-lit] { --light: 230vmax; }
+
+/* Ivory Palace */
+.ivory-drape {
+  background:
+    linear-gradient(90deg, transparent 88%, rgb(120 90 50 / 0.28)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.75) 0 1.1%, rgb(196 172 132 / 0.34) 4.2%, rgb(255 253 246 / 0.2) 7.4%, rgb(168 142 100 / 0.26) 9.6%, rgb(255 255 255 / 0.55) 11.6%),
+    linear-gradient(180deg, #fbf4e6, #f4e8d2 60%, #ecdcc0);
+}
+.ivory-light { filter: brightness(0.62) saturate(0.7); transition: filter 0.9s ease; }
+.ivory-light::after { content: ""; position: absolute; inset: -60%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 150 / 0.95), rgb(255 226 150 / 0.3) 45%, transparent); opacity: 0; transition: opacity 0.9s ease; mix-blend-mode: soft-light; }
+.ivory-light[data-lit] { filter: brightness(1.12); }
+.ivory-light[data-lit]::after { opacity: 1; }
+
+/* Midnight Royal: everything is measured from the ring's radius */
+.midnight-sky { --r0: min(40vw, 25svh, 14rem); --hole: var(--r0); --cy: 41%; transition: --hole 1.9s cubic-bezier(0.7, 0, 0.5, 1) 1.6s; }
+.midnight-sky[data-open] { --hole: 150vmax; }
+.midnight-dark { background: radial-gradient(circle at 50% var(--cy), transparent calc(var(--hole) - 1px), #0a0a12 var(--hole), #05050a calc(var(--hole) + 45vmax)); }
+.midnight-ring { position: absolute; left: 50%; top: var(--cy); width: calc(var(--hole) * 2); height: calc(var(--hole) * 2); translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 3px #ffe9ae, 0 0 26px 7px rgb(248 206 112 / 0.85), 0 0 90px 26px rgb(214 150 60 / 0.42), inset 0 0 22px 3px rgb(255 214 130 / 0.6); }
+.midnight-ring::after { content: ""; position: absolute; left: 85.4%; top: 14.6%; width: 2.6rem; height: 2.6rem; margin: -1.3rem; border-radius: 50%; background: radial-gradient(closest-side, #fff, #fff2c9 30%, transparent); animation: scene-lamp 3.4s ease-in-out infinite; }
+.midnight-port { position: absolute; z-index: 12; pointer-events: none; left: 50%; top: var(--cy); width: calc(var(--r0) * 2); height: calc(var(--r0) * 2); translate: -50% -50%; border-radius: 50%; overflow: hidden; }
+.midnight-moon { width: 100%; height: 100%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(circle at 42% 38%, #1c1b26, #0b0b12 70%); }
+
+/* Cherry Blossom */
+.cherry-clear { background: radial-gradient(closest-side, rgb(255 246 248 / 0.97) 55%, rgb(255 246 248 / 0.8) 74%, transparent); }
+
+/* Road to Forever: a travel poster */
+[data-theme="road-to-forever"] { --r-sky-a: #f6e7c4; --r-sky-b: #f1c89c; --r-sun: #d9734a; --r-ray: rgb(255 250 232 / 0.42); --r-far: #bcc3a0; --r-mid: #8fa07c; --r-land: #cdbb8a; --r-palm: #5c7458; --r-trunk: #8a6543; --r-road: #77675a; --r-edge: #fbf0d6; --r-terra: #b9532f; --r-car: #93ab8c; --r-glass: #cfe0dc; }
+[data-theme="road-to-forever"][data-color="sunset-drive"] { --r-sky-a: #45263a; --r-sky-b: #e88a55; --r-sun: #ffcf86; --r-ray: rgb(255 214 150 / 0.13); --r-far: #8a4c4e; --r-mid: #5f3a43; --r-land: #7c4a42; --r-palm: #33222f; --r-trunk: #33222f; --r-road: #3c2c33; --r-edge: #f2cf9c; --r-terra: #e0713f; --r-car: #e7dcc0; --r-glass: #f3b27a; }
+.road-scene { container-type: size; overflow: hidden; background: linear-gradient(180deg, var(--r-sky-a), var(--r-sky-b) 72%); }
+.road-sun { position: absolute; left: 50%; bottom: 33cqh; width: 150cqh; height: 150cqh; margin: 0 0 -75cqh -75cqh; overflow: visible; }
+.road-sun circle { r: 38px; }
+.road-rays { animation: world-turn 200s linear infinite; }
+.road-strip { position: absolute; left: 0; display: flex; will-change: transform; animation: road-roll var(--t) linear infinite paused; }
+.road-scene[data-moving] .road-strip { animation-play-state: running; }
+@keyframes road-roll { to { transform: translateX(calc(-1 * var(--tile))); } }
+.road-car { position: absolute; left: 50%; bottom: 12cqh; width: min(34cqh, 78cqw); height: auto; transform: translateX(-50%); }
+.road-wheel { animation: world-turn 0.7s linear infinite paused; }
+.road-body { animation: road-bob 0.5s ease-in-out infinite alternate paused; }
+.road-tins { transform-origin: 14px 122px; animation: world-sway 0.6s ease-in-out infinite paused; }
+.road-scene[data-moving] :is(.road-wheel, .road-body, .road-tins), .trail-car :is(.road-wheel, .road-body) { animation-play-state: running; }
+@keyframes road-bob { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+.road-gate { position: absolute; left: 50%; bottom: 4cqh; width: min(46cqh, 104cqw); height: auto; translate: -44% 0; overflow: visible; }
+.road-blink { animation: scene-lamp 1.2s steps(2) infinite; }
+.road-card { width: min(86vw, 30rem); aspect-ratio: 5/4; border: 10px solid #fffaf0; box-shadow: 0 0 0 1px #00000018, 0 24px 34px -22px rgb(0 0 0 / 0.55); rotate: -1.6deg; }
+.road-dashes { width: min(60vw, 20rem); height: 5px; background: repeating-linear-gradient(90deg, rgb(var(--c-gold)) 0 26px, transparent 26px 46px); }
+.world-hero-road .world-focus { transform-origin: 50% 88%; }
+.world-hero-temple .world-focus { transform-origin: 50% 42%; }
+/* the poster keeps its title in the sky, above the road */
+.world-hero-road .world-words { inset: 0 0 auto; background: none; padding: max(5rem, 12svh) 1rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .world-walk, .world-sway, .world-flutter, .world-window img, .temple-rays, .road-strip, .road-rays, .road-wheel, .road-body, .road-tins, .midnight-ring::after, .road-blink { animation: none !important; }
+}
+html[lang="hi"] [data-theme="midnight-royal"] .world .scene-names { font-size: clamp(2rem, 9.6vw, 5rem); }
+/* the menu lies on busy paintings here, so it gets its own quiet ground */
+:has(.world) nav[aria-label="Main"] > ul { background: rgb(var(--c-ivory) / 0.9); border-radius: 99px; padding: 0.15rem 0.6rem; }
+/* phones on their side, and the smallest phones */
+@media (max-height: 520px) {
+  [data-opening] :is(.font-script, .world-gold) { font-size: 1.6rem !important; margin-top: 0.1rem; }
+  [data-opening] p.italic { font-size: 0.95rem !important; }
+  [data-opening] .scene-btn { padding-block: 0.5rem; min-height: 44px; margin-top: 0.5rem; }
+  .world-tight { padding-top: 6svh; }
+  .midnight-sky { --r0: 34svh; --cy: 40%; }
+  .world .scene-names { font-size: 2.6rem !important; }
+  .world-words { padding-top: 5rem; padding-bottom: 4.9rem; }
+  [data-opening]:has(.temple-bell) p.italic { display: none; }
+  .world-hero-road .world-words { padding: 0.75rem 1rem 0; }
+}
+@media (max-width: 359px) { .world-words { padding-bottom: 8.25rem; } }
+/* nothing of the page may shine through the dark wood before the lanterns are lit */
+body:has(.forest-dark:not([data-lit])) .world-words { visibility: hidden; }

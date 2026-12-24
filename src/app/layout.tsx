@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Amita, Baloo_Paaji_2, EB_Garamond, Jost, Noto_Serif_Gurmukhi, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
+import { Amita, Baloo_Paaji_2, Bodoni_Moda, Cinzel, EB_Garamond, IM_Fell_English, Italiana, Jost, Limelight, Noto_Serif_Gurmukhi, Parisienne, Pinyon_Script, Rozha_One, Tiro_Devanagari_Hindi, Yatra_One } from "next/font/google";
 import localFont from "next/font/local";
 import { BUSINESS, GA_ID, inr, SITE_URL } from "@/lib/site";
 import { themes } from "@/lib/themes";
@@ -27,6 +27,17 @@ const guru = Noto_Serif_Gurmukhi({ subsets: ["gurmukhi"], weight: ["400", "500"]
 const scriptPa = Baloo_Paaji_2({ subsets: ["gurmukhi"], weight: ["500"], variable: "--font-script-pa", display: "swap" });
 const deva = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "400", variable: "--font-deva", display: "swap" });
 
+// One voice for the names and headings of each world (src/components/world); a browser fetches only the one it shows
+const rozha = Rozha_One({ subsets: ["latin", "devanagari"], weight: "400", variable: "--font-rozha", display: "swap", preload: false });
+const yatra = Yatra_One({ subsets: ["latin", "devanagari"], weight: "400", variable: "--font-yatra", display: "swap", preload: false });
+const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-bodoni", display: "swap", preload: false });
+const fell = IM_Fell_English({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-fell", display: "swap", preload: false });
+const italiana = Italiana({ subsets: ["latin"], weight: "400", variable: "--font-italiana", display: "swap", preload: false });
+const cinzel = Cinzel({ subsets: ["latin"], weight: "400", variable: "--font-cinzel", display: "swap", preload: false });
+const pinyon = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--font-pinyon", display: "swap", preload: false });
+const limelight = Limelight({ subsets: ["latin"], weight: "400", variable: "--font-limelight", display: "swap", preload: false });
+const worldFonts = [rozha, yatra, bodoni, fell, italiana, cinzel, pinyon, limelight].map((f) => f.variable).join(" ");
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Google Search Console ownership check (HTML tag method)
@@ -53,7 +64,7 @@ export const viewport: Viewport = { themeColor: "#9E1B24", width: "device-width"
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${script.variable} ${scriptS.variable} ${display.variable} ${deva.variable} ${scriptHi.variable} ${guru.variable} ${scriptPa.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${script.variable} ${scriptS.variable} ${display.variable} ${deva.variable} ${worldFonts} ${scriptHi.variable} ${guru.variable} ${scriptPa.variable}`}>
       <head>
         {/* restore the visitor's language before first paint (default: English) */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('lang')==='hi')document.documentElement.lang='hi'}catch(e){}if(/[?&]skip\\b/.test(location.search))document.documentElement.dataset.skip=''" }} />

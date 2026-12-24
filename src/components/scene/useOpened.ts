@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** true once the opening starts to part (or when there is none, as with a "?skip" link); false again on "Replay" */
+/** true once the opening starts (or when there is none, as with a "?skip" link); false again on "Replay" */
 export function useOpened() {
   const [opened, setOpened] = useState(false);
   useEffect(() => {

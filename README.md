@@ -6,7 +6,7 @@ It is a static Next.js site (₹0 to host), with:
 | Page | What it is |
 | --- | --- |
 | `/` | Landing page: theme gallery, how it works, pricing, FAQ, WhatsApp button |
-| `/demo/<theme>` | Live demo of each of the 27 templates (made-up couples) |
+| `/demo/<theme>` | Live demo of each of the 35 templates (made-up couples) |
 | `/order` | 7-step order form, UPI QR for `softmond@upi`, payment-screenshot upload |
 | `/<slug>` | A paying couple's invitation, e.g. `/aarav-weds-isha` |
 | `/policies` | Refund, privacy and terms |
@@ -24,7 +24,7 @@ npm run build && npm start  # production build, like Vercel
 | What | File |
 | --- | --- |
 | Business details (email, WhatsApp, UPI, prices, delivery days) | `src/lib/site.ts` |
-| The 27 templates: artwork, layout, flowers, colours (order = gallery order; the first is the hero product) | `src/lib/themes.ts` |
+| The 35 templates: artwork, layout, flowers, colours (order = gallery order; the first is the hero product) | `src/lib/themes.ts` |
 | Demo couples (made up) | `src/data/demos.ts` |
 | **Real couples (one per order)** | `src/data/couples.ts` |
 | Turns a short description into a full invitation (dates, Hindi labels, story…) | `src/data/make.ts` |
@@ -83,3 +83,15 @@ Every push to `main` builds and goes live by itself — there is nothing else to
   After editing the script, use Deploy → Manage deployments → edit → New version, so the URL stays the same.
 - DNS: GoDaddy CNAME `wedding-invitation` → the `vercel-dns` target shown in Vercel → Settings → Domains.
 - The free (Hobby) plan is for non-commercial use; move to Vercel Pro (or Cloudflare Pages) if that matters.
+
+## The eight worlds
+
+Royal Rajasthan, The Ruby Hour, Sacred Mandir, Enchanted Forest, Ivory Palace, Midnight Royal, Cherry Blossom and Road to Forever share one page, `src/components/world/`:
+
+- `worlds.ts` – what each world is made of: scene, front pieces, petals or fireflies, opening length, event heading
+- `Openings.tsx` – the eight openings; every opening button carries `data-open`
+- `WorldHero.tsx`, `WorldInvitation.tsx` – the scene guests walk into, and the sections
+- `RoadScene.tsx`, `TempleScene.tsx` – the two scenes that are drawn in code
+- `public/worlds/` – pictures and cut-outs
+
+Colours are in `src/lib/themes.ts` (`art.world`), lettering in `src/app/layout.tsx` and the "eight worlds" part of `src/app/globals.css`.
