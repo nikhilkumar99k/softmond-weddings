@@ -14,12 +14,14 @@ for (const block of src.split(/\n  \{\n    id: "/).slice(1)) {
   const t = block.slice(0, block.indexOf('"'));
   for (const m of block.matchAll(/\{ id: "([a-z-]+)", name: "[^"]+", dark:/g)) DESIGNS.push([t, m[1]]);
 }
+// ONLY=first-dance,mandir shoots just those designs; CHROME=/path/to/chrome where Chrome is not in the Mac's Applications folder
 // optional sharding (SHARD=2/4 runs every 4th design starting at the 2nd) and ONLY_MISSING=1 to skip saved ones
 const [shardK, shardN] = (process.env.SHARD ?? "0/1").split("/").map(Number);
-const TODO = DESIGNS.filter((d, i) => i % shardN === shardK && !(process.env.ONLY_MISSING && fs.existsSync(`public/themes/${d[0]}-${d[1]}.jpg`) && fs.statSync(`public/themes/${d[0]}-${d[1]}.jpg`).mtimeMs > Date.now() - 3 * 3600_000));
+const only = process.env.ONLY?.split(",");
+const TODO = DESIGNS.filter((d) => !only || only.includes(d[0])).filter((d, i) => i % shardN === shardK && !(process.env.ONLY_MISSING && fs.existsSync(`public/themes/${d[0]}-${d[1]}.jpg`) && fs.statSync(`public/themes/${d[0]}-${d[1]}.jpg`).mtimeMs > Date.now() - 3 * 3600_000));
 const port = 9600 + Math.floor(Math.random() * 300);
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "previews-"));
-const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "about:blank"], { stdio: "ignore" });
+const chrome = spawn(process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [...(process.env.CHROME ? ["--no-sandbox"] : []), "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let url;
 for (let i = 0; i < 40 && !url; i++) {
@@ -45,8 +47,10 @@ for (const [t, c] of TODO) {
   await sleep(3000);
   // hide the demo pill and the floating buttons, then let the hero animations finish
   await ev(`document.querySelectorAll('[data-demo-pill], [data-music-toggle], button[aria-label="Back to top"]').forEach(e=>e.style.visibility='hidden');document.fonts.ready.then(()=>1)`);
-  await ev(`window.scrollTo(0, Math.max(0, document.querySelector('#home h1').getBoundingClientRect().top + scrollY - 300))`);
+  await ev(`window.scrollTo(0, Math.max(0, document.querySelector('#home h1').getBoundingClientRect().top + scrollY - (document.querySelector(".scene-painting") ? 590 : 300)))`);
   await sleep(2500);
+  // First Dance: stop its film on a clear pose, not mid-spin
+  await ev(`new Promise((r)=>{const v=document.querySelector("#home video");if(!v)return r();v.pause();v.onseeked=()=>setTimeout(r,200);v.currentTime=3.5;setTimeout(r,2500)})`);
   const shot = await send("Page.captureScreenshot", { format: "png" });
   const out = `public/themes/${t}-${c}.jpg`;
   await sharp(Buffer.from(shot.result.data, "base64")).resize(600).jpeg({ quality: 82, mozjpeg: true }).toFile(out);

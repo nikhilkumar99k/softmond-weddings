@@ -8,6 +8,7 @@ import { MusicProvider } from "./MusicProvider";
 import Navbar from "./Navbar";
 import Petals from "./Petals";
 import StageInvitation from "./stage/StageInvitation";
+import SceneInvitation from "./scene/SceneInvitation";
 import Sparkles from "./Sparkles";
 import Providers from "./Providers";
 import { WeddingProvider } from "./WeddingContext";
@@ -23,13 +24,21 @@ import Venue from "./sections/Venue";
 export default function Invitation({ wedding, demo = false }: { wedding: Wedding; demo?: boolean }) {
   const theme = themeById(wedding.theme) ?? themeById("royal-palace")!;
   const stage = theme.art.layout.page === "stage";
+  const scene = theme.art.scene;
   return (
     <WeddingProvider wedding={wedding}>
       <ThemeRoot themeId={theme.id} color={wedding.color} demo={demo}>
         <Providers>
           <MusicProvider track={wedding.music ?? songFor(theme)}>
             <Envelope />
-            {stage ? (
+            {scene ? (
+              /* First Dance and the devotional designs; petals fall only where the scene is a painting */
+              <>
+                {scene.kind === "painting" && <Petals count={14} />}
+                <Navbar />
+                <SceneInvitation />
+              </>
+            ) : stage ? (
               /* Crimson Stage: its own modern page — no falling petals, full-screen chapters */
               <>
                 {/* a light twinkle over the whole page */}

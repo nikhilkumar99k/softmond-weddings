@@ -57,7 +57,7 @@ export default function Hashtag() {
           <p className="eyebrow relative px-8 !text-gold-light on-card-accent">
             <T en="Official Wedding Hashtag" hi="आधिकारिक विवाह हैशटैग" />
           </p>
-          <p className="relative mt-4 whitespace-nowrap font-serif text-[clamp(1.9rem,8.2vw,3.4rem)] leading-none text-ivory" aria-label={HASHTAG}>
+          <p className="relative mt-4 whitespace-nowrap font-serif text-[clamp(1.3rem,8.2vw,3.4rem)] leading-none text-ivory" aria-label={HASHTAG}>
             {parts ? (
               <>
                 {parts[0]}

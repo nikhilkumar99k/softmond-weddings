@@ -1,6 +1,6 @@
-# Curtain theme: work in progress
+# Curtain theme: sources and notes
 
-Unfinished work for five new invitation designs. **Nothing here is wired into the site yet**: `src/` and `public/` are unchanged on this branch.
+The five designs below are built and live in `src/components/scene/`, with their pictures and films in `public/scene/`. This folder keeps the source artwork and how it was made; the site does not use it.
 
 ## What is being built
 
@@ -19,9 +19,10 @@ Unfinished work for five new invitation designs. **Nothing here is wired into th
 | Velvet curtain panel | drawn: `film/vel/t0.png` (from `film/velvet.frag`); slightly bright, darken by about a quarter |
 | Couple cut-outs | done: `photo/cutout/1–6.png` |
 | Sixteen devotional drawings, cut and trimmed | done: `art/out/<shiv\|krishna\|mandir\|ram>_<5–8>.png` |
-| Glitter screen, curtain opening, handwritten names, pages | not started |
-| Theme registration, demos, previews | not started |
-| Build, type check, phone and desktop checks | not run (no site code yet) |
+| Glitter screen, curtain opening, handwritten names, pages | done: `src/components/scene/` |
+| Theme registration, demos, previews | done |
+| Build, type check, phone and desktop checks | done: `scripts/audit.mjs` checks every design |
+| Save-the-date with a vintage car | not started |
 
 `film/dance.mp4` and `film/dance-wide.mp4` are the first encodes and have a pink cast: use the `-master` files.
 Sets 7 and 8 of the drawings are clean on dark backgrounds; some of 5 and 6 (Krishna, Ram) show a pale haze there, so keep those for light palettes.
@@ -35,22 +36,10 @@ Sets 7 and 8 of the drawings are clean on dark backgrounds; some of 5 and 6 (Kri
 
 Rendering needs a Mac with Google Chrome, ffmpeg and Node 20+. Run the `art/*.cjs` scripts from this folder. The finished clips don't need rendering again.
 
-## Plan
+## How it is wired
 
-**Opening** (`layout.opening: "glitter"` in `src/lib/themes.ts`, handled in `src/components/Envelope.tsx`)
-- Canvas glitter wiped by swiping; a tap clears it. Ask for the microphone only after the guest taps a button, and always leave tapping as the way through.
-- Two velvet panels slide apart. Keep the overlay see-through so the one video in the first section shows behind it.
-- Pause the 10-second auto-open while the microphone is listening.
-
-**Page** (`layout.page: "dance"`)
-- Muted, inline, looping video with a poster; the poster alone when reduced motion is on.
-- Names at the top, date and venue below the stage; then story, countdown, events, families, venue, closing.
-- Colours: ruby, black and white, gold.
-
-**Devotional designs**
-- Show the whole painting uncropped, with the names below it in the water or carpet; side by side on desktop.
-- Flicker on the lamps, plus mist, petals or lotus as fits; the drawings go in the story and closing sections.
-
-**Register** in `src/lib/types.ts`, `src/lib/themes.ts`, `src/data/demos.ts` (made-up couples only) and `src/components/Art.tsx`; then run `scripts/shoot-previews.mjs` and `scripts/thumbs.mjs`, and update the design count in `src/app/layout.tsx`.
+- `art.scene` in `src/lib/themes.ts` holds each design's film or painting: curtain colour, lamp positions (in % of the painting), mist and the words on the curtain.
+- `layout.opening: "scene"` → `SceneOpening.tsx` (velvet) and `GlitterScreen.tsx` (First Dance only). The page itself → `SceneInvitation.tsx`.
+- The velvet panels in `public/scene/velvet-*.webp` are `film/vel/t0.png`, darkened and dyed.
 
 Before launch, confirm the photos and paintings are ones the business may use.

@@ -172,6 +172,108 @@ export const demoInputs: Record<ThemeId, WeddingInput> = {
     ],
   },
 
+  "first-dance": {
+    slug: "demo/first-dance",
+    theme: "first-dance",
+    first: "bride",
+    groom: { name: "Kunal", nameHi: "कुणाल", parents: "Smt. Shalini & Shri Arvind Mathur", parentsHi: "श्रीमती शालिनी एवं श्री अरविंद माथुर", address: "Vasant Vihar, New Delhi", addressHi: "वसंत विहार, नई दिल्ली", city: "Delhi" },
+    bride: { name: "Rhea", nameHi: "रिया", parents: "Smt. Maya & Shri Anil Kamat", parentsHi: "श्रीमती माया एवं श्री अनिल कामत", address: "Fontainhas, Goa", addressHi: "फॉन्टेन्हास, गोवा", city: "Goa" },
+    city: "Goa",
+    cityHi: "गोवा",
+    invocation: false,
+    contacts: [
+      { name: "Arvind Mathur", nameHi: "अरविंद माथुर", phone: "9810001234" },
+    ],
+    venues: [venue("ballroom", "The Lantern Ballroom", "द लैंटर्न बॉलरूम", "Ballroom", "बॉलरूम", "Goa", "गोवा", "hall")],
+    events: [
+      { kind: "sangeet", date: "2028-12-08", start: "19:00", venue: "ballroom" },
+      { kind: "wedding", date: "2028-12-09", start: "16:30", venue: "ballroom", description: "We say our vows with the people we love around us. Come early, stay late.", descriptionHi: "अपनों के बीच हम साथ निभाने का वचन लेंगे। जल्दी आइए, देर तक रुकिए।" },
+      { kind: "reception", date: "2028-12-09", start: "20:00", venue: "ballroom" },
+    ],
+  },
+
+  "radha-krishna": {
+    slug: "demo/radha-krishna",
+    theme: "radha-krishna",
+    first: "bride",
+    groom: { name: "Madhav", nameHi: "माधव", parents: "Smt. Sudha & Shri Govind Chaturvedi", parentsHi: "श्रीमती सुधा एवं श्री गोविंद चतुर्वेदी", address: "Dampier Nagar, Mathura (Uttar Pradesh)", addressHi: "डैम्पियर नगर, मथुरा (उत्तर प्रदेश)", city: "Mathura" },
+    bride: { name: "Vrinda", nameHi: "वृंदा", parents: "Smt. Asha & Shri Kishore Goyal", parentsHi: "श्रीमती आशा एवं श्री किशोर गोयल", address: "Kamla Nagar, Agra (Uttar Pradesh)", addressHi: "कमला नगर, आगरा (उत्तर प्रदेश)", city: "Agra" },
+    city: "Vrindavan",
+    cityHi: "वृंदावन",
+    grandparents: { names: "Smt. Yashoda Devi & Shri Banwari Lal Chaturvedi", namesHi: "श्रीमती यशोदा देवी एवं श्री बनवारी लाल चतुर्वेदी", late: false, of: "groom" },
+    hosts: { names: "Smt. Asha & Shri Kishore Goyal", namesHi: "श्रीमती आशा एवं श्री किशोर गोयल", phone: "9837012345" },
+    contacts: [
+      { name: "Govind Chaturvedi", nameHi: "गोविंद चतुर्वेदी", phone: "9810002234" },
+    ],
+    venues: [venue("kunj", "Yamuna Kunj Gardens", "यमुना कुंज गार्डन्स", "Yamuna Kunj", "यमुना कुंज", "Vrindavan, Uttar Pradesh", "वृंदावन, उत्तर प्रदेश", "hall"), venue("home", "Goyal Bhawan, Kamla Nagar", "गोयल भवन, कमला नगर", "Goyal Bhawan", "गोयल भवन", "Agra, Uttar Pradesh", "आगरा, उत्तर प्रदेश", "home")],
+    events: [
+      { kind: "haldi-mehendi", date: "2028-02-20", start: "10:00", venue: "home" },
+      { kind: "sangeet", date: "2028-02-21", start: "18:30", venue: "kunj" },
+      { kind: "wedding", date: "2028-02-22", start: "18:00", venue: "kunj" },
+    ],
+  },
+
+  "ram-sita": {
+    slug: "demo/ram-sita",
+    theme: "ram-sita",
+    first: "groom",
+    groom: { name: "Raghav", nameHi: "राघव", parents: "Smt. Urmila & Shri Dinesh Tripathi", parentsHi: "श्रीमती उर्मिला एवं श्री दिनेश त्रिपाठी", address: "Civil Lines, Ayodhya (Uttar Pradesh)", addressHi: "सिविल लाइंस, अयोध्या (उत्तर प्रदेश)", city: "Ayodhya" },
+    bride: { name: "Janvi", nameHi: "जानवी", parents: "Smt. Sunita & Shri Mithilesh Jha", parentsHi: "श्रीमती सुनीता एवं श्री मिथिलेश झा", address: "Lal Bagh, Darbhanga (Bihar)", addressHi: "लाल बाग, दरभंगा (बिहार)", city: "Darbhanga" },
+    city: "Ayodhya",
+    cityHi: "अयोध्या",
+    hosts: { names: "Smt. Urmila & Shri Dinesh Tripathi", namesHi: "श्रीमती उर्मिला एवं श्री दिनेश त्रिपाठी", phone: "9839012345" },
+    circles: circles("Lakshya Tripathi", "लक्ष्य त्रिपाठी", "9839054321", [["Shri Ramesh Tripathi", "श्री रमेश त्रिपाठी"], ["Smt. Savitri Devi", "श्रीमती सावित्री देवी"]], ["Avni, Shaurya & Pihu", "अवनि, शौर्य एवं पीहू"]),
+    contacts: [
+      { name: "Dinesh Tripathi", nameHi: "दिनेश त्रिपाठी", phone: "9810003234" },
+    ],
+    venues: [venue("ghat", "Saryu Tat Palace", "सरयू तट पैलेस", "Saryu Tat", "सरयू तट", "Ayodhya, Uttar Pradesh", "अयोध्या, उत्तर प्रदेश", "hall")],
+    events: [
+      { kind: "haldi", date: "2028-11-29", start: "10:00", venue: "ghat" },
+      { kind: "wedding", date: "2028-11-30", start: "19:00", venue: "ghat" },
+      { kind: "reception", date: "2028-12-01", start: "19:30", venue: "ghat" },
+    ],
+  },
+
+  "shiv-parvati": {
+    slug: "demo/shiv-parvati",
+    theme: "shiv-parvati",
+    first: "bride",
+    groom: { name: "Omkar", nameHi: "ओंकार", parents: "Smt. Meenakshi & Shri Shekhar Pandey", parentsHi: "श्रीमती मीनाक्षी एवं श्री शेखर पांडेय", address: "Assi, Varanasi (Uttar Pradesh)", addressHi: "अस्सी, वाराणसी (उत्तर प्रदेश)", city: "Varanasi" },
+    bride: { name: "Ira", nameHi: "इरा", parents: "Smt. Hema & Shri Girish Nautiyal", parentsHi: "श्रीमती हेमा एवं श्री गिरीश नौटियाल", address: "Rajpur Road, Dehradun (Uttarakhand)", addressHi: "राजपुर रोड, देहरादून (उत्तराखंड)", city: "Dehradun" },
+    city: "Rishikesh",
+    cityHi: "ऋषिकेश",
+    hosts: { names: "Smt. Hema & Shri Girish Nautiyal", namesHi: "श्रीमती हेमा एवं श्री गिरीश नौटियाल", phone: "9412012345" },
+    contacts: [
+      { name: "Shekhar Pandey", nameHi: "शेखर पांडेय", phone: "9810004234" },
+    ],
+    venues: [venue("ganga", "Gangadhara Retreat", "गंगाधर रिट्रीट", "Gangadhara", "गंगाधर", "Rishikesh, Uttarakhand", "ऋषिकेश, उत्तराखंड", "hall")],
+    events: [
+      { kind: "haldi-mehendi", date: "2028-03-04", start: "11:00", venue: "ganga" },
+      { kind: "wedding", date: "2028-03-05", start: "17:30", venue: "ganga" },
+    ],
+  },
+
+  "mandir": {
+    slug: "demo/mandir",
+    theme: "mandir",
+    first: "groom",
+    groom: { name: "Anirudh", nameHi: "अनिरुद्ध", parents: "Smt. Vandana & Shri Suresh Joshi", parentsHi: "श्रीमती वंदना एवं श्री सुरेश जोशी", address: "Freeganj, Ujjain (Madhya Pradesh)", addressHi: "फ्रीगंज, उज्जैन (मध्य प्रदेश)", city: "Ujjain" },
+    bride: { name: "Kavya", nameHi: "काव्या", parents: "Smt. Nisha & Shri Prakash Vyas", parentsHi: "श्रीमती निशा एवं श्री प्रकाश व्यास", address: "Vijay Nagar, Indore (Madhya Pradesh)", addressHi: "विजय नगर, इंदौर (मध्य प्रदेश)", city: "Indore" },
+    city: "Ujjain",
+    cityHi: "उज्जैन",
+    grandparents: { names: "Late Smt. Parvati Devi & Late Shri Hari Joshi", namesHi: "स्व. श्रीमती पार्वती देवी एवं स्व. श्री हरि जोशी", late: true, of: "groom" },
+    hosts: { names: "Smt. Vandana & Shri Suresh Joshi", namesHi: "श्रीमती वंदना एवं श्री सुरेश जोशी", phone: "9425012345" },
+    contacts: [
+      { name: "Suresh Joshi", nameHi: "सुरेश जोशी", phone: "9810005234" },
+    ],
+    venues: [venue("mandap", "Shri Mangal Mandapam", "श्री मंगल मंडपम", "Mandapam", "मंडपम", "Ujjain, Madhya Pradesh", "उज्जैन, मध्य प्रदेश", "hall"), venue("home", "Joshi Niwas, Freeganj", "जोशी निवास, फ्रीगंज", "Joshi Niwas", "जोशी निवास", "Ujjain, Madhya Pradesh", "उज्जैन, मध्य प्रदेश", "home")],
+    events: [
+      { kind: "haldi", date: "2028-04-20", start: "10:00", venue: "home" },
+      { kind: "wedding", date: "2028-04-21", start: "18:30", venue: "mandap" },
+      { kind: "reception", date: "2028-04-22", start: "19:30", venue: "mandap" },
+    ],
+  },
+
   "royal-peacock": {
     slug: "demo/royal-peacock",
     theme: "royal-peacock",

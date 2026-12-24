@@ -81,7 +81,7 @@ export default function Slider({
   return (
     <div role="region" aria-roledescription="carousel" aria-label={ariaLabel}>
       {labels && (
-        <div className={`mb-6 flex justify-center gap-1.5 sm:gap-2 ${L.nav}`} role="tablist" aria-label={ariaLabel}>
+        <div className={`mb-6 flex flex-wrap justify-center gap-1.5 sm:gap-2 ${L.nav}`} role="tablist" aria-label={ariaLabel}>
           {labels.map((l, i) => (
             <button
               key={i}

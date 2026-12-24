@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { monogram } from "@/lib/format";
-import { useWedding } from "../WeddingContext";
+import { useGuest, useWedding } from "../WeddingContext";
 import { T } from "../Lang";
 import Sparkles from "../Sparkles";
 import Glitter from "./Glitter";
@@ -23,6 +23,7 @@ const DRAW = [0.5, 0, 0.15, 1] as const;
 export default function SpotlightOpening({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
   const w = useWedding();
   const [m1, m2] = monogram(w);
+  const guest = useGuest();
   const reduce = useReducedMotion();
 
   return (
@@ -69,6 +70,11 @@ export default function SpotlightOpening({ opening, onOpen }: { opening: boolean
         <button type="button" onClick={onOpen} disabled={opening} aria-label="Open the invitation" className="absolute inset-0 cursor-pointer focus:outline-none" />
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+          {guest && (
+            <p className="mb-3 font-serif text-xl italic text-ink">
+              <T en={`Dear ${guest}`} hi={`प्रिय ${guest}`} />
+            </p>
+          )}
           <p className="stage-caps">
             <T en="You are invited" hi="आप आमंत्रित हैं" />
           </p>

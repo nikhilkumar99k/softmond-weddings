@@ -47,6 +47,13 @@ const THEMES = {
   "garden-pastel": "Garden Reception",
   "destination": "Destination",
   "minimal-ivory": "Minimal Ivory",
+  "first-dance": "First Dance",
+  "radha-krishna": "Radha–Krishna",
+  "ram-sita": "Ram–Sita",
+  "shiv-parvati": "Shiv–Parvati",
+  "mandir": "Mandir",
+  "crimson-stage": "Crimson Stage",
+  "rose-velvet": "Rose Velvet",
 };
 
 const HEADERS = ["Created", "Order ID", "Status", "Theme", "Plan", "Amount", "Customer", "Email", "WhatsApp", "UTR", "Screenshot", "Couple", "Page", "Events", "Details", "JSON", "Screenshot fingerprint"];

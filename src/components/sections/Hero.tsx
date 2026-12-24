@@ -86,6 +86,7 @@ export default function Hero() {
             {(["left-2 top-2 border-l border-t", "right-2 top-2 border-r border-t", "bottom-2 left-2 border-b border-l", "bottom-2 right-2 border-b border-r"] as const).map((c) => (
               <span key={c} aria-hidden="true" className={`absolute h-6 w-6 border-gold ${c}`} />
             ))}
+            {invocation && <p className={`mb-6 ${isLatin(invocation.title) ? "font-serif italic" : "font-deva"} text-lg text-maroon`}>{invocation.title}</p>}
             <p className="font-display text-[0.65rem] uppercase tracking-[0.4em] text-ink-soft">
               <T en="Together with their families" hi="अपने परिवारों के साथ" />
             </p>

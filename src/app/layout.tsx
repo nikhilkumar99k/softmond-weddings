@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Amita, Baloo_Paaji_2, EB_Garamond, Jost, Noto_Serif_Gurmukhi, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
 import localFont from "next/font/local";
 import { BUSINESS, GA_ID, inr, SITE_URL } from "@/lib/site";
+import { themes } from "@/lib/themes";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
 
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   // Pinterest website claim
   other: { "p:domain_verify": "1914fe11ddb9dbc0b0eb49c8c61eae79" },
   title: "Softmond Weddings · Digital Wedding Invitations",
-  description: `22 hand-painted wedding invitation websites for Hindu, Nikah, Punjabi, Christian and South Indian weddings — one link with a grand opening, countdown, events, maps, music and English with हिंदी or ਪੰਜਾਬੀ. ${inr(BUSINESS.priceSite)}, delivered in ${BUSINESS.deliveryDays} days.`,
+  description: `${themes.length} hand-painted wedding invitation websites for Hindu, Nikah, Punjabi, Christian and South Indian weddings — one link with a grand opening, countdown, events, maps, music and English with हिंदी or ਪੰਜਾਬੀ. ${inr(BUSINESS.priceSite)}, delivered in ${BUSINESS.deliveryDays} days.`,
   // the link preview (WhatsApp, iMessage, Instagram…): the brand's first page — public/site/og.jpg, kept under 300 KB for WhatsApp
   openGraph: {
     title: "Softmond Weddings · Digital Wedding Invitations",
@@ -55,7 +56,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning className={`${serif.variable} ${script.variable} ${scriptS.variable} ${display.variable} ${deva.variable} ${scriptHi.variable} ${guru.variable} ${scriptPa.variable}`}>
       <head>
         {/* restore the visitor's language before first paint (default: English) */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('lang')==='hi')document.documentElement.lang='hi'}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('lang')==='hi')document.documentElement.lang='hi'}catch(e){}if(/[?&]skip\\b/.test(location.search))document.documentElement.dataset.skip=''" }} />
+        {/* without scripts the opening could never open, so it steps aside */}
+        <noscript>
+          <style>{"[data-opening]{display:none}[data-write]{clip-path:none!important}"}</style>
+        </noscript>
         {/* Google Analytics, started with the page instead of after the app loads: on a slow phone that was ~9 s in,
             so quick visits (most ad taps) were never counted, and the rest showed 0 s. The tag is async: it never blocks the page.
             On localhost and the local network events only queue in window.dataLayer (so testing can check them) and nothing is sent. */}

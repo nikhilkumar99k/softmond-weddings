@@ -105,7 +105,7 @@ export function TemplateCard({ t, i }: { t: Theme; i: number }) {
 /** phones show this many designs first, the rest behind "Show all" */
 const PHONE_FIRST = 7;
 
-const TAG_ORDER = ["Hindu", "Nikah", "Punjabi", "Sikh", "Christian", "South Indian", "North Indian", "Royal", "Modern", "Minimal", "Garden", "Dark", "Reception", "Destination", "Haldi & Mehendi"];
+const TAG_ORDER = ["Hindu", "Devotional", "Nikah", "Punjabi", "Sikh", "Christian", "South Indian", "North Indian", "Royal", "Modern", "Minimal", "Garden", "Dark", "Reception", "Destination", "Haldi & Mehendi"];
 
 /** The collection: filter chips, then one card per template */
 export default function Gallery({ first }: { first?: number } = {}) {

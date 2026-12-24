@@ -13,6 +13,7 @@ import { celebrate } from "./Celebration";
 import { Mandala } from "./Ornaments";
 import CurtainOpening from "./CurtainOpening";
 import SpotlightOpening from "./stage/SpotlightOpening";
+import SceneOpening from "./scene/SceneOpening";
 
 /**
  * Opening experience: the royal palace gate (velvet curtains for Rose Velvet: CurtainOpening.tsx).
@@ -56,6 +57,8 @@ export default function Envelope() {
   const { art } = theme;
   const guest = useGuest();
   const style = art.layout.opening;
+  // openings that bring their own scene: no corner art, no golden glow
+  const bare = style === "minimal" || style === "curtain" || style === "spotlight" || style === "scene";
   const w = useWedding();
   const [first, second] = names(w);
   const [stage, setStage] = useState<Stage>("loading");
@@ -67,11 +70,14 @@ export default function Envelope() {
   // set once the doors have been opened in this visit (by a tap or by the timer)
   const opened = useRef(false);
   const nudged = useRef(false);
+  // First Dance: no opening by itself while the guest is being asked for, or using, the microphone
+  const held = useRef(false);
 
   // "Seal & Replay Invitation" from the end of the page
   useEffect(() => {
     const replay = () => {
       if (music.current.playing) music.current.toggle(); // let the song rest until the doors open again
+      delete document.documentElement.dataset.skip;
       window.scrollTo({ top: 0 });
       setRound((r) => r + 1);
       setStage("closed");
@@ -86,7 +92,7 @@ export default function Envelope() {
       setStage("done");
       return;
     }
-    const t = setTimeout(() => setStage("closed"), 1200);
+    const t = setTimeout(() => setStage((s) => (s === "loading" ? "closed" : s)), 1200);
     return () => clearTimeout(t);
   }, []);
 
@@ -98,15 +104,17 @@ export default function Envelope() {
   }, [stage]);
 
   const open = () => {
-    if (stage !== "closed") return;
+    // the scene designs have no loader: their curtains can be opened from the first moment
+    if (stage !== "closed" && !(style === "scene" && stage === "loading")) return;
     opened.current = true;
     start(); // if the browser blocks sound (doors opened by the timer), it starts on the guest's first tap
     setStage("opening");
+    window.dispatchEvent(new Event("invite-opening"));
     window.scrollTo({ top: 0 });
     // as the doors part (or the curtains, or the card lifts), flowers shower down to welcome the guest — the minimal theme stays quiet
     // (the modern spotlight opening stays quiet too: its glitter and the spotlight are the welcome)
-    if (style !== "minimal" && style !== "spotlight") setTimeout(() => celebrate({ mode: "shower" }), style === "gate" ? 700 : style === "curtain" ? 900 : 350);
-    setTimeout(() => setStage("done"), style === "gate" ? 3200 : style === "curtain" ? 3300 : style === "spotlight" ? 4300 : style === "card" ? 1500 : 1700);
+    if (style !== "minimal" && style !== "spotlight" && (style !== "scene" || art.scene?.kind === "painting")) setTimeout(() => celebrate({ mode: "shower" }), style === "gate" ? 700 : style === "curtain" ? 900 : 350);
+    setTimeout(() => setStage("done"), style === "gate" ? 3200 : style === "curtain" ? 3300 : style === "spotlight" ? 4300 : style === "card" ? 1500 : style === "scene" ? (art.scene?.kind === "film" ? 2900 : 2650) : 1700);
   };
 
   const openRef = useRef(open);
@@ -119,7 +127,7 @@ export default function Envelope() {
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
-      if (!document.hidden) shown += now - last;
+      if (!document.hidden && !held.current) shown += now - last;
       last = now;
       if (shown >= AUTO_OPEN_MS) {
         clearInterval(id);
@@ -170,13 +178,16 @@ export default function Envelope() {
           role="dialog"
           aria-modal="true"
           aria-label="Wedding invitation"
-          className="texture-jaali fixed inset-x-0 bottom-0 top-[var(--demo-bar,0px)] z-[100] overflow-hidden bg-ivory"
-          initial={{ opacity: 0 }}
+          // the scene designs' curtains open onto the page itself, so its overlay has no background of its own
+          className={`fixed inset-x-0 bottom-0 top-[var(--demo-bar,0px)] z-[100] overflow-hidden ${style === "scene" ? "" : "texture-jaali bg-ivory"}`}
+          data-opening
+          // there from the first paint (not faded in once the scripts run), so guests never glimpse the page before it opens
+          initial={false}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.9, ease: "easeInOut" }}
         >
-          {style !== "minimal" && style !== "curtain" && style !== "spotlight" && (
+          {!bare && (
             <motion.div className="absolute inset-0" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: 0.8, delay: opening ? (style === "gate" ? 0.9 : 0.2) : 0 }}>
               <Art name={art.corner} priority sizes="260px" className="absolute left-0 top-0 h-auto w-28 sm:w-44 lg:w-56" />
               <Art name={art.corner} priority sizes="260px" className="absolute right-0 top-0 h-auto w-28 -scale-x-100 sm:w-44 lg:w-56" />
@@ -190,7 +201,7 @@ export default function Envelope() {
           )}
 
           {/* language switch, available from the very first screen */}
-          <div className="absolute right-3 top-3 z-30 sm:right-6 sm:top-5">
+          <div className={`absolute right-3 top-3 z-30 transition-opacity duration-300 sm:right-6 sm:top-5 ${style === "scene" && opening ? "opacity-0" : ""}`}>
             <LangToggle />
           </div>
 
@@ -198,11 +209,16 @@ export default function Envelope() {
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
-            style={{ background: style === "minimal" || style === "curtain" || style === "spotlight" ? "none" : "radial-gradient(38% 48% at 50% 50%, rgb(var(--c-gold) / 0.45), rgb(var(--c-gold) / 0.12) 60%, transparent 80%)" }}
+            style={{ background: bare ? "none" : "radial-gradient(38% 48% at 50% 50%, rgb(var(--c-gold) / 0.45), rgb(var(--c-gold) / 0.12) 60%, transparent 80%)" }}
           />
           <div className="relative flex h-full flex-col items-center justify-center px-4 py-6">
             <AnimatePresence mode="wait">
-              {stage === "loading" ? (
+              {style === "scene" ? (
+                /* no loader: the curtains are there from the first moment */
+                <div key={`scene-${round}`} className="absolute inset-0">
+                  <SceneOpening opening={opening} onOpen={open} onHold={(on) => (held.current = on)} />
+                </div>
+              ) : stage === "loading" ? (
                 <motion.div
                   key="loader"
                   className="flex flex-col items-center text-center"

@@ -324,7 +324,7 @@ ${pics ? `<section class="blk keep"><h2><i></i>Your attachments<i></i></h2></sec
 /** the blessing and language a design is made for (Nikah → Bismillah, Christian → verse & English only, Punjabi → ਪੰਜਾਬੀ) */
 export function faithDefaults(tags: string[]): Pick<Order, "invocation" | "language"> {
   if (tags.includes("Nikah")) return { invocation: "bismillah", language: "both" };
-  if (tags.includes("Christian")) return { invocation: "verse", language: "en" };
+  if (tags.includes("Christian") && !tags.includes("Hindu")) return { invocation: "verse", language: "en" };
   if (tags.includes("Sikh")) return { invocation: "ikonkar", language: "pa" };
   if (tags.includes("Punjabi")) return { invocation: "ikonkar", language: "pa" };
   return { invocation: "ganesh", language: "both" };

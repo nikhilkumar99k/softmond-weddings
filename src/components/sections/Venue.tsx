@@ -68,7 +68,7 @@ export default function Venue() {
         />
 
         {tabs.length > 1 && (
-        <Reveal className="mx-auto mb-10 flex w-full max-w-xl rounded-full border border-gold/40 bg-ivory p-1.5 shadow-card" role="tablist" aria-label="Choose venue">
+        <Reveal className={`mx-auto mb-10 flex w-full rounded-full border border-gold/40 bg-ivory p-1.5 shadow-card ${tabs.length > 2 ? "max-w-3xl" : "max-w-xl"}`} role="tablist" aria-label="Choose venue">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -78,7 +78,7 @@ export default function Venue() {
               aria-controls={`venue-panel-${t.id}`}
               id={`venue-tab-${t.id}`}
               onClick={() => select(t.id)}
-              className={`relative flex-1 whitespace-nowrap rounded-full px-2 py-3 font-display text-[0.7rem] uppercase tracking-[0.08em] transition-colors sm:text-xs sm:tracking-[0.16em] ${
+              className={`relative min-w-0 flex-1 text-balance rounded-full px-1.5 py-3 leading-tight sm:whitespace-nowrap sm:px-2 font-display text-[0.7rem] uppercase tracking-[0.08em] transition-colors sm:text-xs sm:tracking-[0.16em] ${
                 active === t.id ? "text-ivory" : "text-maroon hover:text-maroon-deep"
               }`}
             >
