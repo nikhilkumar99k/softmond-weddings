@@ -106,13 +106,18 @@ function Marker({ e, i, n }: { e: WeddingEvent; i: number; n: number }) {
   const [d, m] = e.dateLabel.split(" ");
   const [dHi, mHi] = e.dateLabelHi.split(" ");
   if (id === "ruby") {
-    const [h, min] = e.start.split(":").map(Number);
+    const [h, min] = (e.start || "12:00").split(":").map(Number);
     return (
       <svg viewBox="-50 -50 100 100" className="h-20 w-20 lg:h-28 lg:w-28" aria-hidden="true">
         <circle r="48" fill="rgb(var(--c-ivory))" stroke="rgb(var(--c-gold))" strokeWidth="3" />
         {Array.from({ length: 12 }, (_, k) => <path key={k} d="M0 -42V-37" stroke="rgb(var(--c-gold-light))" strokeWidth={k % 3 ? 1.2 : 2.6} transform={`rotate(${k * 30})`} />)}
-        <g className="world-hand" style={{ "--turn": `${((h % 12) + min / 60) * 30}deg` } as CSSProperties}><path d="M0 6V-22" stroke="rgb(var(--c-maroon))" strokeWidth="4.5" strokeLinecap="round" /></g>
-        <g className="world-hand" style={{ "--turn": `${min * 6 + 720}deg` } as CSSProperties}><path d="M0 8V-33" stroke="rgb(var(--c-maroon))" strokeWidth="2.6" strokeLinecap="round" /></g>
+        {/* no time given: a clock face without hands */}
+        {e.start && (
+          <>
+            <g className="world-hand" style={{ "--turn": `${((h % 12) + min / 60) * 30}deg` } as CSSProperties}><path d="M0 6V-22" stroke="rgb(var(--c-maroon))" strokeWidth="4.5" strokeLinecap="round" /></g>
+            <g className="world-hand" style={{ "--turn": `${min * 6 + 720}deg` } as CSSProperties}><path d="M0 8V-33" stroke="rgb(var(--c-maroon))" strokeWidth="2.6" strokeLinecap="round" /></g>
+          </>
+        )}
         <circle r="4" fill="rgb(var(--c-gold))" />
       </svg>
     );

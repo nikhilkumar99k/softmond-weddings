@@ -91,7 +91,7 @@ function Rajasthan(p: P) {
 /* ---- The Ruby Hour: the clock runs to the wedding hour ---- */
 function Ruby(p: P) {
   const w = useWedding();
-  const [h, m] = mainEventOf(w).start.split(":").map(Number);
+  const [h, m] = (mainEventOf(w).start || "12:00").split(":").map(Number);
   const turn = (deg: number, from: number) => ({ initial: false as const, animate: { rotate: p.opening ? deg : from }, transition: { duration: p.reduce || !p.opening ? 0 : 1.9, ease: EASE } });
   return (
     <div className="absolute inset-0 overflow-hidden">

@@ -3,7 +3,7 @@ import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 import { clientIp, json, sameSite, tooMany } from "@/lib/api";
 import { emptyOrder, type Order } from "@/lib/order";
-import { customerMail } from "@/lib/orderMail";
+import { customerMail, detailsMail } from "@/lib/orderMail";
 import { orderRow } from "@/lib/orderSheet";
 import { checkPayment } from "@/lib/razorpay";
 import { BUSINESS } from "@/lib/site";
@@ -18,6 +18,10 @@ import { themeById } from "@/lib/themes";
  *   SHEET_WEBHOOK_URL   optional — the Google Sheet script's /exec URL (apps-script/Sheet.gs): every order is added as a row
  *   MAIL_DRY_RUN        local testing only — a folder: emails are written there as .eml files instead of sent
  *   RAZORPAY_*          online payments — see src/lib/razorpay.ts. An order paid online is checked with Razorpay first.
+ *
+ * An order needs only its ID, the couple's names, a WhatsApp number, one event and a verified payment. The rest (parents,
+ * venues, contacts, photos) comes afterwards: the same order again with { details: true } and the same payment, which is
+ * emailed as "Details for your order" and added to the sheet as a second row with the same Order ID.
  *
  * GET /api/order tells the form whether email is switched on, so it can fall back to WhatsApp when it isn't.
  */
@@ -121,7 +125,9 @@ export async function POST(req: Request) {
 
   const o = cleanOrder(body.order);
   if (!o) return json({ ok: false, error: "Some order details are missing" }, 400);
-  if (tooMany(`wa:${o.customer.whatsapp.replace(/\D/g, "")}`, 1, 2 * 60_000)) return json({ ok: false, error: "This order was just sent — please wait two minutes before sending again" }, 429);
+  const details = body.details === true;
+  if (details && tooMany(`details:${o.id}`, 4, 10 * 60_000)) return json({ ok: false, error: "These details were just sent — please wait a few minutes" }, 429);
+  if (!details && tooMany(`wa:${o.customer.whatsapp.replace(/\D/g, "")}`, 1, 2 * 60_000)) return json({ ok: false, error: "This order was just sent — please wait two minutes before sending again" }, 429);
   // every order is paid online: the payment must check out with Razorpay before the order is accepted
   if (!o.payment.razorpay) return json({ ok: false, error: "Please pay online first" }, 400);
   const paid = await checkPayment(o);
@@ -141,7 +147,7 @@ export async function POST(req: Request) {
     const from = { name: BUSINESS.name, address: USER };
     const to = o.customer.email || BUSINESS.email;
     const bcc = BCC.filter((x) => x.toLowerCase() !== to.toLowerCase());
-    const mail = customerMail(o);
+    const mail = details ? detailsMail(o) : customerMail(o);
     try {
       const sent = await mailer().sendMail({
         from,
@@ -153,15 +159,15 @@ export async function POST(req: Request) {
         text: mail.text,
         attachments: files,
       });
-      await keep(sent, o.id);
+      await keep(sent, details ? `${o.id}-details` : o.id);
       emailed = true;
     } catch (e) {
-      console.error("order email failed", o.id, (e as Error).message);
+      console.error(details ? "details email failed" : "order email failed", o.id, (e as Error).message);
     }
   }
   // every order also becomes a row in the Google Sheet (even if the email failed)
-  const saved = await saveRow(orderRow(o, { emailed, files: files.map((f) => f.filename), paid }));
-  if (!emailed && !saved) return json({ ok: false, emailed: false, error: "Could not send the order" }, 502);
+  const saved = await saveRow(orderRow(o, { emailed, files: files.map((f) => f.filename), paid, details }));
+  if (!emailed && !saved) return json({ ok: false, emailed: false, error: details ? "Could not send the details" : "Could not send the order" }, 502);
   return json({ ok: true, emailed, saved, customer: emailed && !!o.customer.email });
 }
 
@@ -170,7 +176,7 @@ async function saveRow(row: Record<string, string | number>) {
   if (!SHEET) return false;
   if (DRY) {
     await fs.mkdir(DRY, { recursive: true });
-    await fs.writeFile(path.join(DRY, `${row["Order ID"]}-row.json`), JSON.stringify(row, null, 2));
+    await fs.writeFile(path.join(DRY, `${row["Order ID"]}${row["Amount (₹)"] === "" ? "-details" : ""}-row.json`), JSON.stringify(row, null, 2));
   }
   try {
     const res = await fetch(SHEET, { method: "POST", body: JSON.stringify(row), headers: { "content-type": "text/plain" }, redirect: "follow", signal: AbortSignal.timeout(15_000) });

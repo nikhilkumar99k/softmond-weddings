@@ -15,6 +15,7 @@ const DAYS_PA = ["ਐਤਵਾਰ", "ਸੋਮਵਾਰ", "ਮੰਗਲਵਾਰ
 
 /** "16:30" → ["4:30 PM onwards", "शाम 4:30 बजे से"] (or Punjabi "ਸ਼ਾਮ 4:30 ਵਜੇ ਤੋਂ") */
 function timeLabels(hhmm: string, pa = false): [string, string] {
+  if (!hhmm) return ["", ""];
   const [h, m] = hhmm.split(":").map(Number);
   const h12 = ((h + 11) % 12) + 1;
   const mm = String(m).padStart(2, "0");
@@ -312,7 +313,7 @@ export function makeWedding(i: WeddingInput): Wedding {
       taglineHi: i.taglineHi ?? L("दो दिल, एक सुंदर सफ़र", "ਦੋ ਦਿਲ, ਇੱਕ ਸੋਹਣਾ ਸਫ਼ਰ"),
     },
     hashtag: `#${A.name.split(" ")[0]}Weds${B.name.split(" ")[0]}`,
-    weddingDateISO: `${main.date}T${main.start}:00+05:30`,
+    weddingDateISO: `${main.date}T${main.start || "00:00"}:00+05:30`,
     mainEvent: main.id,
     city: i.city,
     cityHi: i.cityHi,

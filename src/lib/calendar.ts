@@ -1,11 +1,11 @@
 import type { Wedding, WeddingEvent } from "./types";
-import { coupleLine, venueOf } from "./format";
+import { coupleLine, dots, venueOf } from "./format";
 
 export type CalendarInput = {
   id: string;
   title: string;
   date: string; // yyyy-mm-dd
-  /** start time in IST, "HH:MM" */
+  /** start time in IST, "HH:MM"; empty = the whole day */
   start: string;
   /** length of the calendar block in hours (events run "onwards", so this is a gentle estimate) */
   hours: number;
@@ -21,7 +21,7 @@ export function fromEvent(e: WeddingEvent, w: Wedding): CalendarInput {
     date: e.date,
     start: e.start,
     hours: 4,
-    details: `${e.description}\n\n${e.time} · ${w.hashtag}`,
+    details: `${e.description}\n\n${dots(e.time, w.hashtag)}`,
     location: v.address.startsWith(v.name) ? v.address : `${v.name}, ${v.address}`,
   };
 }
@@ -33,11 +33,14 @@ function utcStamp(date: string, time: string, addHours = 0) {
   return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 }
 
+/** a day in a calendar's own form (20270227), or the day after, which is where an all-day entry ends */
+const dayStamp = (date: string, add = 0) => new Date(Date.parse(date) + add * 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
+
 export function googleCalendarUrl(c: CalendarInput) {
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: c.title,
-    dates: `${utcStamp(c.date, c.start)}/${utcStamp(c.date, c.start, c.hours)}`,
+    dates: c.start ? `${utcStamp(c.date, c.start)}/${utcStamp(c.date, c.start, c.hours)}` : `${dayStamp(c.date)}/${dayStamp(c.date, 1)}`,
     details: c.details,
     location: c.location,
     ctz: "Asia/Kolkata",
@@ -59,8 +62,7 @@ export function icsContent(items: CalendarInput[]) {
       "BEGIN:VEVENT",
       `UID:${c.id}@softmond-weddings`,
       `DTSTAMP:${stamp}`,
-      `DTSTART:${utcStamp(c.date, c.start)}`,
-      `DTEND:${utcStamp(c.date, c.start, c.hours)}`,
+      ...(c.start ? [`DTSTART:${utcStamp(c.date, c.start)}`, `DTEND:${utcStamp(c.date, c.start, c.hours)}`] : [`DTSTART;VALUE=DATE:${dayStamp(c.date)}`, `DTEND;VALUE=DATE:${dayStamp(c.date, 1)}`]),
       `SUMMARY:${esc(c.title)}`,
       `DESCRIPTION:${esc(c.details)}`,
       `LOCATION:${esc(c.location)}`,

@@ -54,7 +54,7 @@ const INCLUDE = [
 const STEPS = [
   { name: "Choose a design", text: "Open the live demos and pick a design that suits the wedding — Hindu, Nikah, Punjabi, Christian, South Indian or modern — and a colour." },
   { name: "Collect your details", text: "Gather names, parents, every function with date, time and venue, contact numbers and any photos. The order form asks for each one in turn." },
-  { name: "Place the order", text: `Fill the order form (about 10 minutes) or send the details on WhatsApp, and pay ${inr(BUSINESS.priceSite)} by UPI, card or netbanking.` },
+  { name: "Place the order", text: `Give both names, your WhatsApp number and the wedding date on the order form or on WhatsApp, and pay ${inr(BUSINESS.priceSite)} by UPI, card or netbanking. The other details can follow.` },
   { name: "Check the preview", text: "You get a private preview link on WhatsApp. Ask for any changes — spelling, timings, order of events." },
   { name: "Share the link", text: `Within ${BUSINESS.deliveryDays} days you get your final link. Send it on WhatsApp; add ?to=Guest Name to greet each family by name.` },
 ];

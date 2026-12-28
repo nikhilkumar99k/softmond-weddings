@@ -1,5 +1,5 @@
 import type { Circle, Contact, Venue, Wedding } from "@/lib/types";
-import type { Order, OrderEvent, OrderPerson } from "@/lib/order";
+import { emptyEvent, paidOnline, weddingDate, type Order, type OrderEvent, type OrderPerson } from "@/lib/order";
 import { demoInputs } from "./demos";
 import { makeWedding, type EventInput, type Kind, type WeddingInput } from "./make";
 
@@ -71,8 +71,13 @@ export function previewWedding(o: Order): Wedding {
   const venues: Venue[] = [];
   const venueFor = (e: OrderEvent, i: number): string => {
     const name = t(e.venue);
+    if (!name && real) {
+      const place = t(e.venueAddress) || t(o.bride.city) || t(o.groom.city) || d.city;
+      if (!venues.some((v) => v.id === "later")) venues.push({ id: "later", name: "Venue to be announced", nameHi: lang === "pa" ? "ਸਥਾਨ ਜਲਦੀ ਦੱਸਿਆ ਜਾਵੇਗਾ" : lang === "hi" ? "स्थान शीघ्र सूचित किया जाएगा" : "Venue to be announced", short: "Venue", shortHi: "Venue", address: place, addressHi: place, mapsQuery: place, art: "modern_wedding_venue_glass_pavilion_terrace" });
+      return "later";
+    }
     if (!name) {
-      const dv = d.venues.find((v) => v.id === (d.events[i] ?? d.events[d.events.length - 1]).venue) ?? d.venues[0];
+      const dv = d.venues.find((v) => v.id === (d.events.find((x) => t(e.name) && x.kind === kindFor(e.name)) ?? d.events[i] ?? d.events[d.events.length - 1]).venue) ?? d.venues[0];
       const id = `demo-${dv.id}`;
       if (!venues.some((v) => v.id === id)) venues.push({ ...dv, id, nameHi: dHi(dv.nameHi) || dv.name, shortHi: dHi(dv.shortHi) || dv.short, addressHi: dHi(dv.addressHi) || dv.address });
       return id;
@@ -96,14 +101,24 @@ export function previewWedding(o: Order): Wedding {
     return id;
   };
 
-  const events: EventInput[] = o.events.map((e, i) => {
-    const de = d.events[i] ?? d.events[d.events.length - 1];
+  // only the wedding date is known so far: the design's own events around that date, so the page still looks complete
+  const wedding = weddingDate(o);
+  const dMain = d.events.find((e) => ["wedding", "nikah", "anand-karaj", "holy-matrimony", "muhurtham"].includes(e.kind)) ?? d.events[d.events.length - 1];
+  const shift = wedding ? Math.round((Date.parse(wedding) - Date.parse(dMain.date)) / 86_400_000) : 0;
+  const moved = (date: string) => new Date(Date.parse(date) + shift * 86_400_000).toISOString().slice(0, 10);
+  // after payment the customer fills in the events: from then on nothing made up, a skipped time or venue simply isn't there
+  const real = paidOnline(o);
+  const onlyDate = !real && o.events.length === 1 && !t(o.events[0].venue) && !o.events[0].time;
+  const list = onlyDate ? d.events.map((e) => ({ ...emptyEvent(), date: moved(e.date) })) : o.events;
+
+  const events: EventInput[] = list.map((e, i) => {
     const name = t(e.name);
+    const de = (name && d.events.find((x) => x.kind === kindFor(name))) || d.events[i] || d.events[d.events.length - 1];
     const kind = name ? kindFor(name) : de.kind;
     return {
       kind: kind ?? "reception",
       date: e.date || de.date,
-      start: e.time || de.start,
+      start: e.time || (real && e.date ? "" : de.start),
       venue: venueFor(e, i),
       ...(name ? { title: name } : {}),
       ...(name && !kind ? { hindi: "", description: "Join us as the celebrations continue — your presence will make it truly special.", descriptionHi: "" } : {}),

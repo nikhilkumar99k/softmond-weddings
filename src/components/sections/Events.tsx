@@ -96,13 +96,15 @@ function EventCard({ e, i }: { e: WeddingEvent; i: number }) {
         </p>
 
         <dl className="mt-6 w-full space-y-3 border-t border-gold/25 pt-5 text-left font-serif text-base">
-          <div className="flex gap-3">
-            <dt className="sr-only">Time</dt>
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
-            <dd className="font-medium text-maroon">
-              <T en={e.time} hi={e.timeHi} />
-            </dd>
-          </div>
+          {e.time && (
+            <div className="flex gap-3">
+              <dt className="sr-only">Time</dt>
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+              <dd className="font-medium text-maroon">
+                <T en={e.time} hi={e.timeHi} />
+              </dd>
+            </div>
+          )}
           <div className="flex gap-3">
             <dt className="sr-only">Venue</dt>
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
@@ -226,10 +228,12 @@ function EventTimeline() {
               <p className="mt-2 font-serif text-lg leading-snug text-ink-soft">
                 <T en={withHighlight(e.description, e.highlight)} hi={withHighlight(e.descriptionHi, e.highlightHi)} />
               </p>
-              <p className="mt-3 flex items-start gap-2 font-serif text-base text-maroon">
-                <Clock className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
-                <T en={e.time} hi={e.timeHi} />
-              </p>
+              {e.time && (
+                <p className="mt-3 flex items-start gap-2 font-serif text-base text-maroon">
+                  <Clock className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  <T en={e.time} hi={e.timeHi} />
+                </p>
+              )}
               <p className="mt-1 flex items-start gap-2 font-serif text-base text-ink">
                 <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
                 <VenueLine e={e} />
@@ -270,10 +274,12 @@ function EventTiles() {
               <T en={withHighlight(e.description, e.highlight)} hi={withHighlight(e.descriptionHi, e.highlightHi)} />
             </p>
             <div className="mt-4 space-y-1 border-t border-gold/25 pt-4 font-serif text-base">
-              <p className="flex items-start gap-2 text-maroon">
-                <Clock className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
-                <T en={e.time} hi={e.timeHi} />
-              </p>
+              {e.time && (
+                <p className="flex items-start gap-2 text-maroon">
+                  <Clock className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  <T en={e.time} hi={e.timeHi} />
+                </p>
+              )}
               <p className="flex items-start gap-2 text-ink">
                 <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
                 <VenueLine e={e} />
@@ -305,7 +311,7 @@ function EventList() {
               <T en={e.title} hi={e.hindi} />
             </h3>
             <p className="mt-2 font-serif text-lg italic text-ink-soft">
-              <T en={e.time} hi={e.timeHi} /> · <VenueLine e={e} />
+              <T en={e.time} hi={e.timeHi} />{e.time && " · "}<VenueLine e={e} />
             </p>
             <EventActions e={e} quiet />
           </div>

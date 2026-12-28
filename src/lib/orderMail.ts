@@ -3,7 +3,7 @@
  * payment screenshot and attachments, and blind-copied to Softmond.
  * Plain tables and inline styles, so they look right in Gmail, Outlook and phone mail apps.
  */
-import { paidOnline, slugFor, summary, type Order } from "./order";
+import { detailsAsk, detailsPending, paidOnline, slugFor, summary, type Order } from "./order";
 import { BUSINESS, SITE_URL } from "./site";
 
 /** the site's Midnight, Gold & Blush */
@@ -65,6 +65,7 @@ export function customerMail(o: Order) {
   const subject = `Your Softmond Weddings order ${o.id} · ${coupleOf(o)}`;
   const steps = [
     paidOnline(o) ? "Your payment is received — we confirm your order on WhatsApp within 24 hours." : "We check your payment and confirm on WhatsApp within 24 hours.",
+    ...(detailsPending(o) ? ["Send us the parents' names, events, venues, contact numbers and photos: on the order page, on WhatsApp, or by replying to this email."] : []),
     "We design your invitation and send you a private preview.",
     `Your final link${o.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days. Small corrections are free.`,
   ];
@@ -79,6 +80,7 @@ export function customerMail(o: Order) {
   <div style="font-size:22px;font-style:italic;color:${C.navy};margin-bottom:6px;">What happens next</div>
   ${steps.map((s, i) => `<div style="padding:8px 0;border-top:1px solid ${C.line};font-size:15px;line-height:1.5;"><b style="color:${C.goldDeep};">${i + 1}.</b> ${esc(s)}</div>`).join("")}
 </td></tr>
+${detailsPending(o) ? `<tr><td style="padding:16px 28px 0;text-align:center;">${button(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(detailsAsk(o))}`, "Send details on WhatsApp", "#1E9E55", "#fff")}</td></tr>` : ""}
 ${details(o, true)}
 <tr><td style="padding:22px 28px 0;text-align:center;">
   <p style="margin:0 0 8px;font-size:15px;color:${C.soft};">Questions or a change? Just reply to this email, or</p>
@@ -86,4 +88,19 @@ ${details(o, true)}
 </td></tr>`;
   const text = `Namaste ${o.customer.name},\n\nThank you! We have received your order ${o.id} for ${coupleOf(o)}. Your order summary (PDF) is attached.\n\nWhat happens next:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nQuestions? Reply to this email or WhatsApp ${BUSINESS.whatsappLabel}.\nFollow us on Instagram: ${BUSINESS.instagram}\n\nWith warm wishes,\n${BUSINESS.name}`;
   return { subject, html: frame(inner, `Order ${o.id} received — your order summary is attached`), text };
+}
+
+/** when the customer adds the details after paying: the whole order again, to the customer and Softmond */
+export function detailsMail(o: Order) {
+  const inner = `<tr><td style="padding:22px 28px 0;text-align:center;">
+  <div style="font-size:34px;font-style:italic;color:${C.navy};">Details received</div>
+  <p style="margin:10px 0 0;font-size:17px;line-height:1.6;">Namaste ${esc(o.customer.name)},<br>we have the details for your order <b>${esc(o.id)}</b>. We'll design your invitation and send you a private preview.</p>
+  <p style="margin:12px 0 0;font-size:15px;color:${C.soft};">Please check them once. If anything is missing or wrong, just reply to this email or tell us on WhatsApp.</p>
+</td></tr>
+${details(o, true)}
+<tr><td style="padding:22px 28px 0;text-align:center;">
+  ${button(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(`Hi Softmond! About my order ${o.id}: `)}`, "Message us on WhatsApp", "#1E9E55", "#fff")}
+</td></tr>`;
+  const text = `Namaste ${o.customer.name},\n\nWe have the details for your order ${o.id} (${coupleOf(o)}). We'll design your invitation and send you a private preview.\n\nAnything missing or wrong? Reply to this email or WhatsApp ${BUSINESS.whatsappLabel}.\n\nWith warm wishes,\n${BUSINESS.name}`;
+  return { subject: `Details for your order ${o.id} · ${coupleOf(o)}`, html: frame(inner, `Details for order ${o.id} received`), text };
 }

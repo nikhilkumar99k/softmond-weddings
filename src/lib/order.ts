@@ -59,7 +59,7 @@ export function emptyOrder(theme: ThemeId = "royal-palace", video = false): Orde
     grandparents: "",
     grandparentsOf: "groom",
     grandparentsLate: false,
-    events: [emptyEvent("Haldi · Mehendi"), emptyEvent("Sangeet"), emptyEvent("Wedding")],
+    events: [emptyEvent("Wedding")], // the wedding day; the other events come with the details, after payment
     hosts: "",
     contacts: [{ name: "", phone: "" }],
     welcome: "",
@@ -82,6 +82,25 @@ export function newOrderId() {
   const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
   return `SM-${ymd}-${Math.floor(1000 + Math.random() * 9000)}`;
 }
+
+/** what the wedding itself is called in each faith's invitation */
+const MAIN_EVENTS: Partial<Record<Order["invocation"], string>> = { bismillah: "Nikah", ikonkar: "Anand Karaj" };
+const mainName = (o: Pick<Order, "invocation">) => MAIN_EVENTS[o.invocation] ?? "Wedding";
+/** which of the events is the wedding itself: the one the form's first step asks the date of */
+export function mainEvent(o: Pick<Order, "events">) {
+  const i = o.events.findIndex((e) => /wedding|nikah|anand|vivah|shaadi|shadi|phere|matrimony|muhurtha?m/i.test(e.name));
+  return i < 0 ? Math.max(0, o.events.length - 1) : i;
+}
+export const weddingDate = (o: Pick<Order, "events">) => o.events[mainEvent(o)]?.date ?? "";
+/** keeps the wedding's own name right for the chosen blessing, unless the customer named it themselves */
+export function nameMainEvent(o: Order) {
+  const e = o.events[mainEvent(o)];
+  if (e && ["", "Wedding", ...Object.values(MAIN_EVENTS)].includes(e.name.trim())) e.name = mainName(o);
+}
+/** "Rohan & Ananya": who we write to (the form doesn't ask for a separate customer name) */
+export const coupleNames = (o: Order) => (o.first === "groom" ? [o.groom.name, o.bride.name] : [o.bride.name, o.groom.name]).map((n) => n.trim()).filter(Boolean).join(" & ").slice(0, 80);
+/** a new order has only the names, the number and the date; the rest (parents, venues, photos…) comes after payment */
+export const detailsPending = (o: Order) => !o.events.some((e) => e.venue.trim()) && !(o.groom.mother || o.groom.father || o.bride.mother || o.bride.father || o.contacts.some((c) => c.phone.trim()));
 
 const slugPart = (s: string) => s.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-z0-9]/g, "") ?? "";
 /** "/rohan-weds-ananya" from the names in the chosen order */
@@ -137,10 +156,12 @@ const person = (label: string, p: OrderPerson): [string, string][] => [
   [`${label}'s address`, [p.address, p.city].filter(Boolean).join(", ") || "—"],
 ];
 
-/** The order as labelled sections — used on the review step, in the emails and in the WhatsApp message. */
+export { fmtDate as longDate };
+
+/** The order as labelled sections, without the answers still to come: used in the emails, the PDF and the WhatsApp message. */
 export function summary(o: Order): { title: string; rows: [string, string][] }[] {
   const theme = themeById(o.theme);
-  return [
+  const all: { title: string; rows: [string, string][] }[] = [
     {
       title: "Order",
       rows: [
@@ -164,7 +185,7 @@ export function summary(o: Order): { title: string; rows: [string, string][] }[]
       title: "Events",
       rows: o.events.map((e, i): [string, string] => [
         `${i + 1}. ${e.name || "Event"}`,
-        `${fmtDate(e.date)} · ${fmtTime(e.time)} onwards · ${e.venue || "—"}${e.venueAddress ? `, ${e.venueAddress}` : ""}${e.mapsLink ? ` · ${e.mapsLink}` : ""}${e.note ? ` · ${e.note}` : ""}`,
+        [e.date && fmtDate(e.date), e.time && `${fmtTime(e.time)} onwards`, [e.venue, e.venueAddress].filter(Boolean).join(", "), e.mapsLink, e.note].filter(Boolean).join(" · "),
       ]),
     },
     {
@@ -198,29 +219,55 @@ export function summary(o: Order): { title: string; rows: [string, string][] }[]
       ],
     },
   ];
+  return all.map((s) => ({ ...s, rows: s.rows.filter(([, v]) => v && v !== "—") })).filter((s) => s.rows.length);
 }
-
-export const summaryText = (o: Order) => summary(o).map((s) => `*${s.title}*\n${s.rows.map(([k, v]) => `${k}: ${v}`).join("\n")}`).join("\n\n");
 
 /** the message from the home and ad pages, before a design is chosen */
 export const WHATSAPP_ASK = "Hi Softmond! I'd like to order a wedding invitation website. Please share the details.";
 
-/** The message a customer can send instead of (or after) the form */
+/** The message a customer can send instead of the form: the same few answers the form's first step asks for */
 export const WHATSAPP_TEMPLATE = (themeName = "") =>
-  `Hi Softmond! I'd like a wedding invitation website${themeName ? ` (${themeName} theme)` : ""}.
+  `Hi Softmond! I'd like to order a wedding invitation website${themeName ? ` (${themeName})` : ""}.
 
 Groom's name:
 Bride's name:
-Groom's parents:
-Bride's parents:
-Events (name, date, time, venue):
-Contact numbers to show:
+Wedding date:
 
 Please send me the payment link.`;
 
+/** the same from inside the form, with whatever is filled in so far */
+export function orderAsk(o: Order) {
+  const t = themeById(o.theme);
+  return `Hi Softmond! I'd like to order a wedding invitation website${t ? ` (${t.name}, ${colorOf(t, o.color).name})` : ""}${o.video ? " with the video" : ""}.
+
+Groom's name: ${o.groom.name.trim()}
+Bride's name: ${o.bride.name.trim()}
+Wedding date: ${weddingDate(o) ? fmtDate(weddingDate(o)) : ""}
+
+Please send me the payment link.`;
+}
+
+/** after payment, the details on WhatsApp instead of the form */
+export const detailsAsk = (o: Order) =>
+  `Hi Softmond! Details for my order *${o.id}* (${coupleNames(o)}):
+
+Groom's parents and city:
+Bride's parents and city:
+Events (name, date, time, venue):
+Contact numbers to show:
+
+I'll send our photos here too.`;
+
+/** the filled-in details as one WhatsApp message, when they couldn't be sent from the page */
+export const detailsWhatsapp = (o: Order) =>
+  `Hi Softmond! Details for my order *${o.id}*:\n\n${summary(o)
+    .filter((s) => s.title !== "Order" && s.title !== "Customer & payment")
+    .map((s) => `*${s.title}*\n${s.rows.map(([k, v]) => `${k}: ${v}`).join("\n")}`)
+    .join("\n\n")}`;
+
 /** The WhatsApp message that opens after ordering */
 export const orderWhatsapp = (o: Order) =>
-  `Hi ${BUSINESS.name}!\nMy order ID is *${o.id}*.\nName: ${o.customer.name}\nDesign: ${themeById(o.theme)?.name ?? o.theme}${o.video ? " + video" : ""} · ${inr(amount(o))}\nCouple: ${o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`}\n${paidOnline(o) ? `Paid online · payment ID ${o.payment.razorpay!.paymentId}` : "I'm sending my order summary and payment screenshot here."}`;
+  `Hi ${BUSINESS.name}!\nMy order ID is *${o.id}*.\nDesign: ${themeById(o.theme)?.name ?? o.theme}${o.video ? " + video" : ""} · ${inr(amount(o))}\nCouple: ${o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`}\n${paidOnline(o) ? `Paid online · payment ID ${o.payment.razorpay!.paymentId}` : "I'm sending my order summary and payment screenshot here."}`;
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -243,8 +290,8 @@ export function orderPdfHtml(o: Order, screenshot: string, extras: { name: strin
   const events = o.events
     .map(
       (e, n) => `<div class="ev">${dot(n + 1, true)}<div><p class="evt">${esc(e.name || "Event")}</p>
-      <p>${esc(fmtDate(e.date))} · ${esc(fmtTime(e.time))} onwards</p>
-      <p>${esc(e.venue || "—")}${e.venueAddress ? `, ${esc(e.venueAddress)}` : ""}</p>
+      ${e.date || e.time ? `<p>${esc([e.date && fmtDate(e.date), e.time && `${fmtTime(e.time)} onwards`].filter(Boolean).join(" · "))}</p>` : ""}
+      ${e.venue || e.venueAddress ? `<p>${esc([e.venue, e.venueAddress].filter(Boolean).join(", "))}</p>` : ""}
       ${e.mapsLink ? `<p class="lnk">${esc(e.mapsLink)}</p>` : ""}${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}</div></div>`,
     )
     .join("");
@@ -312,13 +359,14 @@ ${section("Couple & families", get("Couple & families"))}
 ${events ? `<section class="blk"><h2><i></i>Events<i></i></h2>${events}</section>` : ""}
 ${section("Family & contacts", get("Family & contacts"))}
 ${section("Style", get("Style"))}
-${section("Customer", [["Name", o.customer.name], ["WhatsApp", o.customer.whatsapp], ["Email", o.customer.email]])}
+${section("Customer", ([["Name", o.customer.name], ["WhatsApp", o.customer.whatsapp], ["Email", o.customer.email]] as [string, string][]).filter(([, v]) => v))}
 <section class="blk"><h2><i></i>Payment<i></i></h2><div class="pay">${screenshot ? `<div class="frame"><img src="${screenshot}"></div>` : ""}<div class="info">
 ${paidOnline(o) ? `<p class="k">Paid online</p><p class="big">${esc(inr(amount(o)))}</p><p>Razorpay · payment ID ${esc(o.payment.razorpay!.paymentId)}</p>` : `<p class="k">Paid by UPI to</p><p class="big">${esc(inr(amount(o)))}</p><p>${esc(BUSINESS.upi)} · ${esc(BUSINESS.upiName)}</p>`}
 <div class="steps" style="margin-top:22px"><p class="k" style="margin-bottom:4px">What happens next</p>
 <p>${dot(1)}${paidOnline(o) ? "Your payment is received — we confirm your order on WhatsApp within 24 hours." : "We verify your payment and confirm on WhatsApp within 24 hours."}</p>
-<p>${dot(2)}We design your invitation and send a private preview.</p>
-<p>${dot(3)}Your final link${o.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.</p></div></div></div></section>
+${detailsPending(o) ? `<p>${dot(2)}Send us the parents' names, events, venues and photos, on the order page or on WhatsApp.</p>` : ""}
+<p>${dot(detailsPending(o) ? 3 : 2)}We design your invitation and send a private preview.</p>
+<p>${dot(detailsPending(o) ? 4 : 3)}Your final link${o.video ? " and video arrive" : " arrives"} within ${BUSINESS.deliveryDays} days.</p></div></div></div></section>
 ${pics ? `<section class="blk keep"><h2><i></i>Your attachments<i></i></h2></section><div class="grid">${pics}</div>` : ""}
 <div class="blk thanks">Thank you for choosing Softmond</div>
 </main></body></html>`;

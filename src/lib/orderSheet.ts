@@ -12,23 +12,24 @@ const time12 = (t: string) => {
 };
 const parents = (p: OrderPerson) => [p.mother, p.father].filter(Boolean).join(" & ");
 
-export function orderRow(o: Order, extra: { emailed: boolean; files: string[]; paid?: "paid" | "unconfirmed" | null }): Record<string, string | number> {
+export function orderRow(o: Order, extra: { emailed: boolean; files: string[]; paid?: "paid" | "unconfirmed" | null; details?: boolean }): Record<string, string | number> {
   const theme = themeById(o.theme);
   return {
     "Received at": new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
     "Order ID": o.id,
-    Status: extra.paid === "paid" ? "New — paid online" : extra.paid === "unconfirmed" ? "New — paid online, confirm in Razorpay" : "New — check payment",
+    // the details sent after payment are a second row with the same Order ID, and no amount, so totals still add up
+    Status: extra.details ? "Details for this order" : extra.paid === "paid" ? "New — paid online" : extra.paid === "unconfirmed" ? "New — paid online, confirm in Razorpay" : "New — check payment",
     Payment: o.payment.razorpay ? `Razorpay ${o.payment.razorpay.paymentId} (${o.payment.razorpay.orderId})` : "UPI screenshot",
     Couple: o.first === "groom" ? `${o.groom.name} weds ${o.bride.name}` : `${o.bride.name} weds ${o.groom.name}`,
     Design: theme?.name ?? o.theme,
     Colour: theme ? colorOf(theme, o.color).name : o.color,
     Plan: o.video ? "Website + video" : "Website",
-    "Amount (₹)": amount(o),
+    "Amount (₹)": extra.details ? "" : amount(o),
     "Customer name": o.customer.name,
     WhatsApp: o.customer.whatsapp,
     Email: o.customer.email,
     "First event date": [...o.events].map((e) => e.date).filter(Boolean).sort()[0] ?? "",
-    Events: o.events.map((e) => `${e.name} — ${e.date} ${time12(e.time)} — ${e.venue}${e.venueAddress ? `, ${e.venueAddress}` : ""}${e.mapsLink ? ` (${e.mapsLink})` : ""}${e.note ? ` · ${e.note}` : ""}`).join("\n"),
+    Events: o.events.map((e) => [e.name, `${e.date} ${time12(e.time)}`.trim(), `${[e.venue, e.venueAddress].filter(Boolean).join(", ")}${e.mapsLink ? ` (${e.mapsLink})` : ""}`.trim(), e.note].filter(Boolean).join(" — ")).join("\n"),
     Groom: o.groom.name,
     "Groom (2nd language)": o.groom.nameHi,
     "Groom's parents": parents(o.groom),

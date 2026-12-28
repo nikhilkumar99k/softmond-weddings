@@ -2,7 +2,7 @@ import { BUSINESS, inr } from "@/lib/site";
 
 const STEPS = [
   { t: "Choose a design", d: "Open the live demos and pick the one that feels like your wedding." },
-  { t: "Share your details", d: "Fill the order form in about ten minutes, or send everything on WhatsApp." },
+  { t: "Share your details", d: "Both names, your WhatsApp number and the wedding date. The rest can come later." },
   { t: `Pay ${inr(BUSINESS.priceSite)}`, d: "Online by UPI, card or netbanking. You get an order ID and a summary by email." },
   { t: "Approve the preview", d: "We send a private preview on WhatsApp. Ask for any change you like." },
   { t: "Share your link", d: `Within ${BUSINESS.deliveryDays} days: one link for WhatsApp, Instagram or SMS.` },

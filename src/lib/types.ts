@@ -92,7 +92,7 @@ export type WeddingEvent = {
   highlightHi?: string;
   time: string;
   timeHi: string;
-  /** 24h start, "HH:MM", for calendar entries */
+  /** 24h start, "HH:MM", for calendar entries; empty when the time isn't given, and then only the date shows */
   start: string;
   venue: string;
   /** which pair of illustrations the card shows */

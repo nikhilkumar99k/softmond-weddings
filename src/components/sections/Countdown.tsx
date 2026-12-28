@@ -3,7 +3,7 @@
 import { flowersOf } from "@/lib/themes";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { fileId, mainEventOf } from "@/lib/format";
+import { dots, fileId, mainEventOf } from "@/lib/format";
 import { useArt, useTheme, useWedding } from "../WeddingContext";
 import { fromEvent } from "@/lib/calendar";
 import AddToCalendar from "../AddToCalendar";
@@ -149,8 +149,8 @@ export default function Countdown() {
         <Reveal delay={0.3} className="mt-9 flex flex-col items-center gap-4">
           <p className="font-serif text-lg italic text-ink-soft sm:text-xl">
             <T
-              en={<>{main.day}, {main.dateLabel}<br />{main.time} · {w.city}</>}
-              hi={<>{main.dayHi}, {main.dateLabelHi}<br />{main.timeHi} · {w.cityHi}</>}
+              en={<>{main.day}, {main.dateLabel}<br />{dots(main.time, w.city)}</>}
+              hi={<>{main.dayHi}, {main.dateLabelHi}<br />{dots(main.timeHi, w.cityHi)}</>}
             />
           </p>
           <AddToCalendar items={[fromEvent(main, w)]} label={<T en="Save the Date" hi="तिथि सहेजें" />} variant="primary" filename={`${fileId(w)}-save-the-date.ics`} dropUp />

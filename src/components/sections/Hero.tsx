@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, type CSSProperties } from "react";
 import { ChevronDown, Navigation } from "lucide-react";
-import { isLatin, mainEventOf, names, splitPair, venueOf } from "@/lib/format";
+import { dots, isLatin, mainEventOf, names, splitPair, venueOf } from "@/lib/format";
 import { useDemo, useGuest, useTheme, useWedding } from "../WeddingContext";
 import Art, { GoldDivider, artRatio, type ArtName } from "../Art";
 import { T } from "../Lang";
@@ -143,7 +143,7 @@ export default function Hero() {
               <span aria-hidden="true" className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-gold" />
               <span aria-hidden="true" className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-gold" />
               <p className="font-display text-xs uppercase tracking-[0.25em] text-ink">
-                <T en={`${main.day} · ${main.dateLabel} · ${main.time.replace(" onwards", "")}`} hi={`${main.dayHi} · ${main.dateLabelHi} · ${main.timeHi.replace(" से", "")}`} />
+                <T en={dots(main.day, main.dateLabel, main.time.replace(" onwards", ""))} hi={dots(main.dayHi, main.dateLabelHi, main.timeHi.replace(" से", ""))} />
               </p>
             </div>
             <p className="mt-5 font-serif text-lg text-ink-soft">
@@ -273,7 +273,7 @@ export default function Hero() {
             <T en={mainVenue.name} hi={mainVenue.nameHi} />
           </p>
           <p className="mt-1 font-serif text-lg italic text-ink-soft">
-            <T en={`${main.time} · ${w.city}`} hi={`${main.timeHi} · ${w.cityHi}`} />
+            <T en={dots(main.time, w.city)} hi={dots(main.timeHi, w.cityHi)} />
           </p>
           <GoldDivider className="mt-4 w-40" />
           <div className="mt-5 flex w-full max-w-[17rem] flex-col items-stretch gap-3">

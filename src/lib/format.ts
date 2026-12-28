@@ -13,6 +13,9 @@ export const mapsDirectionsUrl = (v: Venue) => `https://www.google.com/maps/dir/
 export const mapsSearchUrl = (v: Venue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery)}`;
 export const mapsEmbedUrl = (v: Venue) => `https://www.google.com/maps?q=${encodeURIComponent(v.mapsQuery)}&output=embed`;
 
+/** "7:30 PM onwards · Jaipur", leaving out what isn't there (an event may have no time yet) */
+export const dots = (...parts: string[]) => parts.filter(Boolean).join(" · ");
+
 export const venueOf = (w: Wedding, id: string) => w.venues.find((v) => v.id === id) ?? w.venues[0];
 export const mainEventOf = (w: Wedding) => w.events.find((e) => e.id === w.mainEvent) ?? w.events[w.events.length - 1];
 

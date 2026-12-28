@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Check, ChevronDown, Copy, MailOpen, MapPin, Navigation } from "lucide-react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { fromEvent } from "@/lib/calendar";
-import { dateRange, dateRangeHi, fileId, hashtagParts, mainEventOf, mapsDirectionsUrl, mapsEmbedUrl, names, splitPair, venueOf } from "@/lib/format";
+import { dateRange, dateRangeHi, dots, fileId, hashtagParts, mainEventOf, mapsDirectionsUrl, mapsEmbedUrl, names, splitPair, venueOf } from "@/lib/format";
 import { currentUrl, whatsappShareUrl } from "@/lib/share";
 import type { Person, WeddingEvent } from "@/lib/types";
 import AddToCalendar from "../AddToCalendar";
@@ -128,7 +128,7 @@ function Countdown() {
           <T en={`${main.day}, ${main.dateLabel}`} hi={`${main.dayHi}, ${main.dateLabelHi}`} />
         </p>
         <p className="mt-1 font-serif text-lg text-ink-soft">
-          <T en={`${main.time} · ${w.city}`} hi={`${main.timeHi} · ${w.cityHi}`} />
+          <T en={dots(main.time, w.city)} hi={dots(main.timeHi, w.cityHi)} />
         </p>
         <div className="mt-7">
           <AddToCalendar items={[fromEvent(main, w)]} filename={`${fileId(w)}.ics`} label={<T en="Save the Date" hi="तिथि सहेजें" />} />
@@ -189,9 +189,11 @@ function EventCard({ e, i }: { e: WeddingEvent; i: number }) {
         <h3 className="font-script text-4xl leading-tight text-ink">
           <T en={e.title} hi={e.hindi} />
         </h3>
-        <p className="stage-caps mt-1 !tracking-[0.22em]">
-          <T en={e.time} hi={e.timeHi} />
-        </p>
+        {e.time && (
+          <p className="stage-caps mt-1 !tracking-[0.22em]">
+            <T en={e.time} hi={e.timeHi} />
+          </p>
+        )}
         <p className="mt-3 font-serif text-lg leading-snug text-ink-soft">
           <T en={e.description} hi={e.descriptionHi} />
         </p>

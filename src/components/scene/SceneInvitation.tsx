@@ -147,9 +147,11 @@ export function EventBody({ e }: { e: WeddingEvent }) {
       <h3 className="font-serif text-[1.75rem] leading-tight text-ink sm:text-4xl">
         <T en={e.title} hi={e.hindi} />
       </h3>
-      <p className="mt-1 font-display text-base text-maroon">
-        <T en={e.time} hi={e.timeHi} />
-      </p>
+      {e.time && (
+        <p className="mt-1 font-display text-base text-maroon">
+          <T en={e.time} hi={e.timeHi} />
+        </p>
+      )}
       <p className="mt-2 font-serif text-lg leading-snug text-ink-soft">
         <T en={e.description} hi={e.descriptionHi} />
       </p>

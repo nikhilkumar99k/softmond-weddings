@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, ExternalLink, MapPin, Navigation } from "lucide-react";
 import { useState } from "react";
-import { mainEventOf, mapsDirectionsUrl, mapsEmbedUrl, mapsSearchUrl, shortDate, shortDateHi, venueOf } from "@/lib/format";
+import { dots, mainEventOf, mapsDirectionsUrl, mapsEmbedUrl, mapsSearchUrl, shortDate, shortDateHi, venueOf } from "@/lib/format";
 import type { Wedding, WeddingEvent } from "@/lib/types";
 import Art, { Corners, type ArtName } from "../Art";
 import { useArt, useWedding } from "../WeddingContext";
@@ -152,8 +152,8 @@ export default function Venue() {
                       </span>
                       <span className="whitespace-nowrap text-base text-ink-soft">
                         <T
-                          en={`${e.day.slice(0, 3)}, ${shortDate(e)} · ${e.time.replace(" onwards", "")}`}
-                          hi={`${e.dayHi}, ${shortDateHi(e)} · ${e.timeHi.replace(" से", "")}`}
+                          en={dots(`${e.day.slice(0, 3)}, ${shortDate(e)}`, e.time.replace(" onwards", ""))}
+                          hi={dots(`${e.dayHi}, ${shortDateHi(e)}`, e.timeHi.replace(" से", ""))}
                         />
                       </span>
                     </li>
