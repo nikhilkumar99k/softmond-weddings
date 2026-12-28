@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf, flowersOf, petalOf, themeById, themes, themeVars } from "@/lib/themes";
 import DemoBar from "@/components/DemoBar";
+import { TrustLine } from "@/components/site/Trust";
 
 const ColorCtx = createContext("");
 /** the colour option on screen (on demos the visitor can change it) */
@@ -64,6 +65,12 @@ export default function ThemeRoot({ themeId, color, demo, children }: { themeId:
       )}
       <ColorCtx.Provider value={current.id}>{children}</ColorCtx.Provider>
 
+      {/* after the invitation has ended: what an order comes with */}
+      {demo && (
+        <div data-demo-only className="bg-[#0C0B0A] px-5 py-6 font-display max-sm:pr-20">
+          <TrustLine className="mx-auto max-w-[34rem] text-[0.9rem] sm:justify-center text-[#C9C0B1] md:max-w-none" />
+        </div>
+      )}
       {demo && <DemoBar theme={theme} color={current} onPick={pick} />}
     </div>
   );

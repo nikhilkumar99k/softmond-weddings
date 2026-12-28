@@ -14,6 +14,8 @@ import { HandsScene, Peek, ScrollProgress } from "@/components/site/home/Wedding
 import { FAQ, Questions } from "@/components/site/home/Faq";
 import Head from "@/components/site/home/Head";
 import HowItWorks from "@/components/site/home/HowItWorks";
+import Reviews from "@/components/site/home/Reviews";
+import { TrustList } from "@/components/site/Trust";
 import { CeremonyIndex, CeremonyMarquee, DesignPanels, HeroDevice, IncludedList, MotionWall, ScrollLitText } from "@/components/site/home/Sections";
 
 /** the browser bar matches the site (the root layout's red is for the invitations) */
@@ -111,10 +113,13 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <p className="mt-6 text-[0.95rem] text-ash">Pay online by UPI, card or netbanking. Small corrections are free until the wedding day.</p>
+              <TrustList className="mt-8" />
             </div>
           </div>
         </section>
+
+        {/* ---------- reviews: hidden until there are real ones (src/data/reviews.ts) ---------- */}
+        <Reviews />
 
         {/* ---------- how it works ---------- */}
         <section id="process" aria-labelledby="process-h" className="border-t border-bone/10 py-16 sm:py-24">

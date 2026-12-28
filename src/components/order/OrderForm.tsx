@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, Download, Eye, Loader2, Pencil, ShieldChe
 import Price, { Off } from "../Price";
 import InstagramIcon from "../InstagramIcon";
 import IPhone from "../site/IPhone";
+import { TrustLine } from "../site/Trust";
 import type { PreviewMessage } from "./LivePreview";
 import { Card, Field, missing, Pills, PrivateChat, Text, type SetOrder } from "./fields";
 import { DetailsForm, mailBody, pdfName, today, type Extra } from "./Details";
@@ -821,7 +822,8 @@ export default function OrderForm() {
             </button>
           )}
         </div>
-        <p className="mt-4 text-center font-serif text-base text-ink-soft">Your answers are saved on this device as you type.</p>
+        <TrustLine newTab className="mt-4 justify-center font-serif text-base text-ink-soft" />
+        <p className="mt-3 text-balance text-center font-serif text-base text-ink-soft">Your answers are saved on this device as you type.</p>
       </div>
       {aside}
       {sending && <Placing />}

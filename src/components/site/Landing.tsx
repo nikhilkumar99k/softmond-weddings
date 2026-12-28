@@ -3,6 +3,7 @@ import { WHATSAPP_ASK } from "@/lib/order";
 import { BUSINESS, HERO_ORDER, inr, OFF, whatsappOrderUrl } from "@/lib/site";
 import { Off } from "../Price";
 import WhatsAppIcon from "../WhatsAppIcon";
+import { TrustLine } from "./Trust";
 
 /** What it is, what it costs and the first way on (WhatsApp). The page adds its own second button. */
 export function Offer({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export function Offer({ children }: { children: React.ReactNode }) {
         </a>
         {children}
       </div>
+      <TrustLine className="mt-3.5 text-[0.84rem] text-ash max-[374px]:text-[0.8rem] sm:mt-6 sm:text-[0.98rem]" />
     </>
   );
 }
