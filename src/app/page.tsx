@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Price, { Off } from "@/components/Price";
+import { Off } from "@/components/Price";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
-import { BUSINESS, HERO_ORDER, inr, OFF, SITE_URL, whatsappOrderUrl } from "@/lib/site";
-import { WHATSAPP_ASK } from "@/lib/order";
+import { BUSINESS, HERO_ORDER, inr, SITE_URL, whatsappOrderUrl } from "@/lib/site";
 import { themes } from "@/lib/themes";
 import { FACTS, SUMMARY } from "@/data/facts";
 import Gallery from "@/components/site/Gallery";
-import { StickyOrderBar } from "@/components/site/Landing";
+import { Offer, StickyOrderBar } from "@/components/site/Landing";
 import { siteFonts } from "@/lib/siteFonts";
 import { Cursor, Rise, RiseText, SmoothScroll } from "@/components/site/home/motion";
 import { HandsScene, Peek, ScrollProgress } from "@/components/site/home/Wedding";
+import { FAQ, Questions } from "@/components/site/home/Faq";
+import Head from "@/components/site/home/Head";
 import HowItWorks from "@/components/site/home/HowItWorks";
 import { CeremonyIndex, CeremonyMarquee, DesignPanels, HeroDevice, IncludedList, MotionWall, ScrollLitText } from "@/components/site/home/Sections";
 
@@ -46,30 +47,6 @@ export const metadata: Metadata = {
 };
 
 
-const FAQ = [
-  { q: "What's included?", a: `A grand opening (palace doors, a sealed envelope or a card), a live countdown, every event with maps and directions, both families with tap-to-call numbers, music and a flower shower, in English with हिंदी or ਪੰਜਾਬੀ. Guests need no app — and with “…?to=Sharma Ji” the invitation greets each guest by name. Small corrections are free.` },
-  { q: "How do I order?", text: `Pick a design, then give us both names, your WhatsApp number and the wedding date, on the order form or on WhatsApp. Pay ${inr(BUSINESS.priceSite)} online (any UPI app, card or netbanking) and you get an order ID. Parents' names, events, venues and photos can come after that. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`, a: <>{"Pick a design, then give us both names, your WhatsApp number and the wedding date, on the order form or on WhatsApp. Pay "}<Price amount={BUSINESS.priceSite} />{` online (any UPI app, card or netbanking) and you get an order ID. Parents' names, events, venues and photos can come after that. We send a private preview on WhatsApp, and your final link within ${BUSINESS.deliveryDays} days.`}</> },
-  { q: "Do you make Nikah, Sikh, Christian and South Indian invitations?", a: "Yes. Nikah designs open with Bismillah and use only Nikah artwork; Punjabi designs come in English + ਪੰਜਾਬੀ with ੴ; Christian designs are English-only with a Bible verse; South Indian designs have Muhurtham and Kasavu details." },
-  { q: "When will I get my invitation?", a: `Within ${BUSINESS.deliveryDays} days of payment confirmation, usually sooner. We share a private preview first so you can ask for changes.` },
-  { q: "What will my link look like?", a: "wedding-invitation.softmond.com/yourname-weds-partnername — one clean link to share on WhatsApp, Instagram or SMS. Add ?to=Guest Name and it greets each guest personally." },
-  { q: "Can I change details later?", a: "Yes. Small corrections (spelling, time, venue) are free until the wedding day — just message us." },
-  { q: "Do you make the video too?", a: `Yes — add ${inr(BUSINESS.priceVideo)} and we record a vertical video of your invitation, perfect for WhatsApp status and Instagram reels.` },
-  { q: "Is my family's information private?", a: "Your invitation is hidden from Google and only opens for people you share the link with. We delete your data 3 months after the wedding." },
-];
-
-/** A section's opening: a short label in the left column, the heading in the rest. Plain text: it can be read at once. */
-function Head({ label, title, children }: { label: string; title: string; children?: React.ReactNode }) {
-  return (
-    <div className="mx-auto grid max-w-[88rem] gap-3 px-5 sm:px-8 md:grid-cols-12 md:gap-6">
-      <p className="text-[0.95rem] text-ash md:col-span-3 md:pt-3">{label}</p>
-      <div className="md:col-span-9">
-        <h2 className="display text-balance text-[clamp(2.1rem,5vw,4.6rem)] text-bone">{title}</h2>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function Arrow({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 12 12" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -90,21 +67,11 @@ export default function Home() {
       <main className="overflow-x-clip">
         {/* ---------- hero: what it is, what it costs, the two ways on. No pictures before it, nothing to wait for ---------- */}
         <section data-place="hero" className="mx-auto max-w-[88rem] px-5 pt-4 sm:px-8 sm:pt-12 lg:pt-16">
-          <h1 className="display max-w-[15ch] text-balance text-[clamp(2.15rem,9.6vw,2.7rem)] leading-[1.04] text-bone sm:max-w-[22ch] sm:text-[clamp(3rem,6vw,5.6rem)]">Wedding invitation website, aapke naam ke saath</h1>
-          <p className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[1rem] leading-snug text-bone sm:mt-7 sm:gap-x-4 sm:text-[1.25rem]">
-            <b className="text-[1.5rem] font-medium leading-none text-[#F1C98A] sm:text-[2.2rem]">{inr(BUSINESS.priceSite)}</b>
-            {OFF > 0 && <s className="text-ash"><span className="sr-only">was </span>{inr(BUSINESS.priceWas)}</s>}
-            <Off className="text-[0.9rem] sm:text-[1.05rem]" />
-            <span className="w-full sm:w-auto">One-time. {BUSINESS.deliveryDays} din mein ready.</span>
-          </p>
-          <div className="mt-4 flex gap-2.5 text-[0.95rem] font-medium max-[374px]:gap-2 max-[374px]:text-[0.88rem] sm:mt-8 sm:text-[1.08rem]">
-            <a href={whatsappOrderUrl(WHATSAPP_ASK)} target="_blank" rel="noopener noreferrer" className="press inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#25D366] px-3 text-[#062a12] sm:flex-none sm:px-7">
-              <WhatsAppIcon className="h-5 w-5 shrink-0" /> Order on WhatsApp
-            </a>
+          <Offer>
             <Link href="#designs" className="press inline-flex min-h-[50px] items-center justify-center whitespace-nowrap rounded-full border border-bone/30 px-3.5 text-bone sm:px-7">
               Designs dekhein
             </Link>
-          </div>
+          </Offer>
         </section>
 
         {/* ---------- the designs, with filters ---------- */}
@@ -160,18 +127,7 @@ export default function Home() {
           <Head label="Questions" title="Good to know." />
           <div className="mx-auto mt-8 grid max-w-[88rem] px-5 sm:px-8 md:grid-cols-12">
             <div className="border-t border-bone/10 md:col-span-9 md:col-start-4">
-              {FAQ.map((f) => (
-                <details key={f.q} className="group border-b border-bone/10">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[clamp(1.15rem,1.8vw,1.45rem)] text-bone [&::-webkit-details-marker]:hidden">
-                    {f.q}
-                    <span aria-hidden="true" className="glass-icon relative h-8 w-8 shrink-0 rounded-full transition-transform duration-500 group-open:rotate-45">
-                      <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-current" />
-                      <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-current" />
-                    </span>
-                  </summary>
-                  <p className="max-w-2xl pb-7 text-[1.04rem] leading-relaxed text-ash">{f.a}</p>
-                </details>
-              ))}
+              <Questions items={FAQ} />
             </div>
           </div>
         </section>

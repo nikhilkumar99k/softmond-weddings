@@ -30,6 +30,8 @@ export type Order = {
   photosLink: string;
   notes: string;
   customer: { name: string; email: string; whatsapp: string };
+  /** the ad or site that brought them (lib/source.ts): for the order sheet only, never shown to the customer */
+  source?: string;
   payment: {
     utr: string;
     screenshotName: string;

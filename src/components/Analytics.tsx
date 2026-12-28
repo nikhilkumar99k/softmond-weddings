@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { BUSINESS, GA_ID } from "@/lib/site";
+import { rememberSource } from "@/lib/source";
 import { demoTheme, track } from "@/lib/track";
 
 /**
@@ -68,6 +69,9 @@ let arrived = false;
 export default function Analytics() {
   const on = !!GA_ID && process.env.NODE_ENV === "production";
   const path = usePathname();
+
+  // which ad or site brought them here, kept for the order
+  useEffect(rememberSource, []);
 
   // clicks on the links that matter
   useEffect(() => {

@@ -11,6 +11,7 @@ import type { PreviewMessage } from "./LivePreview";
 import { Card, Field, missing, Pills, PrivateChat, Text, type SetOrder } from "./fields";
 import { DetailsForm, mailBody, pdfName, today, type Extra } from "./Details";
 import { BUSINESS, inr, ORDER_ENDPOINT } from "@/lib/site";
+import { orderSource } from "@/lib/source";
 import { track, trackOnce } from "@/lib/track";
 import { downloadOrderPdf, makeOrderPdf } from "@/lib/pdf";
 import { colorOf, hex, themes, themeById } from "@/lib/themes";
@@ -669,7 +670,7 @@ export default function OrderForm() {
     }
     setError("");
     setFailed(false);
-    let order: Order = { ...o, createdAt: new Date().toISOString(), customer: { ...o.customer, name: coupleNames(o) } };
+    let order: Order = { ...o, createdAt: new Date().toISOString(), customer: { ...o.customer, name: coupleNames(o) }, source: orderSource() };
     // the Razorpay window first — the order is placed once the payment is verified
     if (!paidOnline(order)) {
       setPaying(true);

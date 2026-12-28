@@ -53,6 +53,7 @@ export function orderRow(o: Order, extra: { emailed: boolean; files: string[]; p
     "Page address": `wedding-invitation.softmond.com/${slugFor(o)}`,
     "Email sent": extra.emailed ? "Yes" : "No",
     Files: extra.files.join(", "),
+    "Came from": o.source ?? "",
     "Order JSON": JSON.stringify(o),
   };
 }

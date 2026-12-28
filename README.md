@@ -7,6 +7,7 @@ It is a static Next.js site (₹0 to host), with:
 | --- | --- |
 | `/` | Landing page: theme gallery, how it works, pricing, FAQ, WhatsApp button |
 | `/demo/<theme>` | Live demo of each of the 35 templates (made-up couples) |
+| `/start/` | The page for Instagram ads: the offer and four designs (chosen in `src/app/start/page.tsx`). Hidden from search. Put `utm_source`, `utm_medium` and `utm_campaign` on the ad link and they arrive with the order, under "Came from" in the order sheet |
 | `/order` | 7-step order form, UPI QR for `softmond@upi`, payment-screenshot upload |
 | `/<slug>` | A paying couple's invitation, e.g. `/aarav-weds-isha` |
 | `/policies` | Refund, privacy and terms |

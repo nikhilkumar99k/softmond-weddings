@@ -95,6 +95,8 @@ function cleanOrder(raw: unknown): Order | null {
     photosLink: "",
     notes: str(r.notes, 2000),
     customer: { name: str(cust.name, 80).trim(), email: str(cust.email, 120).trim(), whatsapp: str(cust.whatsapp, 20).trim() },
+    // it began as part of a link, so anyone could have written it: plain labels only, and nothing a sheet could read as a formula
+    source: str(r.source, 400).replace(/[^\p{L}\p{N} _.,/|:()-]/gu, "").replace(/^[^\p{L}\p{N}]+/u, ""),
     payment: { utr: str(pay.utr, 40), screenshotName: str(pay.screenshotName, 120), attachments: (Array.isArray(pay.attachments) ? pay.attachments : []).slice(0, 5).map((a) => str(a, 120)), ...(rz ? { razorpay: { orderId: str(rz.orderId, 60), paymentId: str(rz.paymentId, 60), signature: str(rz.signature, 100) } } : {}) },
   };
   if (!/^SM-\d{6}-\d{4}$/.test(o.id)) return null;

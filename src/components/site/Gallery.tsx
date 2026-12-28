@@ -33,7 +33,7 @@ export function TemplateCard({ t, i, eager = false }: { t: Theme; i: number; eag
   const c = colorOf(t, colorId);
   const demo = `/demo/${t.id}/?color=${c.id}`;
   return (
-    <article data-design={t.id} data-design-color={c.id} className="flex min-w-0 flex-col">
+    <article data-design={t.id} data-design-color={c.id} className="flex h-full min-w-0 flex-col">
       {/* same tab: in-app browsers (Instagram, Facebook) handle that best, and Back returns here */}
       <Link href={demo} prefetch={false} className="group relative block overflow-hidden rounded-[1.1rem] border border-gold/20 bg-champagne" aria-label={`${t.name} in ${c.name}: open the live demo`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- small, ready-sized copies (THUMBS=1 in scripts/shoot-previews.mjs) */}
@@ -51,7 +51,7 @@ export function TemplateCard({ t, i, eager = false }: { t: Theme; i: number; eag
       </div>
       <p className="mt-0.5 text-[0.86rem] text-ink-soft">{t.tags[0]}</p>
       <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[1.12rem] max-[374px]:text-[1rem] font-medium text-ink"><Price amount={BUSINESS.priceSite} /> <Off className="text-[0.72rem] max-[374px]:text-[0.66rem]" /></p>
-      <div className="mt-2.5 grid grid-cols-2 gap-2 text-[0.92rem] font-medium">
+      <div className="mt-auto grid grid-cols-2 gap-2 pt-2.5 text-[0.92rem] font-medium">
         <Link href={demo} prefetch={false} className="press inline-flex min-h-[44px] items-center justify-center rounded-full border border-ink/25 text-ink">
           Demo
         </Link>
