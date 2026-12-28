@@ -51,7 +51,7 @@ export default function ThemeRoot({ themeId, color, demo, children }: { themeId:
             <span className="text-[0.82rem] max-sm:hidden">Back</span>
           </Link>
           <p className="min-w-0 flex-1 text-[0.84rem] leading-[1.25] max-[374px]:text-[0.78rem] sm:text-center sm:text-[0.95rem]">
-            <b className="font-medium text-[#F1C98A]">Yeh ek demo hai.</b> <span className="max-sm:block">Aisi invitation apne naam se banwayein.</span>
+            <b className="font-medium text-[#F1C98A]">This is a demo.</b> <span className="max-sm:block">Get one like this with your names.</span>
           </p>
           {/* on phones the music button sits here (globals.css), so it is never over the names or the date */}
           <p className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[0.9rem] tracking-[-0.01em] max-sm:w-9">

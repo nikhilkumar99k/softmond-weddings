@@ -202,7 +202,7 @@ export default function GuidePage() {
           <h2 className={h2}>When to send it, and how</h2>
           <Answer>Send the invitation 4 to 6 weeks before the wedding, with a save-the-date 2 to 3 months ahead for guests who travel, and a reminder a week before the first function.</Answer>
           <p className={para}>
-            Send it from your own number with a short personal line — &ldquo;Sharma ji, aap sabhi ko hamari shaadi mein zaroor aana hai&rdquo; — rather than forwarding the bare link. For elders, the Hindi version or a printed card alongside the link is a kind touch. A personal link (…?to=Sharma Ji) makes each family feel invited by name.
+            Send it from your own number with a short personal line — &ldquo;Sharma ji, please come to our wedding with your whole family&rdquo; — rather than forwarding the bare link. For elders, the Hindi version or a printed card alongside the link is a kind touch. A personal link (…?to=Sharma Ji) makes each family feel invited by name.
           </p>
 
           <h2 className={h2}>Designs for every kind of wedding</h2>

@@ -108,7 +108,7 @@ export default function Envelope() {
   // First Dance: no opening by itself while the guest is being asked for, or using, the microphone
   const held = useRef(false);
 
-  // "Seal & Replay Invitation" from the end of the page (and, on demos, "Opening animation dekhein")
+  // "Seal & Replay Invitation" from the end of the page (and, on demos, "Play animation")
   useEffect(() => {
     const replay = () => {
       // from here on the names are written in again as it opens (globals.css shows them at once on a fresh demo)

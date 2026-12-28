@@ -21,7 +21,7 @@ import type { ThemeId } from "@/lib/types";
 export const viewport = { themeColor: "#0C0B0A" };
 
 export const metadata: Metadata = {
-  title: "Wedding invitation website, aapke naam ke saath | Softmond Weddings",
+  title: "Wedding invitation website with your names | Softmond Weddings",
   robots: { index: false, follow: true },
 };
 
@@ -43,7 +43,7 @@ export default function Start() {
         </section>
 
         <section id="designs" data-place="designs" data-track-view="saw_designs" aria-labelledby="designs-h" className="mx-auto max-w-[88rem] scroll-mt-16 px-4 pt-8 sm:px-8 sm:pt-16">
-          <h2 id="designs-h" className="px-1 text-[1.15rem] text-bone sm:text-[1.5rem]">Demo kholein aur design chunein</h2>
+          <h2 id="designs-h" className="px-1 text-[1.15rem] text-bone sm:text-[1.5rem]">Open a demo and pick your design</h2>
           <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-9 sm:mt-7 sm:gap-x-6 lg:grid-cols-4">
             {DESIGNS.map((id, i) => {
               const t = themeById(id)!;
@@ -52,7 +52,7 @@ export default function Start() {
           </div>
           <div className="mt-9 text-center">
             <Link href="/#designs" className="btn-outline min-h-[50px] w-full sm:w-auto sm:px-10">
-              Sabhi {themes.length} designs dekhein
+              See all {themes.length} designs
             </Link>
           </div>
         </section>

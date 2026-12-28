@@ -71,7 +71,7 @@ export default function Home() {
         <section data-place="hero" className="mx-auto max-w-[88rem] px-5 pt-4 sm:px-8 sm:pt-12 lg:pt-16">
           <Offer>
             <Link href="#designs" className="press inline-flex min-h-[50px] items-center justify-center whitespace-nowrap rounded-full border border-bone/30 px-3.5 text-bone sm:px-7">
-              Designs dekhein
+              See designs
             </Link>
           </Offer>
         </section>

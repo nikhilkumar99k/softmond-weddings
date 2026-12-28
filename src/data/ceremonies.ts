@@ -48,7 +48,7 @@ export const ceremonies: Ceremony[] = [
       { title: "Shri Ganesh & shlok", text: "॥ श्री गणेशाय नमः ॥ and Vakratunda shlok at the top, in Devanagari." },
       { title: "Every function", text: "Haldi, Mehendi, Sangeet, Baraat, Vivah, Reception — with time, venue and map." },
       { title: "English + हिंदी", text: "One tap switches the whole invitation to Hindi: names, dates, events, families." },
-      { title: "Family & blessings", text: "Parents, grandparents (with blessings), hosts and ‘Swagat ke liye’ circles." },
+      { title: "Family & blessings", text: "Parents, grandparents (with blessings), hosts and ‘Eager to welcome’ circles." },
     ],
     faq: [
       { q: "Can the invitation be fully in Hindi?", a: "Yes. Every Hindu design has an English ⇄ हिंदी switch, and you can choose which language opens first. Names, events, family names and addresses are all written in Devanagari for the Hindi version." },

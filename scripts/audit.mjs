@@ -107,7 +107,7 @@ async function demo(t) {
     const b = await page.locator(sel).boundingBox();
     if (!b || b.y < 0 || b.y + b.height > 844) report(where, `${what} not on the first screen`);
   }
-  await page.getByRole("button", { name: "Animation chalayein" }).click({ timeout: 5000 }).catch(() => report(where, "no button for the opening"));
+  await page.getByRole("button", { name: "Play animation" }).click({ timeout: 5000 }).catch(() => report(where, "no button for the opening"));
   await dialog.waitFor({ state: "attached", timeout: 3000 }).catch(() => report(where, "the opening does not play"));
   await dialog.waitFor({ state: "detached", timeout: 12000 }).catch(() => report(where, "the opening does not end by itself"));
   errs.forEach((e) => report(where, `script error: ${e}`));

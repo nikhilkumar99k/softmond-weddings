@@ -112,7 +112,7 @@ export default function Gallery({ first = 8 }: { first?: number }) {
       {!showAll && shown.length > first && (
         <div className="mt-9 text-center">
           <button type="button" onClick={() => setShowAll(true)} className="btn-outline min-h-[50px] w-full sm:w-auto sm:px-10">
-            Sabhi {shown.length} {tag === "All" ? "" : `${tag} `}designs dekhein
+            See all {shown.length} {tag === "All" ? "" : `${tag} `}designs
           </button>
         </div>
       )}

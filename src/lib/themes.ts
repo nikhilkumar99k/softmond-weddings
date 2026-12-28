@@ -298,7 +298,7 @@ export const themes: Theme[] = [
   {
     id: "kaleera",
     name: "Kaleera",
-    tagline: "A Punjabi shaadi — golden kaleere, the doli and a dhol-filled sangeet.",
+    tagline: "A Punjabi wedding — golden kaleere, the doli and a dhol-filled sangeet.",
     tier: "Premium",
     tags: ["Punjabi", "Sikh"],
     placeholder: false,

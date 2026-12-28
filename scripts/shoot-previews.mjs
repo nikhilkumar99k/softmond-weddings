@@ -15,7 +15,7 @@ for (const block of src.split(/\n  \{\n    id: "/).slice(1)) {
   for (const m of block.matchAll(/\{ id: "([a-z-]+)", name: "[^"]+", dark:/g)) DESIGNS.push([t, m[1]]);
 }
 // ONLY=first-dance,mandir shoots just those designs; CHROME=/path/to/chrome where Chrome is not in the Mac's Applications folder
-// OPENINGS=1 shoots the closed doors / curtains / card instead → public/themes/opening/<id>-<colour>.webp (the demo's "Opening animation dekhein")
+// OPENINGS=1 shoots the closed doors / curtains / card instead → public/themes/opening/<id>-<colour>.webp (the demo's "See the opening animation")
 // THUMBS=1 shoots the design cards' pictures: names and date in one 3:4 picture → public/themes/thumb/<id>-<colour>.webp
 // optional sharding (SHARD=2/4 runs every 4th design starting at the 2nd) and ONLY_MISSING=1 to skip saved ones
 const [shardK, shardN] = (process.env.SHARD ?? "0/1").split("/").map(Number);

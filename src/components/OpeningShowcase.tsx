@@ -34,11 +34,11 @@ export default function OpeningShowcase() {
         )}
         <div className="min-w-0">
           <h2 id="opening-h" className="text-balance text-[1.45rem] leading-tight sm:text-[2rem]">
-            Opening animation dekhein
+            See the opening animation
           </h2>
-          <p className="mt-2.5 max-w-sm text-[0.98rem] leading-relaxed text-[#C9C0B1]">Aapke guests link kholenge to sabse pehle yeh dikhega, phir aapki invitation khulegi.</p>
+          <p className="mt-2.5 max-w-sm text-[0.98rem] leading-relaxed text-[#C9C0B1]">Your guests see this first when they open the link. Then your invitation opens.</p>
           <button type="button" onClick={replayInvitation} className="mt-5 inline-flex min-h-[2.9rem] items-center gap-2.5 rounded-full border border-[#F1A532]/70 px-5 text-[0.98rem] text-[#F6D9A8] transition hover:bg-[#F1A532]/10 active:scale-[.98]">
-            <Play className="h-4 w-4 fill-current" aria-hidden="true" /> Animation chalayein
+            <Play className="h-4 w-4 fill-current" aria-hidden="true" /> Play animation
           </button>
         </div>
       </div>
