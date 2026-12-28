@@ -15,10 +15,13 @@ for (const block of src.split(/\n  \{\n    id: "/).slice(1)) {
   for (const m of block.matchAll(/\{ id: "([a-z-]+)", name: "[^"]+", dark:/g)) DESIGNS.push([t, m[1]]);
 }
 // ONLY=first-dance,mandir shoots just those designs; CHROME=/path/to/chrome where Chrome is not in the Mac's Applications folder
+// OPENINGS=1 shoots the closed doors / curtains / card instead → public/themes/opening/<id>-<colour>.webp (the demo's "Opening animation dekhein")
 // optional sharding (SHARD=2/4 runs every 4th design starting at the 2nd) and ONLY_MISSING=1 to skip saved ones
 const [shardK, shardN] = (process.env.SHARD ?? "0/1").split("/").map(Number);
 const only = process.env.ONLY?.split(",");
 const TODO = DESIGNS.filter((d) => !only || only.includes(d[0])).filter((d, i) => i % shardN === shardK && !(process.env.ONLY_MISSING && fs.existsSync(`public/themes/${d[0]}-${d[1]}.jpg`) && fs.statSync(`public/themes/${d[0]}-${d[1]}.jpg`).mtimeMs > Date.now() - 3 * 3600_000));
+const openings = !!process.env.OPENINGS;
+if (openings) fs.mkdirSync("public/themes/opening", { recursive: true });
 const port = 9600 + Math.floor(Math.random() * 300);
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "previews-"));
 const chrome = spawn(process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [...(process.env.CHROME ? ["--no-sandbox"] : []), "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "about:blank"], { stdio: "ignore" });
@@ -42,7 +45,18 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; pendi
 const ev = async (e) => (await send("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true })).result?.result?.value;
 
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 737, deviceScaleFactor: 2, mobile: true });
-for (const [t, c] of TODO) {
+for (const [t, c] of openings ? TODO : []) {
+  await send("Page.navigate", { url: `${BASE}/demo/${t}/?color=${c}` });
+  await sleep(1800);
+  // as in the home page's phone: without the demo bars, and closed until someone opens it
+  await ev(`document.documentElement.dataset.framed="";window.dispatchEvent(new Event("replay-invite"));document.querySelectorAll('[data-music-toggle]').forEach(e=>e.style.visibility='hidden');document.fonts.ready.then(()=>1)`);
+  await sleep(1900);
+  const shot = await send("Page.captureScreenshot", { format: "png" });
+  const out = `public/themes/opening/${t}-${c}.webp`;
+  await sharp(Buffer.from(shot.result.data, "base64")).resize(300).webp({ quality: 68 }).toFile(out);
+  console.log("saved", out);
+}
+for (const [t, c] of openings ? [] : TODO) {
   await send("Page.navigate", { url: `${BASE}/demo/${t}/?color=${c}&skip` });
   await sleep(3000);
   // hide the demo pill and the floating buttons, then let the hero animations finish

@@ -1,5 +1,7 @@
 "use client";
 
+import AfterFirstScreen from "../AfterFirstScreen";
+import OpeningShowcase from "../OpeningShowcase";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { fromEvent } from "@/lib/calendar";
@@ -202,11 +204,16 @@ export default function WorldInvitation() {
   const world = useWorld();
   return (
     <Wrap style={{ "--reveal": `${world.reveal}s` } as CSSProperties}>
-      {world.ambient && <Ambient kind={world.ambient} />}
+      {world.ambient && (
+        <AfterFirstScreen>
+          <Ambient kind={world.ambient} />
+        </AfterFirstScreen>
+      )}
       <main>
         <WorldHero />
         <div className="world-page relative z-10">
           <Interlude />
+          <OpeningShowcase />
           <Story />
           <Divider />
           <Events />

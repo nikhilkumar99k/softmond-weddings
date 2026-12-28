@@ -1,21 +1,23 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { ChevronDown, Navigation } from "lucide-react";
 import { isLatin, mainEventOf, names, splitPair, venueOf } from "@/lib/format";
-import { useGuest, useTheme, useWedding } from "../WeddingContext";
+import { useDemo, useGuest, useTheme, useWedding } from "../WeddingContext";
 import Art, { GoldDivider, artRatio, type ArtName } from "../Art";
 import { T } from "../Lang";
 import { Mandala } from "../Ornaments";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const fade = (delay: number, y = 16) => ({
+const rise = (delay: number, y = 16) => ({
   initial: { opacity: 0, y },
   animate: { opacity: 1, y: 0 },
   transition: { duration: 0.9, delay, ease },
 });
+/** demos: the names and the date are simply there, in the page's first paint */
+const still: typeof rise = () => ({ initial: false as never, animate: { opacity: 1, y: 0 }, transition: { duration: 0, delay: 0, ease } });
 
 export default function Hero() {
   const w = useWedding();
@@ -26,6 +28,35 @@ export default function Hero() {
   const { art } = useTheme();
   const frame = art.frame;
   const guest = useGuest();
+  const demo = useDemo();
+  const fade = demo ? still : rise;
+  // demos on phones: the names and the date come before the longer blessings, so they are on the first screen
+  const shloka = invocation && (
+    <p className={`mt-1 ${isLatin(invocation.title) ? "font-display text-[0.7rem] uppercase tracking-[0.2em]" : "font-deva text-[0.95rem]"} leading-relaxed text-ink-soft lg:text-base`}>
+      {invocation.shloka.map((l, i) => (
+        <span key={i} className="block">
+          {l}
+        </span>
+      ))}
+    </p>
+  );
+  const blessings = family.grandparents ? (
+    <>
+      <p className="mt-3 font-serif text-lg italic text-ink-soft">
+        <T en="With the blessings of" hi="पूज्य आशीर्वाद" />
+      </p>
+      <p className="font-serif text-lg leading-snug text-maroon lg:text-xl">
+        <T
+          en={<>{splitPair(family.grandparents)[0]}<br />{splitPair(family.grandparents)[1]}</>}
+          hi={<>{splitPair(family.grandparentsHi || family.grandparents)[0]}<br />{splitPair(family.grandparentsHi || family.grandparents)[1]}</>}
+        />
+      </p>
+    </>
+  ) : (
+    <p className="mt-3 max-w-xs text-balance font-serif text-lg italic text-ink-soft">
+      <T en="With the blessings of our families, we invite you to celebrate with us" hi="परिवार के आशीर्वाद सहित, आप सादर आमंत्रित हैं" />
+    </p>
+  );
   // a toran across the top pushes the content down by exactly its own height, so it never covers the text
   const toran = art.toran ? (art.toran === "royal_peacock_pair_scroll" ? { w: "min(64vw, 380px)", r: artRatio(art.toran) } : { w: "min(110vw, 900px)", r: artRatio(art.toran) }) : null;
   // gentle depth while scrolling: each layer drifts at its own pace
@@ -39,7 +70,7 @@ export default function Hero() {
   const spin = useTransform(scrollYProgress, [0, 1], [0, 40]);
 
   return (
-    <section ref={ref} id="home" className="texture-buti relative isolate overflow-hidden pb-32 pt-24 sm:pb-40 sm:pt-28 xl:flex xl:min-h-[100svh] xl:items-center xl:pb-24" style={toran ? { paddingTop: `calc(4rem + ${toran.w} * ${toran.r})` } : undefined}>
+    <section ref={ref} id="home" className={`texture-buti relative isolate overflow-hidden pb-32 pt-24 sm:pb-40 sm:pt-28 xl:flex xl:min-h-[100svh] xl:items-center xl:pb-24 ${demo ? "demo-hero" : ""}`} style={toran ? (demo ? ({ "--toran-w": toran.w, "--toran-r": toran.r } as CSSProperties) : { paddingTop: `calc(4rem + ${toran.w} * ${toran.r})` }) : undefined} data-toran={demo && art.toran ? (art.toran === "royal_peacock_pair_scroll" ? "narrow" : art.toran.startsWith("festoon") ? "lights" : "wide") : undefined}>
       {/* warm golden glow behind the arch */}
       <div
         aria-hidden="true"
@@ -64,8 +95,8 @@ export default function Hero() {
       )}
       {/* or a toran across the top */}
       {art.toran && (
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-14 -z-10 flex justify-center sm:top-16" style={{ y: yHang }}>
-          <div className="shrink-0" style={{ width: toran?.w }}>
+        <motion.div aria-hidden="true" className="hero-toran pointer-events-none absolute inset-x-0 top-14 -z-10 flex justify-center sm:top-16" style={{ y: yHang }}>
+          <div className="shrink-0" style={{ width: demo ? "var(--toran-w)" : toran?.w }}>
             <Art name={art.toran} priority sizes="(min-width: 1024px) 900px, 110vw" className="h-auto w-full opacity-95" />
           </div>
         </motion.div>
@@ -81,8 +112,8 @@ export default function Hero() {
 
       {frame.kind === "type" ? (
         /* Minimal: one quiet card — thin frame, corner brackets, nothing but words */
-        <motion.div className="relative mx-4 w-full max-w-xl" style={{ y: yArch }} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.2, ease }}>
-          <div className="relative mx-auto border border-gold/40 bg-ivory/70 px-6 py-14 text-center sm:px-14 sm:py-16">
+        <motion.div className="relative mx-4 w-full max-w-xl" style={{ y: yArch }} initial={demo ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.2, ease }}>
+          <div className="hero-card relative mx-auto border border-gold/40 bg-ivory/70 px-6 py-14 text-center sm:px-14 sm:py-16">
             {(["left-2 top-2 border-l border-t", "right-2 top-2 border-r border-t", "bottom-2 left-2 border-b border-l", "bottom-2 right-2 border-b border-r"] as const).map((c) => (
               <span key={c} aria-hidden="true" className={`absolute h-6 w-6 border-gold ${c}`} />
             ))}
@@ -134,54 +165,41 @@ export default function Hero() {
         <motion.div {...fade(0.1)} className="flex flex-col items-center">
           {invocation && (
             <>
-              {invocation.art !== null && <Art name={(invocation.art ?? "golden_ganesha_motif") as ArtName} priority sizes="96px" className="h-16 w-auto lg:h-20" />}
-              <p className={`mt-3 ${isLatin(invocation.title) ? "font-serif italic" : "font-deva"} text-lg text-maroon lg:text-xl`}>{invocation.title}</p>
-              <p className={`mt-1 ${isLatin(invocation.title) ? "font-display text-[0.7rem] uppercase tracking-[0.2em]" : "font-deva text-[0.95rem]"} leading-relaxed text-ink-soft lg:text-base`}>
-                {invocation.shloka.map((l, i) => (
-                  <span key={i} className="block">
-                    {l}
-                  </span>
-                ))}
-              </p>
-              <GoldDivider className="mt-4 w-40" />
+              {invocation.art !== null && <Art name={(invocation.art ?? "golden_ganesha_motif") as ArtName} priority sizes="96px" className={`hero-sign h-16 w-auto lg:h-20 ${demo ? "max-xl:h-11" : ""}`} />}
+              <p className={`mt-3 ${isLatin(invocation.title) ? "font-serif italic" : "font-deva"} text-lg text-maroon lg:text-xl ${demo ? "max-xl:mt-1" : ""}`}>{invocation.title}</p>
+              {demo ? (
+                <div className="flex flex-col items-center max-xl:hidden">
+                  {shloka}
+                  <GoldDivider className="mt-4 w-40" />
+                </div>
+              ) : (
+                <>
+                  {shloka}
+                  <GoldDivider className="mt-4 w-40" />
+                </>
+              )}
             </>
           )}
-          {family.grandparents ? (
-            <>
-              <p className="mt-3 font-serif text-lg italic text-ink-soft">
-                <T en="With the blessings of" hi="पूज्य आशीर्वाद" />
-              </p>
-              <p className="font-serif text-lg leading-snug text-maroon lg:text-xl">
-                <T
-                  en={<>{splitPair(family.grandparents)[0]}<br />{splitPair(family.grandparents)[1]}</>}
-                  hi={<>{splitPair(family.grandparentsHi || family.grandparents)[0]}<br />{splitPair(family.grandparentsHi || family.grandparents)[1]}</>}
-                />
-              </p>
-            </>
-          ) : (
-            <p className="mt-3 max-w-xs text-balance font-serif text-lg italic text-ink-soft">
-              <T en="With the blessings of our families, we invite you to celebrate with us" hi="परिवार के आशीर्वाद सहित, आप सादर आमंत्रित हैं" />
-            </p>
-          )}
+          {demo ? <div className="flex flex-col items-center max-xl:hidden">{blessings}</div> : blessings}
         </motion.div>
 
         {/* centre — names in the floral crest plaque */}
         <div className="flex flex-col items-center">
-          <motion.p {...fade(0.3)} className="eyebrow">
+          <motion.p {...fade(0.3)} className="hero-tagline eyebrow">
             <T en={couple.tagline} hi={couple.taglineHi} />
           </motion.p>
           {frame.kind === "inside" ? (
             /* names inside the theme's frame (plaque, rangoli, jharokha, arch, card border) */
             <motion.div
-              className={`relative mt-3 ${
+              className={`hero-frame relative mt-3 ${frame.shape === "tall" ? "is-tall" : ""} ${
                 frame.shape === "wide"
                   ? "w-[min(128vw,640px)] xl:-mx-10 xl:w-[680px]" // wider than a phone on purpose: the leaf trails run off the edges like a garland
                   : frame.shape === "square"
                     ? "w-[min(96vw,480px)] xl:w-[460px]"
                     : "w-[min(86vw,420px)] xl:w-[400px]"
               }`}
-              style={{ y: yArch, aspectRatio: frame.ratio }}
-              initial={{ opacity: 0, scale: 0.94 }}
+              style={{ y: yArch, aspectRatio: frame.ratio, ["--frame-r" as string]: frame.ratio }}
+              initial={demo ? false : { opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, delay: 0.35, ease }}
             >
@@ -198,13 +216,13 @@ export default function Hero() {
                     />
                     <div className="absolute flex flex-col items-center justify-center [container-type:inline-size]" style={pos}>
                       <h1 className={`font-script ${frame.onDark ? "text-[#F2DDA6]" : art.onArt ? "text-[rgb(var(--c-on-art))]" : "text-maroon"}`}>
-                        <motion.span className="block text-5xl leading-[1.05]" style={{ fontSize: `${frame.nameCqw}cqw` }} {...fade(0.6, 20)}>
+                        <motion.span className="block text-5xl leading-[1.05]" style={{ fontSize: `calc(${frame.nameCqw}cqw * var(--name-k, 1))` }} {...fade(0.6, 20)}>
                           <T en={first.en} hi={first.hi} />
                         </motion.span>
-                        <motion.span className={`block font-serif text-lg italic leading-tight ${frame.onDark ? "text-[#D9BE88]" : "text-gold-deep"}`} style={{ fontSize: `${frame.nameCqw * 0.42}cqw` }} {...fade(0.75, 0)}>
+                        <motion.span className={`block font-serif text-lg italic leading-tight ${frame.onDark ? "text-[#D9BE88]" : "text-gold-deep"}`} style={{ fontSize: `calc(${frame.nameCqw * 0.42}cqw * var(--name-k, 1))` }} {...fade(0.75, 0)}>
                           <T en="weds" hi="संग" />
                         </motion.span>
-                        <motion.span className="block text-5xl leading-[1.05]" style={{ fontSize: `${frame.nameCqw}cqw` }} {...fade(0.9, 20)}>
+                        <motion.span className="block text-5xl leading-[1.05]" style={{ fontSize: `calc(${frame.nameCqw}cqw * var(--name-k, 1))` }} {...fade(0.9, 20)}>
                           <T en={second.en} hi={second.hi} />
                         </motion.span>
                       </h1>
@@ -216,13 +234,13 @@ export default function Hero() {
           ) : (
             /* a picture above the names (temple) */
             <motion.div
-              className="relative mt-3 flex w-[min(100vw,600px)] flex-col items-center [container-type:inline-size] xl:w-[560px]"
+              className="hero-picture relative mt-3 flex w-[min(100vw,600px)] flex-col items-center [container-type:inline-size] xl:w-[560px]"
               style={{ y: ySoft }}
-              initial={{ opacity: 0, scale: 0.94 }}
+              initial={demo ? false : { opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, delay: 0.35, ease }}
             >
-              <Art name={frame.art} priority sizes="600px" className={`h-auto w-[92%] ${frame.photo ? "rounded-[1.5rem] border border-gold/40 shadow-card" : ""}`} />
+              <Art name={frame.art} priority sizes="600px" className={`h-auto w-[92%] ${frame.photo ? "is-photo" : ""} ${frame.photo ? "rounded-[1.5rem] border border-gold/40 shadow-card" : ""}`} />
               <h1 className="mt-1 pb-3 font-script leading-[1.15] text-maroon">
                 <motion.span className="block [font-size:13cqw]" {...fade(0.6, 20)}>
                   <T en={first.en} hi={first.hi} />
@@ -240,15 +258,17 @@ export default function Hero() {
 
         {/* right — date & actions */}
         <motion.div {...fade(1.05)} className="flex flex-col items-center">
-          <p className="eyebrow">
+          <p className="hero-save eyebrow">
             <T en="Save the date" hi="शुभ तिथि" />
           </p>
-          <p className="mt-2 font-script text-4xl text-maroon lg:text-5xl">
-            <T en={main.day} hi={main.dayHi} />
-          </p>
-          <p className="mt-1 font-display text-xl font-light tracking-[0.18em] text-ink lg:text-2xl">
-            <T en={main.dateLabel.toUpperCase()} hi={main.dateLabelHi} />
-          </p>
+          <div className="hero-date">
+            <p className="mt-2 font-script text-4xl text-maroon lg:text-5xl">
+              <T en={main.day} hi={main.dayHi} />
+            </p>
+            <p className="mt-1 font-display text-xl font-light tracking-[0.18em] text-ink lg:text-2xl">
+              <T en={main.dateLabel.toUpperCase()} hi={main.dateLabelHi} />
+            </p>
+          </div>
           <p className="mt-2 max-w-[17rem] text-balance font-serif text-lg leading-snug text-maroon lg:text-xl">
             <T en={mainVenue.name} hi={mainVenue.nameHi} />
           </p>
@@ -263,6 +283,12 @@ export default function Hero() {
               <T en="Directions" hi="रास्ता देखें" />
             </a>
           </div>
+          {demo && (
+            <div className="mt-8 flex flex-col items-center xl:hidden">
+              {shloka}
+              {blessings}
+            </div>
+          )}
         </motion.div>
       </div>
       )}

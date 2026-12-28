@@ -28,6 +28,8 @@ type Stage = "loading" | "closed" | "opening" | "done";
 const EASE = [0.65, 0, 0.35, 1] as const;
 /** the doors open by themselves after this long on screen */
 const AUTO_OPEN_MS = 10000;
+/** on demos the visitor asked to see the animation: the closed doors only pause this long before they open */
+const DEMO_OPEN_MS = 2200;
 /** after the doors open, wait this long for the guest to scroll before nudging */
 const NUDGE_AFTER_MS = 5000;
 
@@ -90,9 +92,11 @@ export default function Envelope() {
   // openings that lie over the page itself: curtains over a scene, and the eight worlds
   const over = style === "scene" || style === "world";
   const bare = style === "minimal" || style === "curtain" || style === "spotlight" || over;
+  const demo = useDemo();
   const w = useWedding();
   const [first, second] = names(w);
-  const [stage, setStage] = useState<Stage>("loading");
+  // demos show the invitation straight away: the opening waits in its own section further down (OpeningShowcase)
+  const [stage, setStage] = useState<Stage>(demo ? "done" : "loading");
   // increases on every "Seal & Replay" so the gate remounts with closed doors and a fresh seal stamp
   const [round, setRound] = useState(0);
   const { start, playing, toggle } = useMusic();
@@ -104,9 +108,11 @@ export default function Envelope() {
   // First Dance: no opening by itself while the guest is being asked for, or using, the microphone
   const held = useRef(false);
 
-  // "Seal & Replay Invitation" from the end of the page
+  // "Seal & Replay Invitation" from the end of the page (and, on demos, "Opening animation dekhein")
   useEffect(() => {
     const replay = () => {
+      // from here on the names are written in again as it opens (globals.css shows them at once on a fresh demo)
+      document.documentElement.dataset.replayed = "";
       if (music.current.playing) music.current.toggle(); // let the song rest until the doors open again
       delete document.documentElement.dataset.skip;
       window.scrollTo({ top: 0 });
@@ -118,6 +124,11 @@ export default function Envelope() {
   }, []);
 
   useEffect(() => {
+    if (demo) {
+      // the home page's phone plays the demo with its opening, as a guest would see it
+      if (document.documentElement.dataset.framed !== undefined) setStage("closed");
+      return;
+    }
     // "?skip" in the link goes straight to the website (useful when re-sharing)
     if (new URLSearchParams(window.location.search).has("skip")) {
       setStage("done");
@@ -125,7 +136,7 @@ export default function Envelope() {
     }
     const t = setTimeout(() => setStage((s) => (s === "loading" ? "closed" : s)), 1200);
     return () => clearTimeout(t);
-  }, []);
+  }, [demo]);
 
   useEffect(() => {
     document.documentElement.style.overflow = stage === "done" ? "" : "hidden";
@@ -154,23 +165,24 @@ export default function Envelope() {
   // waiting guests: open the doors by themselves after 10 s on screen (time in a background tab doesn't count)
   useEffect(() => {
     if (stage !== "closed") return;
+    const wait = demo && document.documentElement.dataset.framed === undefined ? DEMO_OPEN_MS : AUTO_OPEN_MS;
     let shown = 0;
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
       if (!document.hidden && !held.current) shown += now - last;
       last = now;
-      if (shown >= AUTO_OPEN_MS) {
+      if (shown >= wait) {
         clearInterval(id);
         openRef.current();
       }
     }, 250);
     return () => clearInterval(id);
-  }, [stage, round]);
+  }, [stage, round, demo]);
 
   // once inside, if the guest doesn't scroll, glide down a little and back so they see the page continues
   useEffect(() => {
-    if (stage !== "done" || !opened.current || nudged.current) return;
+    if (demo || stage !== "done" || !opened.current || nudged.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let touched = false;
     const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
@@ -197,7 +209,7 @@ export default function Envelope() {
       clearTimeout(timer);
       done();
     };
-  }, [stage]);
+  }, [stage, demo]);
 
   const opening = stage === "opening";
 

@@ -117,10 +117,10 @@ function PaintingHero({ scene }: { scene: Extract<SceneSpec, { kind: "painting" 
       <div className="scene-words relative flex flex-col items-center px-4 pb-16 text-center lg:justify-center lg:px-12 lg:pb-20 lg:pt-24">
         {w.invocation && <p className={`${isLatin(w.invocation.title) ? "font-serif italic" : "font-deva"} text-xl text-maroon`}>{w.invocation.title}</p>}
         <Names />
-        <p className="mt-3 max-w-sm text-balance lg:mt-7 font-serif text-lg italic leading-snug text-ink">
+        <p className="scene-invite mt-3 max-w-sm text-balance lg:mt-7 font-serif text-lg italic leading-snug text-ink">
           {guest ? <T en={`Dear ${guest}, together with our families we invite you to our wedding`} hi={`प्रिय ${guest}, परिवार सहित आप हमारे विवाह में सादर आमंत्रित हैं`} /> : <T en="Together with our families, we invite you to our wedding" hi="परिवार सहित आप हमारे विवाह में सादर आमंत्रित हैं" />}
         </p>
-        <div className="mt-5">
+        <div className="scene-when mt-5">
           <When />
         </div>
         <a href="#venue" className="btn-primary mt-7">

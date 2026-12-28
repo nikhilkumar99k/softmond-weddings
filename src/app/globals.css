@@ -972,7 +972,54 @@ html[data-intro="skip"] .sm-intro { display: none; }
 @media (max-height: 480px) { .theme-root[data-demo] { --demo-bar: 2.5rem; --demo-foot: calc(3.4rem + env(safe-area-inset-bottom, 0px)); } }
 /* not inside a frame: the home page's phone plays a demo in one */
 html[data-framed] .theme-root[data-demo] { --demo-bar: 0px; --demo-foot: 0px; }
-html[data-framed] :is([data-demo-bar], [data-demo-foot]) { display: none; }
+html[data-framed] :is([data-demo-bar], [data-demo-foot], [data-demo-only]) { display: none; }
+/* a fresh demo: the names are on screen at once, and nothing loops on the first screen. Once the visitor plays the
+   opening (Envelope sets data-replayed) the design moves exactly as a couple's guests would see it */
+html:not([data-replayed], [data-framed]) [data-demo] .scene-write { clip-path: none; transition: none; }
+html:not([data-replayed], [data-framed]) [data-demo] #home :is(.animate-sway, .animate-spin-slow, .animate-bounce, .scene-lamp, .scene-mist, .road-strip, .road-rays, .road-wheel, .road-body, .road-tins, .road-blink, .temple-rays, .world-sway, .world-walk, .world-flutter, .stage-beam) { animation: none; }
+html:not([data-replayed], [data-framed]) [data-demo] #home .sparkle { display: none; }
+/* on phones and tablets a demo's names and date fit the first screen: the frame (or picture) takes the height that is
+   left between the row on top and the order bar, and nothing more */
+.demo-hero[data-toran] { padding-top: calc(4rem + var(--toran-w) * var(--toran-r)); }
+@media (max-width: 1279px) {
+  .theme-root[data-demo] { --room: calc(100svh - var(--demo-bar) - var(--demo-foot)); }
+  .demo-hero { --top: 4.4rem; --around: 14.4rem; padding-top: var(--top); }
+  .demo-hero[data-toran] { --top: max(4.4rem, calc(0.6rem + var(--toran-w) * var(--toran-r))); padding-top: var(--top); }
+  .demo-hero[data-toran="narrow"] { --toran-w: min(34vw, 260px) !important; }
+  .demo-hero .hero-toran { top: 0.25rem; }
+  .demo-hero[data-toran="lights"] { --top: min(8.4rem, calc(var(--toran-w) * var(--toran-r) - 1.2rem)); }
+  .demo-hero[data-toran="lights"] .hero-toran { top: -2.4rem; }
+  .demo-hero .hero-tagline { letter-spacing: 0.18em; }
+  .demo-hero .hero-frame.is-tall { --name-k: 1.1; }
+  .demo-hero > .grid { row-gap: 0.75rem; }
+  .demo-hero .hero-frame { max-width: calc((var(--room) - var(--top) - var(--around)) * (var(--frame-r))); }
+  /* a picture with the names under it: the names on one line */
+  .demo-hero .hero-picture > img { height: calc(var(--room) - var(--top) - var(--around) - 4.4rem); object-fit: contain; }
+  .demo-hero .hero-picture > img.is-photo { object-fit: cover; object-position: 50% 78%; }
+  .demo-hero .hero-picture h1 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.6rem; padding-bottom: 0; }
+  .demo-hero .hero-picture h1 span { font-size: min(11.5cqw, 4rem); }
+  .demo-hero .hero-picture h1 span:nth-child(2) { font-size: min(5cqw, 1.6rem); }
+}
+@media (max-width: 1279px) and (max-height: 740px) {
+  .demo-hero { --around: 7.6rem; }
+  .demo-hero :is(.hero-sign, .hero-tagline, .hero-save) { display: none; }
+  .demo-hero .hero-date { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.7rem; }
+  .demo-hero .hero-date > p { margin-top: 0; font-size: 1.05rem; letter-spacing: 0.1em; }
+  .demo-hero .hero-date > p:first-child { font-size: 1.7rem; letter-spacing: 0; }
+  .demo-hero .hero-card { padding-block: 1.75rem; }
+  .demo-hero[data-toran="lights"] { --top: 5.4rem; }
+  .demo-hero[data-toran="lights"] .hero-toran { top: -5rem; }
+}
+@media (max-width: 639px) {
+  html:not([data-framed]) [data-demo] [data-music-toggle] { bottom: auto; left: auto; top: 0.375rem; right: max(0.6rem, env(safe-area-inset-right)); width: 2.25rem; height: 2.25rem; z-index: 116; transform: none; }
+}
+/* the devotional paintings: the sky above gives way until the names and the date are above the order bar */
+@media (max-width: 1023px) {
+  [data-demo] .scene-canvas { margin-top: min(0px, calc(var(--room) - min(100vw, 34rem) * 1.78 * (1 - var(--rise-n, 0.12)) - 8.6rem)); }
+  [data-demo] .scene-when { margin-top: 0.4rem; }
+  [data-demo] .scene-invite { order: 1; }
+  [data-demo] .scene-words .btn-primary { order: 2; }
+}
 
 /* the opening covers the page from the very first paint; a "?skip" link never shows it (see layout.tsx) */
 html[data-skip] [data-opening] { display: none; }

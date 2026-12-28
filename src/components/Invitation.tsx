@@ -1,11 +1,13 @@
 import type { Wedding } from "@/lib/types";
 import { songFor, themeById } from "@/lib/themes";
+import AfterFirstScreen from "./AfterFirstScreen";
 import ThemeRoot from "./ThemeRoot";
 import Celebration from "./Celebration";
 import Envelope from "./Envelope";
 import FloatingControls from "./FloatingControls";
 import { MusicProvider } from "./MusicProvider";
 import Navbar from "./Navbar";
+import OpeningShowcase from "./OpeningShowcase";
 import Petals from "./Petals";
 import StageInvitation from "./stage/StageInvitation";
 import SceneInvitation from "./scene/SceneInvitation";
@@ -40,7 +42,11 @@ export default function Invitation({ wedding, demo = false }: { wedding: Wedding
             ) : scene ? (
               /* First Dance and the devotional designs; petals fall only where the scene is a painting */
               <>
-                {scene.kind === "painting" && <Petals count={14} />}
+                {scene.kind === "painting" && (
+                  <AfterFirstScreen>
+                    <Petals count={14} />
+                  </AfterFirstScreen>
+                )}
                 <Navbar />
                 <SceneInvitation />
               </>
@@ -48,19 +54,24 @@ export default function Invitation({ wedding, demo = false }: { wedding: Wedding
               /* Crimson Stage: its own modern page — no falling petals, full-screen chapters */
               <>
                 {/* a light twinkle over the whole page */}
-                <Sparkles count={24} mobileCount={14} tones={["white", "rose", "white", "gold"]} className="ambient-glitter fixed inset-0 z-30" />
+                <AfterFirstScreen>
+                  <Sparkles count={24} mobileCount={14} tones={["white", "rose", "white", "gold"]} className="ambient-glitter fixed inset-0 z-30" />
+                </AfterFirstScreen>
                 <Navbar />
                 <StageInvitation />
               </>
             ) : (
               <>
-                <Petals />
-                {/* Rose Velvet: a light glitter that twinkles over the whole page */}
-                {theme.art.layout.skin === "velvet" && <Sparkles count={28} mobileCount={16} className="ambient-glitter fixed inset-0 z-30" />}
+                <AfterFirstScreen>
+                  <Petals />
+                  {/* Rose Velvet: a light glitter that twinkles over the whole page */}
+                  {theme.art.layout.skin === "velvet" && <Sparkles count={28} mobileCount={16} className="ambient-glitter fixed inset-0 z-30" />}
+                </AfterFirstScreen>
                 <Navbar />
                 <main>
                   <Hero />
                   <Countdown />
+                  <OpeningShowcase />
                   <Story />
                   <Events />
                   <Family />

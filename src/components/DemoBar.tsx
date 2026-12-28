@@ -91,7 +91,7 @@ export default function DemoBar({ theme, color, onPick }: { theme: Theme; color:
             className={`${btn} flex-1 bg-[#25D366] px-3 text-[0.95rem] tracking-[-0.01em] text-[#062a12] hover:brightness-105 max-[374px]:text-[0.88rem] md:px-6 md:text-[1rem]`}
           >
             <WhatsAppIcon className="h-[1.15rem] w-[1.15rem] shrink-0" />
-            WhatsApp par order karein
+            Order on WhatsApp
           </a>
           <Link
             href={`/order/?theme=${theme.id}&color=${color.id}`}

@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { colorOf, flowersOf, petalOf, themeById, themes, themeVars } from "@/lib/themes";
 import DemoBar from "@/components/DemoBar";
+
+const ColorCtx = createContext("");
+/** the colour option on screen (on demos the visitor can change it) */
+export const useColorId = () => useContext(ColorCtx);
 
 /**
  * Applies a theme's colour option to everything inside (the invitation, its gate and floating buttons).
@@ -48,16 +52,17 @@ export default function ThemeRoot({ themeId, color, demo, children }: { themeId:
           <p className="min-w-0 flex-1 text-[0.84rem] leading-[1.25] max-[374px]:text-[0.78rem] sm:text-center sm:text-[0.95rem]">
             <b className="font-medium text-[#F1C98A]">Yeh ek demo hai.</b> <span className="max-sm:block">Aisi invitation apne naam se banwayein.</span>
           </p>
-          <p className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[0.9rem] tracking-[-0.01em]">
+          {/* on phones the music button sits here (globals.css), so it is never over the names or the date */}
+          <p className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[0.9rem] tracking-[-0.01em] max-sm:w-9">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/site/mark-gold.png" alt="Softmond Weddings" width={24} height={24} className="h-6 w-6" />
+            <img src="/site/mark-gold.png" alt="Softmond Weddings" width={24} height={24} className="h-6 w-6 max-sm:hidden" />
             <span aria-hidden="true" className="max-sm:hidden">
               Softmond<span className="text-[#9A9184]"> Weddings</span>
             </span>
           </p>
         </div>
       )}
-      {children}
+      <ColorCtx.Provider value={current.id}>{children}</ColorCtx.Provider>
 
       {demo && <DemoBar theme={theme} color={current} onPick={pick} />}
     </div>

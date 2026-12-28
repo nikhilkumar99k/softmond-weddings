@@ -11,7 +11,8 @@ import AddToCalendar from "../AddToCalendar";
 import { replayInvitation } from "../Hashtag";
 import { T } from "../Lang";
 import PhoneLink from "../PhoneLink";
-import { useWedding } from "../WeddingContext";
+import { useDemo, useWedding } from "../WeddingContext";
+import OpeningShowcase from "../OpeningShowcase";
 import WhatsAppIcon from "../WhatsAppIcon";
 import Glitter from "./Glitter";
 import Stage from "./Stage";
@@ -73,10 +74,11 @@ function Marked({ text }: { text: string }) {
 
 // ---------- 00 · the stage ----------
 function Home() {
+  const demo = useDemo();
   return (
     <section id="home" aria-label="Invitation" className="relative">
       <Stage className="flex min-h-[calc(100svh-var(--demo-bar,0px)-var(--demo-foot,0px))] flex-col items-center justify-center pb-24 pt-24">
-        <StageTitle />
+        <StageTitle animate={!demo} />
         <a href="#countdown" aria-label="Scroll down" className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce text-ink-soft">
           <ChevronDown className="h-6 w-6" strokeWidth={1.2} />
         </a>
@@ -481,6 +483,7 @@ export default function StageInvitation() {
       <main>
         <Home />
         <Countdown />
+        <OpeningShowcase />
         <Story />
         <Events />
         <Family />

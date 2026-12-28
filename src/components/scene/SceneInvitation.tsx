@@ -1,5 +1,6 @@
 "use client";
 
+import OpeningShowcase from "../OpeningShowcase";
 import { Check, Copy, Flower2, MailOpen, Navigation } from "lucide-react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { fromEvent } from "@/lib/calendar";
@@ -431,6 +432,7 @@ export default function SceneInvitation() {
       <main>
         <SceneHero />
         <Countdown />
+        <OpeningShowcase />
         <Story />
         <Events />
         <Family />
