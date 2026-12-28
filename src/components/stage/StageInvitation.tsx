@@ -75,7 +75,7 @@ function Marked({ text }: { text: string }) {
 function Home() {
   return (
     <section id="home" aria-label="Invitation" className="relative">
-      <Stage className="flex min-h-[100svh] flex-col items-center justify-center pb-24 pt-24">
+      <Stage className="flex min-h-[calc(100svh-var(--demo-bar,0px)-var(--demo-foot,0px))] flex-col items-center justify-center pb-24 pt-24">
         <StageTitle />
         <a href="#countdown" aria-label="Scroll down" className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce text-ink-soft">
           <ChevronDown className="h-6 w-6" strokeWidth={1.2} />

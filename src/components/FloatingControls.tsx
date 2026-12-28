@@ -35,7 +35,7 @@ export default function FloatingControls() {
   }, []);
 
   const base =
-    "fixed bottom-4 z-50 flex h-11 w-11 items-center justify-center rounded-full shadow-soft transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:bottom-5 sm:h-12 sm:w-12";
+    "fixed bottom-[calc(1rem+var(--demo-foot,0px))] z-50 flex h-11 w-11 items-center justify-center rounded-full shadow-soft transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:bottom-[calc(1.25rem+var(--demo-foot,0px))] sm:h-12 sm:w-12";
 
   return (
     <>

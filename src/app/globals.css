@@ -965,11 +965,14 @@ html[data-intro="skip"] .sm-intro { display: none; }
 @keyframes smIntroRight { to { transform: translateX(101%); } }
 @keyframes smIntroGone { to { visibility: hidden; } }
 
-/* ---------- demo pages: the Softmond row on top (ThemeRoot) ---------- */
-.theme-root[data-demo] { --demo-bar: 2.75rem; }
-/* not inside a frame: the home page's hero phone plays a demo in one */
-html[data-framed] .theme-root[data-demo] { --demo-bar: 0px; }
-html[data-framed] :is([data-demo-bar], [data-demo-pill]) { display: none; }
+/* ---------- demo pages: the Softmond row on top (ThemeRoot) and the order bar at the bottom (DemoBar) ---------- */
+.theme-root[data-demo] { --demo-bar: 3rem; --demo-foot: calc(6.6rem + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) { .theme-root[data-demo] { --demo-foot: calc(4.5rem + env(safe-area-inset-bottom, 0px)); } }
+/* phones on their side: one low row */
+@media (max-height: 480px) { .theme-root[data-demo] { --demo-bar: 2.5rem; --demo-foot: calc(3.4rem + env(safe-area-inset-bottom, 0px)); } }
+/* not inside a frame: the home page's phone plays a demo in one */
+html[data-framed] .theme-root[data-demo] { --demo-bar: 0px; --demo-foot: 0px; }
+html[data-framed] :is([data-demo-bar], [data-demo-foot]) { display: none; }
 
 /* the opening covers the page from the very first paint; a "?skip" link never shows it (see layout.tsx) */
 html[data-skip] [data-opening] { display: none; }
@@ -1027,7 +1030,7 @@ html[lang="hi"] .scene-painting .scene-names { font-size: clamp(2rem, 9.4vw, 3.4
 }
 .scene-words { margin-top: calc(min(100vw, 34rem) * -1.76 * var(--rise-n, 0.12)); }
 @media (min-width: 1024px) {
-  .scene-canvas { max-width: none; height: calc(100svh - var(--demo-bar, 0px)); min-height: 40rem; }
+  .scene-canvas { max-width: none; height: calc(100svh - var(--demo-bar, 0px) - var(--demo-foot, 0px)); min-height: 40rem; }
   .scene-picture { -webkit-mask-image: none; mask-image: none; }
   .scene-canvas { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent 99%); mask-image: linear-gradient(90deg, #000 78%, transparent 99%); }
   /* its colours drift on into the page */

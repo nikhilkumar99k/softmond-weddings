@@ -74,7 +74,7 @@ function FilmHero() {
   }, [src]);
   const cover = "scene-tint absolute inset-0 h-full w-full object-cover";
   return (
-    <section id="home" aria-label="Invitation" className="relative isolate flex min-h-[max(36rem,calc(100svh-var(--demo-bar,0px)))] flex-col items-center justify-between overflow-hidden bg-black px-5 pb-24 pt-24 text-center sm:pb-20">
+    <section id="home" aria-label="Invitation" className="relative isolate flex min-h-[max(36rem,calc(100svh-var(--demo-bar,0px)-var(--demo-foot,0px)))] flex-col items-center justify-between overflow-hidden bg-black px-5 pb-24 pt-24 text-center sm:pb-20">
       <picture className="absolute inset-0 -z-20">
         <source media="(min-aspect-ratio: 1/1)" srcSet="/scene/dance-wide.webp" />
         {/* a plain img: next/image cannot pick a poster by screen shape */}
@@ -101,7 +101,7 @@ function PaintingHero({ scene }: { scene: Extract<SceneSpec, { kind: "painting" 
   const w = useWedding();
   const guest = useGuest();
   return (
-    <section id="home" aria-label="Invitation" className="scene-painting relative isolate overflow-hidden lg:grid lg:min-h-[calc(100svh-var(--demo-bar,0px))] lg:grid-cols-[auto_1fr] lg:items-stretch" style={{ "--rise": `${scene.rise}%`, "--rise-n": scene.rise / 100, "--picture": `url(/scene/${scene.art}.webp)` } as React.CSSProperties}>
+    <section id="home" aria-label="Invitation" className="scene-painting relative isolate overflow-hidden lg:grid lg:min-h-[calc(100svh-var(--demo-bar,0px)-var(--demo-foot,0px))] lg:grid-cols-[auto_1fr] lg:items-stretch" style={{ "--rise": `${scene.rise}%`, "--rise-n": scene.rise / 100, "--picture": `url(/scene/${scene.art}.webp)` } as React.CSSProperties}>
       <div className="scene-canvas relative mx-auto lg:mx-0">
         <SceneImage name={scene.art} alt={scene.alt} priority className="scene-picture block h-auto w-full lg:h-full lg:w-auto lg:max-w-none" />
         {scene.mist && (

@@ -166,8 +166,9 @@ function Forest(p: P) {
   const move = (e: React.PointerEvent) => {
     const box = dark.current?.getBoundingClientRect();
     if (!box || p.opening) return;
-    dark.current!.style.setProperty("--x", `${e.clientX - box.left}px`);
-    dark.current!.style.setProperty("--y", `${e.clientY - box.top}px`);
+    const k = dark.current!.offsetWidth / box.width || 1; // on demos the opening is drawn a little smaller (Envelope: FitAboveBar)
+    dark.current!.style.setProperty("--x", `${(e.clientX - box.left) * k}px`);
+    dark.current!.style.setProperty("--y", `${(e.clientY - box.top) * k}px`);
   };
   return (
     <motion.div className="absolute inset-0 touch-none overflow-hidden" onPointerMove={move} onPointerDown={move} initial={false} animate={{ opacity: p.opening ? 0 : 1 }} transition={{ duration: 0.9, delay: p.opening && !p.reduce ? 1.7 : 0 }}>

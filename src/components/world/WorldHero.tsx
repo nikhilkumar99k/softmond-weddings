@@ -38,7 +38,7 @@ function Walk({ back, front, className = "" }: { back: ReactNode; front?: ReactN
   const rise = useTransform(scrollYProgress, [0, 0.6], [0, still ? 0 : -70]);
   return (
     <section ref={ref} id="home" aria-label="Invitation" className={`world-hero relative ${still ? "" : "h-[165svh]"} ${className}`}>
-      <div className="world-stage sticky top-[var(--demo-bar,0px)] h-[calc(100svh-var(--demo-bar,0px))] overflow-hidden">
+      <div className="world-stage sticky top-[var(--demo-bar,0px)] h-[calc(100svh-var(--demo-bar,0px)-var(--demo-foot,0px))] overflow-hidden">
         <motion.div className="world-focus absolute inset-0" style={{ scale: near }}>{back}</motion.div>
         {front && <motion.div aria-hidden="true" className="world-focus pointer-events-none absolute inset-0" style={{ scale: nearer, opacity: fade }}>{front}</motion.div>}
         <motion.div className="world-words absolute inset-x-0 bottom-0 px-4 pb-24 text-center" style={{ opacity: fade, y: rise }}>

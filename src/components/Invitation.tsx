@@ -21,13 +21,13 @@ import Hero from "./sections/Hero";
 import Story from "./sections/Story";
 import Venue from "./sections/Venue";
 
-/** One complete invitation, in the couple's theme. `demo` adds a small "order this design" pill. */
+/** One complete invitation, in the couple's theme. `demo` (the /demo/ pages) adds Softmond's two bars: see ThemeRoot. */
 export default function Invitation({ wedding, demo = false }: { wedding: Wedding; demo?: boolean }) {
   const theme = themeById(wedding.theme) ?? themeById("royal-palace")!;
   const stage = theme.art.layout.page === "stage";
   const scene = theme.art.scene;
   return (
-    <WeddingProvider wedding={wedding}>
+    <WeddingProvider wedding={wedding} demo={demo}>
       <ThemeRoot themeId={theme.id} color={wedding.color} demo={demo}>
         <Providers>
           <MusicProvider track={wedding.music ?? songFor(theme)}>

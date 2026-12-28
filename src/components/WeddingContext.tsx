@@ -7,8 +7,9 @@ import { themeById, themes } from "@/lib/themes";
 import type { ArtName } from "./Art";
 
 const Ctx = createContext<Wedding | null>(null);
+const DemoCtx = createContext(false);
 
-export function WeddingProvider({ wedding, children }: { wedding: Wedding; children: ReactNode }) {
+export function WeddingProvider({ wedding, demo = false, children }: { wedding: Wedding; demo?: boolean; children: ReactNode }) {
   const second = wedding.second === undefined ? "hi" : wedding.second;
   // English-only invitations ignore a language picked on another invitation
   useEffect(() => {
@@ -16,7 +17,9 @@ export function WeddingProvider({ wedding, children }: { wedding: Wedding; child
   }, [second]);
   return (
     <Ctx.Provider value={wedding}>
-      <SecondLang.Provider value={second}>{children}</SecondLang.Provider>
+      <DemoCtx.Provider value={demo}>
+        <SecondLang.Provider value={second}>{children}</SecondLang.Provider>
+      </DemoCtx.Provider>
     </Ctx.Provider>
   );
 }
@@ -27,6 +30,9 @@ export function useWedding() {
   if (!w) throw new Error("useWedding must be used inside WeddingProvider");
   return w;
 }
+
+/** true on a design's /demo/ page, false on a couple's own invitation (and the order form's preview of it) */
+export const useDemo = () => useContext(DemoCtx);
 
 /** The couple's theme (artwork + colours). */
 export function useTheme() {

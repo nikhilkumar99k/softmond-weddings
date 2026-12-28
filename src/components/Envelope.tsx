@@ -2,10 +2,10 @@
 
 import { flowersOf } from "@/lib/themes";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DoorOpen } from "lucide-react";
 import { dotDate, isLatin, mainEventOf, names } from "@/lib/format";
-import { useGuest, useTheme, useWedding } from "./WeddingContext";
+import { useDemo, useGuest, useTheme, useWedding } from "./WeddingContext";
 import { useMusic } from "./MusicProvider";
 import Art, { GoldDivider, type ArtName } from "./Art";
 import { LangToggle, T } from "./Lang";
@@ -52,6 +52,33 @@ const DOOR = { left: "20.09%", top: "25%", width: "29.91%", height: "69.56%" };
 function blessingArt(inv: { art?: string | null } | null, flower: ArtName): ArtName {
   if (!inv || inv.art === null) return flower;
   return (inv.art ?? "golden_ganesha_motif") as ArtName;
+}
+
+/**
+ * On demos the order bar takes the foot of the screen. Every opening is drawn for the whole screen, so there it is made
+ * a little smaller, all of it together, to fit above the bar: "Open the doors" is never covered. Couples' pages: as is.
+ */
+function FitAboveBar({ children }: { children: ReactNode }) {
+  const demo = useDemo();
+  const [s, setS] = useState(1);
+  useLayoutEffect(() => {
+    if (!demo) return;
+    const fit = () => {
+      const foot = document.querySelector<HTMLElement>("[data-demo-foot]")?.offsetHeight ?? 0;
+      const bar = document.querySelector<HTMLElement>("[data-demo-bar]")?.offsetHeight ?? 0;
+      const whole = window.innerHeight - bar;
+      setS(whole > foot ? (whole - foot) / whole : 1);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [demo]);
+  if (!demo) return <>{children}</>;
+  return (
+    <div className="absolute left-1/2 top-0 origin-top" style={{ width: `${100 / s}%`, height: `${100 / s}%`, transform: `translateX(-50%) scale(${s})` }}>
+      {children}
+    </div>
+  );
 }
 
 export default function Envelope() {
@@ -183,7 +210,7 @@ export default function Envelope() {
           aria-modal="true"
           aria-label="Wedding invitation"
           // the scene designs' curtains open onto the page itself, so its overlay has no background of its own
-          className={`fixed inset-x-0 bottom-0 top-[var(--demo-bar,0px)] z-[100] overflow-hidden ${over ? "" : "texture-jaali bg-ivory"}`}
+          className={`fixed inset-x-0 bottom-[var(--demo-foot,0px)] top-[var(--demo-bar,0px)] z-[100] overflow-hidden ${over ? "" : "texture-jaali bg-ivory"}`}
           data-opening
           // there from the first paint (not faded in once the scripts run), so guests never glimpse the page before it opens
           initial={false}
@@ -191,6 +218,7 @@ export default function Envelope() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.9, ease: "easeInOut" }}
         >
+          <FitAboveBar>
           {!bare && (
             <motion.div className="absolute inset-0" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: 0.8, delay: opening ? (style === "gate" ? 0.9 : 0.2) : 0 }}>
               <Art name={art.corner} priority sizes="260px" className="absolute left-0 top-0 h-auto w-28 sm:w-44 lg:w-56" />
@@ -362,6 +390,7 @@ export default function Envelope() {
               )}
             </AnimatePresence>
           </div>
+          </FitAboveBar>
         </motion.div>
       )}
     </AnimatePresence>
