@@ -1,28 +1,23 @@
-import fs from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
 import Price, { Off } from "@/components/Price";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
-import { BUSINESS, HERO_ORDER, inr, SITE_URL, whatsappOrderUrl } from "@/lib/site";
-import { mixedColor, themes } from "@/lib/themes";
+import { BUSINESS, HERO_ORDER, inr, OFF, SITE_URL, whatsappOrderUrl } from "@/lib/site";
+import { WHATSAPP_ASK } from "@/lib/order";
+import { themes } from "@/lib/themes";
 import { FACTS, SUMMARY } from "@/data/facts";
 import Gallery from "@/components/site/Gallery";
 import { StickyOrderBar } from "@/components/site/Landing";
 import { siteFonts } from "@/lib/siteFonts";
-import { Cursor, Parallax, Rise, RiseText, SmoothScroll } from "@/components/site/home/motion";
+import { Cursor, Rise, RiseText, SmoothScroll } from "@/components/site/home/motion";
 import { HandsScene, Peek, ScrollProgress } from "@/components/site/home/Wedding";
-import Intro from "@/components/site/home/Intro";
-import { WalkScene } from "@/components/site/home/Walk";
+import HowItWorks from "@/components/site/home/HowItWorks";
 import { CeremonyIndex, CeremonyMarquee, DesignPanels, HeroDevice, IncludedList, MotionWall, ScrollLitText } from "@/components/site/home/Sections";
 
 /** the browser bar matches the site (the root layout's red is for the invitations) */
 export const viewport = { themeColor: "#0C0B0A" };
 
-
-const HERO_TITLE = "Your wedding deserves an invitation worth opening.";
 
 const TITLE = "Wedding Invitation Website & Digital E-Invite in India | Softmond Weddings";
 const DESCRIPTION = `Personalised wedding invitation website for WhatsApp — ${themes.length} hand-painted designs for Hindu, Nikah, Punjabi, Christian & South Indian weddings, with events, maps, music, countdown and Hindi. ${inr(BUSINESS.priceSite)}, ready in ${BUSINESS.deliveryDays} days.`;
@@ -62,14 +57,13 @@ const FAQ = [
   { q: "Is my family's information private?", a: "Your invitation is hidden from Google and only opens for people you share the link with. We delete your data 3 months after the wedding." },
 ];
 
-/** A section's opening: a short label in the left column, the heading in the rest */
-function Head({ label, title, id, children }: { label: string; title: string; id?: string; children?: React.ReactNode }) {
+/** A section's opening: a short label in the left column, the heading in the rest. Plain text: it can be read at once. */
+function Head({ label, title, children }: { label: string; title: string; children?: React.ReactNode }) {
   return (
-    <div className="mx-auto grid max-w-[88rem] gap-6 px-5 sm:px-8 md:grid-cols-12">
-      <p className="pt-3 text-[0.95rem] text-ash md:col-span-3">{label}</p>
+    <div className="mx-auto grid max-w-[88rem] gap-3 px-5 sm:px-8 md:grid-cols-12 md:gap-6">
+      <p className="text-[0.95rem] text-ash md:col-span-3 md:pt-3">{label}</p>
       <div className="md:col-span-9">
-        <RiseText as="h2" text={title} className="display block text-[clamp(2.6rem,6.4vw,6rem)] text-bone" />
-        {id && <span id={id} />}
+        <h2 className="display text-balance text-[clamp(2.1rem,5vw,4.6rem)] text-bone">{title}</h2>
         {children}
       </div>
     </div>
@@ -86,177 +80,117 @@ function Arrow({ className = "" }: { className?: string }) {
 
 const WA_MESSAGE = "Hi Softmond! I'd like to order a wedding invitation website. Here are our details:";
 
-/**
- * The strip shows every design, in the same order and colours as the "All designs" listing below
- * (each in the colour the listing shows it in).
- */
-const TOP_DESIGNS = themes.map((t, i) => {
-  const color = mixedColor(t, i);
-  // a 360 px copy in /themes/thumb (node scripts/thumbs.mjs) when there is one, else the full preview
-  const thumb = fs.existsSync(path.join(process.cwd(), "public/themes/thumb", `${t.id}-${color}.webp`));
-  return { t, color, ceremony: t.tags[0], src: thumb ? `/themes/thumb/${t.id}-${color}.webp` : `/themes/${t.id}-${color}.jpg` };
-});
-const ASK_MESSAGE = "Hi Softmond! I saw your wedding invitation designs and would like to know more.";
-
-/**
- * Phones and tablets: a swipe row of designs right under the hero buttons, with the price and a WhatsApp chat,
- * so a visitor from an ad sees the work on the first screens (the full collection is 10 screens down).
- * Thumbnails are 360 px webp copies in /themes/thumb (about 25 KB each; the first three load at once, the rest as the row is swiped). Links open the demo in the same tab,
- * which is what in-app browsers (Instagram, Facebook) handle best; Back returns here.
- */
-function TopDesigns() {
-  return (
-    <div data-place="top-designs" data-track-view="saw_designs" className="hero-in mt-10 lg:hidden" style={{ "--d": "0.5s" } as React.CSSProperties}>
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-[1rem] text-bone">Tap a design to open its live invitation</p>
-        <Link href="#themes" className="-my-2 shrink-0 py-2 text-[0.95rem] text-marigold2 underline decoration-marigold2/40 underline-offset-4">
-          All {themes.length}
-        </Link>
-      </div>
-      <ul className="-mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-5 pb-2 [scroll-padding-inline:1.25rem] [scrollbar-width:none] sm:-mx-8 sm:gap-4 sm:px-8 sm:[scroll-padding-inline:2rem] [&::-webkit-scrollbar]:hidden">
-        {TOP_DESIGNS.map(({ t, color, ceremony, src }, i) => {
-          return (
-            <li key={t.id} className="w-[8.5rem] shrink-0 snap-start sm:w-[10rem]">
-              <Link href={`/demo/${t.id}/?color=${color}`} className="group block" aria-label={`${t.name}, ${ceremony}: open the live invitation`}>
-                <span className="block overflow-hidden rounded-[1.1rem] border border-bone/15 bg-bone/5 transition-transform duration-300 ease-[cubic-bezier(.34,1.5,.64,1)] group-active:scale-[.97]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" width={360} height={680} decoding="async" loading={i < 3 ? "eager" : "lazy"} fetchPriority={i < 2 ? "auto" : "low"} className="aspect-[9/17] w-full object-cover object-top" />
-                </span>
-                <span className="mt-2.5 block text-[0.95rem] leading-tight text-bone">{t.name}</span>
-                <span className="mt-0.5 block text-[0.82rem] text-ash">{ceremony}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-5 border-t border-bone/10 pt-5 sm:flex sm:items-center sm:gap-10">
-        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 leading-tight sm:block">
-          <span className="display text-[1.7rem] text-bone">
-            {inr(BUSINESS.priceSite)}
-            {BUSINESS.priceWas > BUSINESS.priceSite && <s className="ml-2 font-ui text-[0.9rem] text-ash/70">{inr(BUSINESS.priceWas)}</s>}
-          </span>
-          <span className="text-[0.85rem] text-ash sm:mt-1 sm:block">Paid once, ready in {BUSINESS.deliveryDays} days</span>
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-0 sm:flex sm:gap-3">
-          <Link href={HERO_ORDER} className="btn-gloss inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-[0.98rem] font-medium sm:px-6">
-            Order now
-            <Arrow className="h-3 w-3" />
-          </Link>
-          <a
-            href={whatsappOrderUrl(ASK_MESSAGE)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="gloss press inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-[0.98rem] font-medium text-[#062a12] [--gloss-glow:rgb(37_211_102/.5)] sm:px-5"
-          >
-            <WhatsAppIcon className="h-5 w-5" />
-            WhatsApp
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
   return (
     <div className={`site-theme theme-root min-h-screen ${siteFonts}`}>
-      <Intro />
       <SmoothScroll />
       <Cursor />
       <ScrollProgress />
       <SiteHeader />
       <main className="overflow-x-clip">
-        {/* ---------- hero ---------- */}
-        <section data-place="hero" className="relative isolate overflow-hidden pb-14 pt-8 sm:pt-12 lg:pb-16">
-          <div aria-hidden="true" className="pointer-events-none absolute right-[-10%] top-[8%] -z-10 h-[46rem] w-[46rem] rounded-full bg-[radial-gradient(closest-side,rgba(241,165,50,.16),transparent)] motion-safe:animate-[heroGlow_18s_ease-in-out_infinite_alternate]" />
-          <div className="mx-auto grid max-w-[88rem] items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8">
-            {/* min-w-0: the design strip's swipe row must not widen the column past the screen */}
-            <div className="min-w-0 lg:col-span-8">
-              <div className="hero-in" style={{ "--rise": "10px" } as React.CSSProperties}>
-                <p className="flex items-center gap-3 text-[0.95rem] text-ash">
-                  <span className="relative flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-marigold2 motion-safe:animate-ping" /><span className="relative h-2 w-2 rounded-full bg-marigold2" /></span>
-                  Wedding invitation websites for Indian weddings
-                </p>
-              </div>
-              <h1 aria-label={HERO_TITLE} className="display mt-6 block text-balance text-[clamp(3rem,7vw,7.4rem)] text-bone">
-                {/* the space sits between the masks: a space inside an inline-block's end is dropped */}
-                {HERO_TITLE.split(" ").map((w, i, all) => (
-                  <Fragment key={i}>
-                    <span aria-hidden="true" className="word-mask">
-                      <span className="hero-word" style={{ "--d": `${0.1 + i * 0.06}s` } as React.CSSProperties}>{w}</span>
-                    </span>
-                    {i < all.length - 1 && " "}
-                  </Fragment>
-                ))}
-              </h1>
-              <div className="hero-in mt-9 grid gap-8 xl:grid-cols-[minmax(0,26rem)_auto] xl:items-end" style={{ "--d": "0.4s" } as React.CSSProperties}>
-                <p className="max-w-[30rem] text-[1.12rem] leading-relaxed text-ash">
-                  We design, build and deliver your invitation as one beautiful link: every event with maps, both families, music and a countdown, ready to share on WhatsApp.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link href={HERO_ORDER} className="btn-gloss group inline-flex items-center gap-3 rounded-full py-3 pl-6 pr-3 text-[1rem] font-medium">
-                    Create my invitation
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1a1206] text-marigold2 transition-transform duration-500 group-hover:rotate-45"><Arrow className="h-3 w-3" /></span>
-                  </Link>
-                  {/* phones and tablets have the design strip right below instead */}
-                  <Link href="#designs" className="btn-glass inline-flex items-center rounded-full px-6 py-3 text-[1rem] max-lg:hidden">
-                    See the designs
-                  </Link>
-                </div>
-              </div>
-              <TopDesigns />
-            </div>
-            <div className="lg:col-span-4">
-              <Parallax amount={40}>
-                <HeroDevice />
-              </Parallax>
-            </div>
-          </div>
-
-          <div className="hero-in mx-auto mt-16 max-w-[88rem] px-5 sm:px-8 lg:mt-20" style={{ "--d": "0.65s" } as React.CSSProperties}>
-            <dl className="glass grid grid-cols-2 rounded-[1.75rem] md:grid-cols-4">
-              {[
-                [<>{inr(BUSINESS.priceSite)}{BUSINESS.priceWas > BUSINESS.priceSite && <s className="ml-2 text-[0.5em] text-ash/70">{inr(BUSINESS.priceWas)}</s>}</>, "Paid once, no subscription"],
-                [`${BUSINESS.deliveryDays} days`, "From order to your link"],
-                [`${themes.length} designs`, "Hand-painted, each with a live demo"],
-                ["3 scripts", "English with हिंदी or ਪੰਜਾਬੀ"],
-              ].map(([v, l], i) => (
-                <div key={i} className={`flex flex-col-reverse border-bone/10 px-4 py-6 sm:px-7 ${i % 2 ? "border-l" : ""} ${i ? "md:border-l" : ""} ${i > 1 ? "max-md:border-t" : ""}`}>
-                  <dt className="mt-1 text-[0.92rem] text-ash">{l}</dt>
-                  <dd className="display text-[clamp(1.9rem,3.2vw,2.8rem)] text-bone">{v}</dd>
-                </div>
-              ))}
-            </dl>
+        {/* ---------- hero: what it is, what it costs, the two ways on. No pictures before it, nothing to wait for ---------- */}
+        <section data-place="hero" className="mx-auto max-w-[88rem] px-5 pt-4 sm:px-8 sm:pt-12 lg:pt-16">
+          <h1 className="display max-w-[15ch] text-balance text-[clamp(2.15rem,9.6vw,2.7rem)] leading-[1.04] text-bone sm:max-w-[22ch] sm:text-[clamp(3rem,6vw,5.6rem)]">Wedding invitation website, aapke naam ke saath</h1>
+          <p className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[1rem] leading-snug text-bone sm:mt-7 sm:gap-x-4 sm:text-[1.25rem]">
+            <b className="text-[1.5rem] font-medium leading-none text-[#F1C98A] sm:text-[2.2rem]">{inr(BUSINESS.priceSite)}</b>
+            {OFF > 0 && <s className="text-ash"><span className="sr-only">was </span>{inr(BUSINESS.priceWas)}</s>}
+            <Off className="text-[0.9rem] sm:text-[1.05rem]" />
+            <span className="w-full sm:w-auto">One-time. {BUSINESS.deliveryDays} din mein ready.</span>
+          </p>
+          <div className="mt-4 flex gap-2.5 text-[0.95rem] font-medium max-[374px]:gap-2 max-[374px]:text-[0.88rem] sm:mt-8 sm:text-[1.08rem]">
+            <a href={whatsappOrderUrl(WHATSAPP_ASK)} target="_blank" rel="noopener noreferrer" className="press inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#25D366] px-3 text-[#062a12] sm:flex-none sm:px-7">
+              <WhatsAppIcon className="h-5 w-5 shrink-0" /> Order on WhatsApp
+            </a>
+            <Link href="#designs" className="press inline-flex min-h-[50px] items-center justify-center whitespace-nowrap rounded-full border border-bone/30 px-3.5 text-bone sm:px-7">
+              Designs dekhein
+            </Link>
           </div>
         </section>
+
+        {/* ---------- the designs, with filters ---------- */}
+        <section id="designs" data-place="designs" data-track-view="saw_designs" aria-labelledby="designs-h" className="scroll-mt-16 pt-6 sm:pt-14">
+          <span id="themes" className="block scroll-mt-16" />
+          <div className="mx-auto max-w-[88rem] px-4 sm:px-8">
+            <h2 id="designs-h" className="sr-only">All {themes.length} designs</h2>
+            <Gallery first={8} />
+          </div>
+        </section>
+
+        {/* ---------- pricing ---------- */}
+        <section id="pricing" data-place="pricing" data-track-view="saw_pricing" className="relative isolate overflow-clip mt-16 border-t border-bone/10 py-16 sm:mt-24 sm:py-24">
+          <Head label="Pricing" title="Pay once. Share it with everyone." />
+          <div className="mx-auto mt-8 grid max-w-[88rem] px-5 sm:px-8 md:grid-cols-12">
+            <div className="md:col-span-9 md:col-start-4">
+              <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+                {[
+                  { name: "Invitation website", price: BUSINESS.priceSite, was: BUSINESS.priceWas, items: [`Any of ${themes.length} designs`, "Every event with maps", "Music and countdown", `Ready in ${BUSINESS.deliveryDays} days`], href: HERO_ORDER, cta: "Order the website" },
+                  { name: "Website and video", price: BUSINESS.priceSite + BUSINESS.priceVideo, was: BUSINESS.priceWas + BUSINESS.priceVideo, items: ["Everything in the website", "A vertical video of your invitation", "Made for WhatsApp status and reels"], href: `${HERO_ORDER}&video=1`, cta: "Order with video" },
+                ].map((p, i) => (
+                  <div key={p.name} className={`glass flex flex-col rounded-[2rem] p-7 sm:p-9 lg:p-10 ${i ? "glass-accent" : ""}`}>
+                    <p className="text-[1.05rem] text-ash">{p.name}</p>
+                    <p className="display mt-4 text-[clamp(3.4rem,6vw,5.2rem)] text-bone">
+                      {inr(p.price)}
+                      {p.was > p.price && <s className="ml-3 align-middle text-[0.35em] text-ash/70">{inr(p.was)}</s>}
+                      {i === 0 && <Off className="ml-3 align-middle text-[1.05rem]" />}
+                    </p>
+                    <ul className="mb-10 mt-8 space-y-3 text-[1.02rem] text-bone/85">
+                      {p.items.map((x) => (
+                        <li key={x} className="flex gap-3"><span aria-hidden="true" className="mt-[0.6em] h-px w-4 shrink-0 bg-marigold2" />{x}</li>
+                      ))}
+                    </ul>
+                    <Link href={p.href} className={`mt-auto inline-flex w-fit items-center gap-2 rounded-full px-6 py-3 text-[1rem] font-medium ${i ? "btn-gloss" : "btn-glass"}`}>
+                      {p.cta} <Arrow className="h-3 w-3" />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-6 text-[0.95rem] text-ash">Pay online by UPI, card or netbanking. Small corrections are free until the wedding day.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- how it works ---------- */}
+        <section id="process" aria-labelledby="process-h" className="border-t border-bone/10 py-16 sm:py-24">
+          <span id="how" />
+          <HowItWorks />
+        </section>
+
+        {/* ---------- faq ---------- */}
+        <section id="faq" className="relative isolate overflow-clip border-t border-bone/10 py-16 sm:py-24">
+          <Head label="Questions" title="Good to know." />
+          <div className="mx-auto mt-8 grid max-w-[88rem] px-5 sm:px-8 md:grid-cols-12">
+            <div className="border-t border-bone/10 md:col-span-9 md:col-start-4">
+              {FAQ.map((f) => (
+                <details key={f.q} className="group border-b border-bone/10">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[clamp(1.15rem,1.8vw,1.45rem)] text-bone [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <span aria-hidden="true" className="glass-icon relative h-8 w-8 shrink-0 rounded-full transition-transform duration-500 group-open:rotate-45">
+                      <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-current" />
+                      <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-current" />
+                    </span>
+                  </summary>
+                  <p className="max-w-2xl pb-7 text-[1.04rem] leading-relaxed text-ash">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ==================== from here on: the longer, moving part of the page ==================== */}
 
         {/* ---------- every ceremony, gliding past (runs with the scroll) ---------- */}
         <CeremonyMarquee />
 
-        {/* ---------- about ---------- */}
-        <section id="about" className="relative isolate overflow-clip py-24 sm:py-36">
-          <Peek art="indian_wedding_bride_dulhan" className="bottom-0 left-0 h-[min(64%,32rem)]" from={{ x: "-75%", rotate: -6 }} to={{ x: "-40%", rotate: 0 }} fade="bottom" opacity={0.26} />
-          <Peek art="indian_wedding_groom_dulha" className="bottom-0 right-0 h-[min(64%,32rem)]" from={{ x: "75%", rotate: 6 }} to={{ x: "40%", rotate: 0 }} fade="bottom" opacity={0.26} />
-          <div className="mx-auto grid max-w-[88rem] gap-8 px-5 sm:px-8 md:grid-cols-12">
-            <p className="pt-3 text-[0.95rem] text-ash md:col-span-3">About Softmond Weddings</p>
-            <div className="md:col-span-9">
-              <ScrollLitText
-                className="display text-[clamp(1.9rem,4vw,3.6rem)] leading-[1.12] text-bone"
-                text="We are the wedding studio of Softmond, a software studio in India. Every design is painted by hand and built like a product: it opens fast on any phone, keeps your family's details private, and can be changed until the wedding day."
-              />
-              <Rise className="mt-12 flex flex-wrap gap-x-10 gap-y-3 text-[1rem] text-ash">
-                <span>Hindu, Nikah, Punjabi &amp; Sikh, Christian and South Indian weddings</span>
-                <span>Nothing for guests to install</span>
-              </Rise>
-            </div>
+        {/* ---------- ceremonies ---------- */}
+        <section id="ceremonies" className="border-t border-bone/10 py-24 sm:py-32">
+          <Head label="For every ceremony" title="Made for your traditions." />
+          <div className="mx-auto mt-14 max-w-[88rem] px-5 sm:px-8">
+            <CeremonyIndex />
           </div>
         </section>
 
-        {/* ---------- the editorial portrait: for the two of you ---------- */}
-        <HandsScene />
-
         {/* ---------- selected designs ---------- */}
-        <section id="designs" data-place="designs" data-track-view="saw_designs" className="scroll-mt-0">
+        <section id="selected" data-place="selected-designs" className="border-t border-bone/10 pt-24 sm:pt-32">
           <div className="pb-14 sm:pb-20">
             <Head label="Selected designs" title="Four worlds from the collection." >
               <Rise className="mt-6 max-w-xl text-[1.08rem] leading-relaxed text-ash">
@@ -265,24 +199,6 @@ export default function Home() {
             </Head>
           </div>
           <DesignPanels />
-        </section>
-
-        {/* ---------- the whole collection ---------- */}
-        <section id="themes" data-place="collection" data-track-view="saw_designs" className="scroll-mt-16 py-24 sm:py-32">
-          <Head label="The collection" title={`All ${themes.length} designs.`}>
-            <Rise className="mt-6 max-w-xl text-[1.08rem] leading-relaxed text-ash">Filter by ceremony or style, try the colours, then open the live demo.</Rise>
-          </Head>
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Gallery first={6} />
-          </div>
-        </section>
-
-        {/* ---------- ceremonies ---------- */}
-        <section id="ceremonies" className="border-t border-bone/10 py-24 sm:py-32">
-          <Head label="For every ceremony" title="Made for your traditions." />
-          <div className="mx-auto mt-14 max-w-[88rem] px-5 sm:px-8">
-            <CeremonyIndex />
-          </div>
         </section>
 
         {/* ---------- always in motion ---------- */}
@@ -307,6 +223,9 @@ export default function Home() {
               <div className="md:sticky md:top-28">
                 <p className="text-[0.95rem] text-ash">In every invitation</p>
                 <RiseText as="h2" text="Everything your guests will ask about, on one link." className="display mt-6 block text-[clamp(2.4rem,4.6vw,4.4rem)] text-bone" />
+                <div className="mt-14">
+                  <HeroDevice />
+                </div>
               </div>
             </div>
             <div className="md:col-span-7">
@@ -315,45 +234,27 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- process ---------- */}
-        <section id="process" aria-labelledby="process-h" className="relative border-t border-bone/10">
-          <span id="how" />
-          <WalkScene />
-        </section>
-
-        {/* ---------- pricing ---------- */}
-        <section id="pricing" data-place="pricing" data-track-view="saw_pricing" className="relative isolate overflow-clip border-t border-bone/10 py-24 sm:py-32">
-          <Peek art="south_indian_bride_groom_kanchipuram" className="bottom-0 left-[-3rem] h-[min(62%,30rem)] max-md:opacity-50" from={{ y: "50%", rotate: -5 }} to={{ y: "6%", rotate: 0 }} opacity={0.38} />
-          <Head label="Pricing" title="Pay once. Share it with everyone." />
-          <div className="mx-auto mt-16 grid max-w-[88rem] px-5 sm:px-8 md:grid-cols-12">
-            <div className="md:col-span-9 md:col-start-4">
-              <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-                {[
-                  { name: "Invitation website", price: BUSINESS.priceSite, was: BUSINESS.priceWas, items: [`Any of ${themes.length} designs`, "Every event with maps", "Music and countdown", `Ready in ${BUSINESS.deliveryDays} days`], href: HERO_ORDER, cta: "Order the website" },
-                  { name: "Website and video", price: BUSINESS.priceSite + BUSINESS.priceVideo, was: BUSINESS.priceWas + BUSINESS.priceVideo, items: ["Everything in the website", "A vertical video of your invitation", "Made for WhatsApp status and reels"], href: `${HERO_ORDER}&video=1`, cta: "Order with video" },
-                ].map((p, i) => (
-                  <Rise key={p.name} delay={i * 0.1} className={`glass flex flex-col rounded-[2rem] p-7 sm:p-9 lg:p-10 ${i ? "glass-accent" : ""}`}>
-                    <p className="text-[1.05rem] text-ash">{p.name}</p>
-                    <p className="display mt-4 text-[clamp(3.4rem,6vw,5.2rem)] text-bone">
-                      {inr(p.price)}
-                      {p.was > p.price && <s className="ml-3 align-middle text-[0.35em] text-ash/70">{inr(p.was)}</s>}
-                      {i === 0 && <Off className="ml-3 align-middle text-[1.05rem]" />}
-                    </p>
-                    <ul className="mb-10 mt-8 space-y-3 text-[1.02rem] text-bone/85">
-                      {p.items.map((x) => (
-                        <li key={x} className="flex gap-3"><span aria-hidden="true" className="mt-[0.6em] h-px w-4 shrink-0 bg-marigold2" />{x}</li>
-                      ))}
-                    </ul>
-                    <Link href={p.href} className={`mt-auto inline-flex w-fit items-center gap-2 rounded-full px-6 py-3 text-[1rem] font-medium ${i ? "btn-gloss" : "btn-glass"}`}>
-                      {p.cta} <Arrow className="h-3 w-3" />
-                    </Link>
-                  </Rise>
-                ))}
-              </div>
-              <p className="mt-6 text-[0.95rem] text-ash">Pay online by UPI, card or netbanking. Small corrections are free until the wedding day.</p>
+        {/* ---------- about ---------- */}
+        <section id="about" className="relative isolate overflow-clip py-24 sm:py-36">
+          <Peek art="indian_wedding_bride_dulhan" className="bottom-0 left-0 h-[min(64%,32rem)]" from={{ x: "-75%", rotate: -6 }} to={{ x: "-40%", rotate: 0 }} fade="bottom" opacity={0.26} />
+          <Peek art="indian_wedding_groom_dulha" className="bottom-0 right-0 h-[min(64%,32rem)]" from={{ x: "75%", rotate: 6 }} to={{ x: "40%", rotate: 0 }} fade="bottom" opacity={0.26} />
+          <div className="mx-auto grid max-w-[88rem] gap-8 px-5 sm:px-8 md:grid-cols-12">
+            <p className="pt-3 text-[0.95rem] text-ash md:col-span-3">About Softmond Weddings</p>
+            <div className="md:col-span-9">
+              <ScrollLitText
+                className="display text-[clamp(1.9rem,4vw,3.6rem)] leading-[1.12] text-bone"
+                text="We are the wedding studio of Softmond, a software studio in India. Every design is painted by hand and built like a product: it opens fast on any phone, keeps your family's details private, and can be changed until the wedding day."
+              />
+              <Rise className="mt-12 flex flex-wrap gap-x-10 gap-y-3 text-[1rem] text-ash">
+                <span>Hindu, Nikah, Punjabi &amp; Sikh, Christian and South Indian weddings</span>
+                <span>Nothing for guests to install</span>
+              </Rise>
             </div>
           </div>
         </section>
+
+        {/* ---------- the editorial portrait: for the two of you ---------- */}
+        <HandsScene />
 
         {/* ---------- at a glance: short, quotable facts for people, search snippets and AI assistants ---------- */}
         <section id="at-a-glance" aria-labelledby="glance-h" className="border-t border-bone/10 py-24 sm:py-32">
@@ -373,28 +274,6 @@ export default function Home() {
               <p className="mt-8 text-[1rem] text-ash">
                 New to digital invitations? Read the <Link href="/guide/digital-wedding-invitation/" className="text-bone underline decoration-bone/30 underline-offset-4 hover:decoration-marigold2">complete guide</Link>.
               </p>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- faq ---------- */}
-        <section id="faq" className="relative isolate overflow-clip border-t border-bone/10 py-24 sm:py-32">
-          <Peek art="mehendi_bride_friends" className="bottom-0 left-[-4rem] h-[min(48%,22rem)] max-md:hidden" from={{ x: "-40%", y: "20%" }} to={{ x: "0%", y: "4%" }} opacity={0.34} />
-          <Head label="Questions" title="Good to know." />
-          <div className="mx-auto mt-14 grid max-w-[88rem] px-5 sm:px-8 md:grid-cols-12">
-            <div className="border-t border-bone/10 md:col-span-9 md:col-start-4">
-              {FAQ.map((f) => (
-                <details key={f.q} className="group border-b border-bone/10">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[clamp(1.15rem,1.8vw,1.45rem)] text-bone [&::-webkit-details-marker]:hidden">
-                    {f.q}
-                    <span aria-hidden="true" className="glass-icon relative h-8 w-8 shrink-0 rounded-full transition-transform duration-500 group-open:rotate-45">
-                      <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-current" />
-                      <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-current" />
-                    </span>
-                  </summary>
-                  <p className="max-w-2xl pb-7 text-[1.04rem] leading-relaxed text-ash">{f.a}</p>
-                </details>
-              ))}
             </div>
           </div>
         </section>

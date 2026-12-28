@@ -547,24 +547,6 @@ body:has(.site-theme) {
   color: rgb(var(--c-ink));
 }
 
-/* the home hero's entrance runs in CSS, so it starts on the first paint instead of after the scripts load;
-   while the door intro plays (Intro.tsx) everything waits for the doors */
-@keyframes heroWord { from { transform: translateY(110%); } to { transform: none; } }
-@keyframes heroIn { from { opacity: 0; transform: translateY(var(--rise, 14px)); } to { opacity: 1; transform: none; } }
-html[data-intro="play"] { --intro: 1.25s; }
-.hero-word {
-  display: inline-block;
-  animation: heroWord 1.05s cubic-bezier(.22, 1, .36, 1) both;
-  animation-delay: calc(var(--d, 0s) + var(--intro, 0s));
-}
-.hero-in {
-  animation: heroIn 0.9s cubic-bezier(.22, 1, .36, 1) both;
-  animation-delay: calc(var(--d, 0s) + var(--intro, 0s));
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-word, .hero-in { animation: none; }
-}
-
 .word-mask {
   display: inline-block;
   overflow: hidden;
@@ -932,38 +914,6 @@ html[lang="hi"] .stage-caps { font-size: 0.85rem; }
 }
 [data-skin="stage"] .texture-jaali,
 [data-skin="stage"] .texture-buti { background-image: none; background-color: rgb(var(--c-paper)); }
-
-/* landing hero: the marigold light drifts slowly */
-@keyframes heroGlow {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-8%, 10%, 0) scale(1.12); }
-}
-
-/* wedding scenes on the landing */
-@keyframes walkBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-
-/* home intro: the mark appears, then two doors part (see components/site/home/Intro.tsx) */
-.sm-intro { animation: smIntroGone 0s linear 2.1s forwards; }
-html[data-intro="skip"] .sm-intro { display: none; }
-.sm-intro-mark { animation: smIntroMark 1.6s cubic-bezier(.22,1,.36,1) both; }
-.sm-intro-mark img { animation: smIntroSpin 1.3s cubic-bezier(.22,1,.36,1) both; }
-.sm-intro-left { animation: smIntroLeft 0.9s cubic-bezier(.76,0,.24,1) 1.15s forwards; }
-.sm-intro-right { animation: smIntroRight 0.9s cubic-bezier(.76,0,.24,1) 1.15s forwards; }
-@keyframes smIntroMark {
-  0% { opacity: 0; transform: translateY(14px); }
-  25%, 70% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: scale(1.06); }
-}
-@keyframes smIntroSpin {
-  from { transform: rotate(-200deg) scale(.6); }
-  to { transform: none; }
-}
-@keyframes smIntroLeft { to { transform: translateX(-101%); } }
-@keyframes smIntroRight { to { transform: translateX(101%); } }
-@keyframes smIntroGone { to { visibility: hidden; } }
 
 /* ---------- demo pages: the Softmond row on top (ThemeRoot) and the order bar at the bottom (DemoBar) ---------- */
 .theme-root[data-demo] { --demo-bar: 3rem; --demo-foot: calc(6.6rem + env(safe-area-inset-bottom, 0px)); }

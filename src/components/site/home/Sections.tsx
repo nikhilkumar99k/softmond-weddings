@@ -9,7 +9,7 @@ import { FEATURED } from "@/lib/featured";
 import { colorOf, mixedColor, themes, type Theme } from "@/lib/themes";
 import IPhone from "../IPhone";
 import { Phone } from "../Gallery";
-import { EASE, useIntroDelay } from "./motion";
+import { EASE } from "./motion";
 import { Peek } from "./Wedding";
 
 /* ======================================================================================
@@ -18,7 +18,6 @@ import { Peek } from "./Wedding";
 const HERO_DEMO = `/demo/${HERO_DESIGN.theme}/?color=${HERO_DESIGN.color}`;
 
 export function HeroDevice() {
-  const introDelay = useIntroDelay();
   const [live, setLive] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [shot, setShot] = useState(false); // the screenshot is on screen
@@ -65,8 +64,9 @@ export function HeroDevice() {
           aria-hidden="true"
           // they wait fully hidden behind the phone, then step out to either side
           initial={{ x: "0%", rotate: 0 }}
-          animate={{ x: side === "left" ? "-58%" : "58%", rotate: side === "left" ? -7 : 7 }}
-          transition={{ duration: 1.4, ease: EASE, delay: 1.1 + introDelay }}
+          whileInView={{ x: side === "left" ? "-58%" : "58%", rotate: side === "left" ? -7 : 7 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 1.4, ease: EASE, delay: 0.3 }}
           className={`pointer-events-none absolute bottom-[4%] z-0 h-[74%] ${side === "left" ? "left-0 origin-bottom-right" : "right-0 origin-bottom-left"}`}
           style={{ WebkitMaskImage: "linear-gradient(to top, transparent, #000 30%)", maskImage: "linear-gradient(to top, transparent, #000 30%)" }}
         >
@@ -83,7 +83,7 @@ export function HeroDevice() {
             onLoad={() => setShot(true)}
             src={`/themes/${HERO_DESIGN.theme}-${HERO_DESIGN.color}.jpg`}
             alt="Royal Palace invitation on a phone"
-            fetchPriority="high"
+            loading="lazy"
             className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700 ${loaded ? "opacity-0" : "opacity-100"}`} />
           {live && (
             <iframe

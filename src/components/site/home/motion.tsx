@@ -6,12 +6,6 @@ import Lenis from "lenis";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** extra delay for first-screen animations while the home intro is playing (see Intro.tsx) */
-export function useIntroDelay() {
-  const [d] = useState(() => (typeof document !== "undefined" && document.documentElement.dataset.intro === "play" ? 1.25 : 0));
-  return d;
-}
-
 /**
  * Smooth, weighted scrolling (Lenis) for Softmond's own pages. Off for people who prefer reduced motion,
  * and it leaves touch scrolling native. In-page links (#designs…) glide instead of jumping.
@@ -104,7 +98,7 @@ export function Cursor() {
 
 /**
  * A heading whose words rise out of a mask one after another as it scrolls into view.
- * Screen readers get the sentence whole. (The home hero's headline does the same in CSS: see .hero-word.)
+ * Screen readers get the sentence whole.
  */
 export function RiseText({ text, className = "", delay = 0, stagger = 0.06, as: Tag = "h2" }: { text: string; className?: string; delay?: number; stagger?: number; as?: "h1" | "h2" | "h3" }) {
   const words = text.split(" ");

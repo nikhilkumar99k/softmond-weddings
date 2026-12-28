@@ -202,6 +202,9 @@ export function summary(o: Order): { title: string; rows: [string, string][] }[]
 
 export const summaryText = (o: Order) => summary(o).map((s) => `*${s.title}*\n${s.rows.map(([k, v]) => `${k}: ${v}`).join("\n")}`).join("\n\n");
 
+/** the message from the home and ad pages, before a design is chosen */
+export const WHATSAPP_ASK = "Hi Softmond! I'd like to order a wedding invitation website. Please share the details.";
+
 /** The message a customer can send instead of (or after) the form */
 export const WHATSAPP_TEMPLATE = (themeName = "") =>
   `Hi Softmond! I'd like a wedding invitation website${themeName ? ` (${themeName} theme)` : ""}.

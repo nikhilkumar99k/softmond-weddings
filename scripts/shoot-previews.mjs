@@ -16,6 +16,7 @@ for (const block of src.split(/\n  \{\n    id: "/).slice(1)) {
 }
 // ONLY=first-dance,mandir shoots just those designs; CHROME=/path/to/chrome where Chrome is not in the Mac's Applications folder
 // OPENINGS=1 shoots the closed doors / curtains / card instead → public/themes/opening/<id>-<colour>.webp (the demo's "Opening animation dekhein")
+// THUMBS=1 shoots the design cards' pictures: names and date in one 3:4 picture → public/themes/thumb/<id>-<colour>.webp
 // optional sharding (SHARD=2/4 runs every 4th design starting at the 2nd) and ONLY_MISSING=1 to skip saved ones
 const [shardK, shardN] = (process.env.SHARD ?? "0/1").split("/").map(Number);
 const only = process.env.ONLY?.split(",");
@@ -47,16 +48,32 @@ const ev = async (e) => (await send("Runtime.evaluate", { expression: e, awaitPr
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 737, deviceScaleFactor: 2, mobile: true });
 for (const [t, c] of openings ? TODO : []) {
   await send("Page.navigate", { url: `${BASE}/demo/${t}/?color=${c}` });
-  await sleep(1800);
+  await sleep(400);
+  // wait until the page has come alive (React has taken it over)
+  await ev(`(async()=>{for(let i=0;i<60;i++){const b=document.querySelector('[data-music-toggle]');if(b&&Object.keys(b).some(k=>k.startsWith('__reactProps')))break;await new Promise(r=>setTimeout(r,100))}await new Promise(r=>setTimeout(r,300))})()`);
   // as in the home page's phone: without the demo bars, and closed until someone opens it
-  await ev(`document.documentElement.dataset.framed="";window.dispatchEvent(new Event("replay-invite"));document.querySelectorAll('[data-music-toggle]').forEach(e=>e.style.visibility='hidden');document.fonts.ready.then(()=>1)`);
-  await sleep(1900);
+  await ev(`document.documentElement.dataset.framed="";window.dispatchEvent(new Event("replay-invite"));document.head.insertAdjacentHTML('beforeend','<style>[data-music-toggle],nextjs-portal{display:none!important}</style>');document.fonts.ready.then(()=>1)`);
+  await sleep(2400);
   const shot = await send("Page.captureScreenshot", { format: "png" });
   const out = `public/themes/opening/${t}-${c}.webp`;
   await sharp(Buffer.from(shot.result.data, "base64")).resize(300).webp({ quality: 68 }).toFile(out);
   console.log("saved", out);
 }
-for (const [t, c] of openings ? [] : TODO) {
+const thumbs = !!process.env.THUMBS;
+if (thumbs) await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 570, deviceScaleFactor: 2, mobile: true });
+for (const [t, c] of thumbs ? TODO : []) {
+  await send("Page.navigate", { url: `${BASE}/demo/${t}/?color=${c}` });
+  await sleep(1800);
+  // the demo's first screen without the bars, the menu, the music button and the dev server's badge
+  await ev(`document.head.insertAdjacentHTML('beforeend','<style>.theme-root[data-demo]{--demo-bar:0px!important;--demo-foot:0px!important}[data-demo-bar],[data-demo-foot],[data-music-toggle],[data-demo] nav,[data-demo] header,nextjs-portal{display:none!important}</style>');document.fonts.ready.then(()=>1)`);
+  await ev(`new Promise((r)=>{const v=document.querySelector("#home video");if(!v)return r();v.pause();v.onseeked=()=>setTimeout(r,200);v.currentTime=3.5;setTimeout(r,2500)})`);
+  await sleep(900);
+  const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 50, width: 390, height: 520, scale: 1 } });
+  const out = `public/themes/thumb/${t}-${c}.webp`;
+  await sharp(Buffer.from(shot.result.data, "base64")).resize(360).webp({ quality: 72 }).toFile(out);
+  console.log("saved", out);
+}
+for (const [t, c] of openings || thumbs ? [] : TODO) {
   await send("Page.navigate", { url: `${BASE}/demo/${t}/?color=${c}&skip` });
   await sleep(3000);
   // hide the demo pill and the floating buttons, then let the hero animations finish

@@ -1,42 +1,31 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
-import { BUSINESS, HERO_ORDER, inr, whatsappOrderUrl } from "@/lib/site";
+import { WHATSAPP_ASK } from "@/lib/order";
+import { BUSINESS, HERO_ORDER, inr, OFF, whatsappOrderUrl } from "@/lib/site";
+import { Off } from "../Price";
 import WhatsAppIcon from "../WhatsAppIcon";
 
-/** Phones: once the visitor scrolls past the hero, a slim bar keeps the price and the next step in reach */
+/** Phones: the price, WhatsApp and the order form, at the foot of the screen from the first paint */
 export function StickyOrderBar() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const on = () => setShow(window.scrollY > window.innerHeight * 0.9);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
+  const btn = "press inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[0.95rem] font-medium max-[374px]:px-3 max-[374px]:text-[0.88rem]";
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.div initial={{ y: 120 }} animate={{ y: 0 }} exit={{ y: 120 }} transition={{ type: "spring", stiffness: 320, damping: 30 }} data-place="sticky-bar" className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] py-2.5 pl-4 pr-2.5 md:hidden sm:pl-5">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-xl leading-none text-maroon">
-                {inr(BUSINESS.priceSite)}
-                {BUSINESS.priceWas > BUSINESS.priceSite && <s className="ml-2 text-sm text-ink-soft/70 max-[359px]:hidden">{inr(BUSINESS.priceWas)}</s>}
-              </p>
-              <p className="mt-1 truncate font-serif text-xs text-ink-soft">one-time</p>
-            </div>
-            <a href={whatsappOrderUrl("Hi Softmond! I'd like a wedding invitation website.")} target="_blank" rel="noopener noreferrer" aria-label="Ask on WhatsApp" className="gloss press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white [--gloss-glow:rgb(37_211_102/.5)]">
-              <WhatsAppIcon className="h-5 w-5" />
-            </a>
-            <Link href={HERO_ORDER} className="btn-primary shrink-0 !px-4 !py-3 !text-[0.68rem]">
-              <Sparkles className="h-3.5 w-3.5" /> Order now
-            </Link>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div data-place="sticky-bar" className="fixed inset-x-0 bottom-0 z-40 border-t border-bone/10 bg-[#0C0B0A] pb-[max(0.6rem,env(safe-area-inset-bottom))] pl-4 pr-3 pt-2.5 md:hidden">
+      <div className="mx-auto flex max-w-[34rem] items-center gap-2">
+        <p className="mr-auto min-w-0 leading-none">
+          <span className="block text-[1.25rem] font-medium text-[#F1C98A]">{inr(BUSINESS.priceSite)}</span>
+          {OFF > 0 && (
+            <span className="mt-1.5 flex items-center gap-1.5">
+              <s className="text-[0.82rem] text-ash"><span className="sr-only">was </span>{inr(BUSINESS.priceWas)}</s>
+              <Off className="text-[0.7rem]" />
+            </span>
+          )}
+        </p>
+        <a href={whatsappOrderUrl(WHATSAPP_ASK)} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[#25D366] text-[#062a12]`}>
+          <WhatsAppIcon className="h-[1.1rem] w-[1.1rem] shrink-0" /> WhatsApp
+        </a>
+        <Link href={HERO_ORDER} className={`${btn} border border-[#F1A532]/70 text-[#F6D9A8]`}>
+          Order
+        </Link>
+      </div>
+    </div>
   );
 }
