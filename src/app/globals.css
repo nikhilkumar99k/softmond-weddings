@@ -944,8 +944,8 @@ html:not([data-replayed], [data-framed]) [data-demo] #home .sparkle { display: n
   .demo-hero > .grid { row-gap: 0.75rem; }
   .demo-hero .hero-frame { max-width: calc((var(--room) - var(--top) - var(--around)) * (var(--frame-r))); }
   /* a picture with the names under it: the names on one line */
-  .demo-hero .hero-picture > img { height: calc(var(--room) - var(--top) - var(--around) - 4.4rem); object-fit: contain; }
-  .demo-hero .hero-picture > img.is-photo { object-fit: cover; object-position: 50% 78%; }
+  .demo-hero .hero-picture > picture > img { height: calc(var(--room) - var(--top) - var(--around) - 4.4rem); object-fit: contain; }
+  .demo-hero .hero-picture > picture > img.is-photo { object-fit: cover; object-position: 50% 78%; }
   .demo-hero .hero-picture h1 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.6rem; padding-bottom: 0; }
   .demo-hero .hero-picture h1 span { font-size: min(11.5cqw, 4rem); }
   .demo-hero .hero-picture h1 span:nth-child(2) { font-size: min(5cqw, 1.6rem); }

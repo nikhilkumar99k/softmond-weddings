@@ -1,7 +1,8 @@
 // Audits every design like a guest would, on the built site. Exits 1 if anything fails.
 //   npm run build && npx next start -p 3200 &
-//   npm i --no-save playwright && node scripts/audit.mjs [base-url] [theme …]
-// Per design: the opening (covers the page from first paint, opens on tap, unlocks scrolling, replays), and in every colour,
+//   npm i --no-save playwright && node scripts/audit.mjs [base-url] [theme or couple …]
+// Per design: the demo shows the names at once and plays the opening only when asked (it opens on tap, unlocks scrolling and
+// replays); every couple's invitation still starts with its opening, from the first paint and without Softmond's bars. In every colour,
 // on small / normal phones, tablet and desktop, in both languages: overlapping or cut-off text, sideways scrolling,
 // broken pictures, invisible buttons and script errors; plus colour contrast of every palette.
 import { createRequire } from "node:module";
@@ -91,13 +92,51 @@ async function layout(t, c, [w, h, lang]) {
   await ctx.close();
 }
 
+/** as in the home page's phone: the demo starts with its opening and waits for a tap, the way a couple's guests see it */
+const asGuest = (ctx) => ctx.addInitScript(() => new MutationObserver((_, o) => { if (document.documentElement) { document.documentElement.dataset.framed = ""; o.disconnect(); } }).observe(document, { childList: true }));
+
+/** an ordinary visit to a demo: names, price and buttons at once; the opening plays from its button and opens by itself */
+async function demo(t) {
+  const where = `${t.id} demo`;
+  const { ctx, page, errs } = await open(390, 844, "en");
+  await page.goto(`${base}/demo/${t.id}/`, { waitUntil: "load" });
+  await page.waitForTimeout(1200);
+  const dialog = page.getByRole("dialog", { name: "Wedding invitation" });
+  if (await dialog.count()) report(where, "the opening stands in front of the names");
+  for (const [what, sel] of [["WhatsApp button", "[data-demo-foot] a[href*='wa.me']"], ["order button", "[data-demo-foot] a[href*='/order']"]]) {
+    const b = await page.locator(sel).boundingBox();
+    if (!b || b.y < 0 || b.y + b.height > 844) report(where, `${what} not on the first screen`);
+  }
+  await page.getByRole("button", { name: "Animation chalayein" }).click({ timeout: 5000 }).catch(() => report(where, "no button for the opening"));
+  await dialog.waitFor({ state: "attached", timeout: 3000 }).catch(() => report(where, "the opening does not play"));
+  await dialog.waitFor({ state: "detached", timeout: 12000 }).catch(() => report(where, "the opening does not end by itself"));
+  errs.forEach((e) => report(where, `script error: ${e}`));
+  await ctx.close();
+}
+
+/** a couple's invitation: closed from the first paint, opens on a tap, and nothing of Softmond's shop on it */
+async function couple(slug) {
+  const { ctx, page, errs } = await open(390, 844, "en");
+  await page.goto(`${base}/${slug}/`, { waitUntil: "commit" });
+  const dialog = page.getByRole("dialog", { name: "Wedding invitation" });
+  await dialog.waitFor({ state: "attached" });
+  if ((await dialog.evaluate((e) => +getComputedStyle(e).opacity)) < 1) report(slug, "the page shows before the opening covers it");
+  await page.waitForTimeout(2500);
+  await dialog.locator("[data-open]").or(dialog.getByRole("button", { name: /open|seal/i })).last().click({ timeout: 5000 }).catch((e) => report(slug, `cannot tap: ${e.message.split("\n")[0]}`));
+  await dialog.waitFor({ state: "detached", timeout: 7000 }).catch(() => report(slug, "does not open"));
+  if (await page.locator("[data-demo-bar], [data-demo-foot], [data-demo-only], a[href*='/order']").count()) report(slug, "shows Softmond's order bar");
+  if (await page.evaluate(() => "dataLayer" in window)) report(slug, "analytics runs on a couple's invitation");
+  errs.forEach((e) => report(slug, `script error: ${e}`));
+  await ctx.close();
+}
+
 async function opening(t, reduced) {
   const where = `${t.id} opening${reduced ? " (reduced motion)" : ""}`;
   const { ctx, page, errs } = await open(390, 844, "en", reduced ? { reducedMotion: "reduce" } : {});
+  await asGuest(ctx);
   await page.goto(`${base}/demo/${t.id}/?to=Sharma%20Ji`, { waitUntil: "commit" });
   const dialog = page.getByRole("dialog", { name: "Wedding invitation" });
   await dialog.waitFor({ state: "attached" });
-  if ((await dialog.evaluate((e) => +getComputedStyle(e).opacity)) < 1) report(where, "the page shows before the opening covers it");
   await page.waitForTimeout(3000);
   if (!/Sharma Ji/.test(await dialog.innerText())) report(where, "guest name missing");
   for (const p of (await page.evaluate(() => { const d = document.querySelector("[role=dialog]"); return [...d.querySelectorAll("p,button")].filter((e) => { const r = e.getBoundingClientRect(); return e.innerText?.trim() && r.height && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); }).map((e) => e.innerText.trim().slice(0, 30)); }))) report(where, `cut off: "${p}"`);
@@ -132,6 +171,7 @@ async function glitter() {
     await ctx.route((u) => u.origin !== new URL(base).origin, (r) => r.abort());
     // remember every microphone stream, to see that it is switched off again
     await ctx.addInitScript(() => { window.mics = []; const get = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async (c) => { const s = await get(c); window.mics.push(s); return s; }; });
+    await asGuest(ctx);
     const page = await ctx.newPage();
     await page.goto(`${base}/demo/first-dance/`, { waitUntil: "load" });
     await page.waitForTimeout(700);
@@ -173,11 +213,13 @@ async function glitter() {
 }
 
 const jobs = themes.flatMap((t) => [
-  () => opening(t, false), () => opening(t, true),
+  () => demo(t), () => opening(t, false), () => opening(t, true),
   ...t.colors.map((c) => () => layout(t, c, [390, 844, "en"])),
   ...[[320, 640, "en"], [390, 844, "hi"], [768, 1024, "hi"], [1440, 900, "en"]].map((v) => () => layout(t, t.colors[0], v)),
 ]);
 if (themes.some((t) => t.id === "first-dance")) jobs.unshift(glitter);
+const couples = [...fs.readFileSync("src/data/couples.ts", "utf8").matchAll(/^\s*slug: "([a-z0-9-]+)"/gm)].map((m) => m[1]);
+jobs.unshift(...couples.filter((s) => !only.length || only.includes(s)).map((s) => () => couple(s)));
 const total = jobs.length;
 await Promise.all(Array.from({ length: +(process.env.WORKERS ?? 8) }, async () => { for (let j; (j = jobs.shift()); ) await j().catch((e) => problems.push(`audit: ${e.message.split("\n")[0]}`)); }));
 await browser.close();

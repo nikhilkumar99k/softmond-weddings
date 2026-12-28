@@ -10,7 +10,7 @@ import { useDemo, useTheme } from "./WeddingContext";
  * Demo pages only: the design's opening (palace doors, curtains, the sealed envelope…), played when the visitor asks for it.
  * On a couple's own invitation the opening comes first, before the page; here the names and the price do. It is dark, like
  * Softmond's bars, so it reads as a note about the product and not as a part of the invitation.
- * Pictures: public/themes/opening/<design>-<colour>.webp (node scripts/shoot-openings.mjs).
+ * Pictures: public/themes/opening/<design>-<colour>.webp (OPENINGS=1 in scripts/shoot-previews.mjs).
  */
 export default function OpeningShowcase() {
   const demo = useDemo();
