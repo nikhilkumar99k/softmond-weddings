@@ -10,7 +10,7 @@ import WhatsAppIcon from "../WhatsAppIcon";
 import IPhone from "../site/IPhone";
 import type { PreviewMessage } from "./LivePreview";
 import { BUSINESS, inr, ORDER_ENDPOINT, whatsappOrderUrl } from "@/lib/site";
-import { track } from "@/lib/track";
+import { track, trackOnce } from "@/lib/track";
 import { downloadOrderPdf, makeOrderPdf } from "@/lib/pdf";
 import { colorOf, hex, themes, themeById } from "@/lib/themes";
 import type { ThemeId } from "@/lib/types";
@@ -56,6 +56,9 @@ async function payOnline(o: Order): Promise<PayResult> {
   if (!res) return { ok: false, error: "No internet connection" };
   if (!res.ok || !r.ok || !r.order_id || !r.key) return { ok: false, error: r.error || "Could not start the payment" };
   const Checkout = window.Razorpay;
+  // for analytics: what is being paid for. No names, numbers or addresses
+  const value = (r.amount ?? 0) / 100;
+  const sale = { value, currency: r.currency ?? "INR", theme: o.theme, design: o.theme, color: o.color, items: [{ item_id: o.video ? "website-video" : "website", item_name: o.video ? "Invitation website + video" : "Invitation website", item_variant: o.theme, price: value, quantity: 1 }] };
   return new Promise<PayResult>((resolve) => {
     let settled = false;
     let succeeded = false;
@@ -81,23 +84,24 @@ async function payOnline(o: Order): Promise<PayResult> {
           .then((x) => x.json())
           .catch(() => null)) as { ok?: boolean } | null;
         // analytics: GA's own "purchase" event (a key event by default), sent once the payment is verified
-        if (v?.ok) track("purchase", { transaction_id: o.id, value: (r.amount ?? 0) / 100, currency: r.currency ?? "INR", design: o.theme });
+        if (v?.ok) trackOnce(o.id, "purchase", { transaction_id: o.id, ...sale });
         if (v?.ok) finish({ ok: true, razorpay: { orderId: p.razorpay_order_id, paymentId: p.razorpay_payment_id, signature: p.razorpay_signature } });
         else finish({ ok: false, unverified: true, error: `We couldn't confirm your payment (ID ${p.razorpay_payment_id}). Please don't pay again — message us on WhatsApp with this ID` });
       },
       modal: {
         ondismiss: () => {
           if (succeeded) return;
-          track("payment_closed", { design: o.theme, failed: failure ? 1 : 0 });
+          track("payment_closed", { theme: o.theme, design: o.theme, failed: failure ? 1 : 0 });
           finish({ ok: false, error: failure ? `The payment didn't go through: ${failure.replace(/\.$/, "")}. Tap Pay & place order to try again` : "Payment cancelled. Tap Pay & place order when you're ready" });
         },
       },
     });
     checkout.on("payment.failed", (e) => {
       failure = e.error?.description || "declined";
-      track("payment_failed", { design: o.theme, reason: failure.slice(0, 90) });
+      track("payment_failed", { theme: o.theme, design: o.theme, reason: failure.slice(0, 90) });
     });
-    track("payment_opened", { design: o.theme, value: (r.amount ?? 0) / 100 });
+    trackOnce(o.id, "begin_checkout", sale); // GA's own name for it, once per order; payment_opened counts every try
+    track("payment_opened", { theme: o.theme, design: o.theme, value });
     checkout.open();
   });
 }
@@ -963,7 +967,7 @@ export default function OrderForm() {
   // analytics: how far people get in the form (form_step_1_design … form_step_5_review, form_step_6_payment)
   useEffect(() => {
     const name = isPayment ? "payment" : STEPS[step].label.toLowerCase().replace(/\W+/g, "_");
-    track(`form_step_${step + 1}_${name}`, { design: o.theme });
+    track(`form_step_${step + 1}_${name}`, { theme: o.theme, design: o.theme });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per step reached, not on every keystroke
   }, [step, isPayment]);
   useEffect(() => {

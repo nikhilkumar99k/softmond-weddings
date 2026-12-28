@@ -3,6 +3,7 @@ import { Amita, Baloo_Paaji_2, Bodoni_Moda, Cinzel, EB_Garamond, IM_Fell_English
 import localFont from "next/font/local";
 import { BUSINESS, GA_ID, inr, SITE_URL } from "@/lib/site";
 import { themes } from "@/lib/themes";
+import { TRACKED } from "@/lib/track";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
 
@@ -74,11 +75,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </noscript>
         {/* Google Analytics, started with the page instead of after the app loads: on a slow phone that was ~9 s in,
             so quick visits (most ad taps) were never counted, and the rest showed 0 s. The tag is async: it never blocks the page.
+            Not on a couple's invitation (names in the address) and not inside a frame (the home page's phone, the order form's preview).
             On localhost and the local network events only queue in window.dataLayer (so testing can check them) and nothing is sent. */}
         {GA_ON && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}');if(!/^(localhost|127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)|\\.local$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s)}`,
+              __html: `if(self===top&&new RegExp(${JSON.stringify(TRACKED)}).test(location.pathname)){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GA_ID}');if(!/^(localhost|127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)|\\.local$/.test(location.hostname)){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s)}}`,
             }}
           />
         )}
