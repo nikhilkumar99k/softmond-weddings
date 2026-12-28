@@ -18,7 +18,7 @@ export const BUSINESS = {
    * personal UPI IDs, so until then phones pay by QR (download → scan from gallery), which always works.
    */
   upiMerchant: false,
-  priceSite: 999,
+  priceSite: 449,
   priceVideo: 500,
   /** the earlier website price, shown crossed out next to the price (0 = don't show) */
   priceWas: 1500,
@@ -50,5 +50,8 @@ export const HERO_ORDER = `/order/?theme=${HERO_DESIGN.theme}&color=${HERO_DESIG
 export function whatsappOrderUrl(message: string) {
   return `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 }
+
+/** the website's discount against the earlier price, in whole percent and never rounded up (0 = none) */
+export const OFF = BUSINESS.priceWas > BUSINESS.priceSite ? Math.floor((1 - BUSINESS.priceSite / BUSINESS.priceWas) * 100) : 0;
 
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;

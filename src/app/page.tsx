@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
-import Price from "@/components/Price";
+import Price, { Off } from "@/components/Price";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site/Chrome";
 import { BUSINESS, HERO_ORDER, inr, SITE_URL, whatsappOrderUrl } from "@/lib/site";
@@ -337,6 +337,7 @@ export default function Home() {
                     <p className="display mt-4 text-[clamp(3.4rem,6vw,5.2rem)] text-bone">
                       {inr(p.price)}
                       {p.was > p.price && <s className="ml-3 align-middle text-[0.35em] text-ash/70">{inr(p.was)}</s>}
+                      {i === 0 && <Off className="ml-3 align-middle text-[1.05rem]" />}
                     </p>
                     <ul className="mb-10 mt-8 space-y-3 text-[1.02rem] text-bone/85">
                       {p.items.map((x) => (

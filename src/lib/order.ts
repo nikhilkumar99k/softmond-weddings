@@ -114,8 +114,8 @@ export const UPI_APPS: UpiApp[] = [
 
 /**
  * How the amount is passed to the app:
- *  fixed    → am=999             (amount locked)
- *  editable → am=999 & mam=1     (₹999 filled in, customer can change it)
+ *  fixed    → am=449             (amount locked)
+ *  editable → am=449 & mam=1     (₹449 filled in, customer can change it)
  *  none     → no amount          (customer types it)
  */
 export function upiAppLink(o: Order, app: UpiApp, ios: boolean) {

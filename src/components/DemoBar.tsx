@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Off } from "@/components/Price";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { WHATSAPP_TEMPLATE } from "@/lib/order";
-import { BUSINESS, inr, whatsappOrderUrl } from "@/lib/site";
+import { BUSINESS, inr, OFF, whatsappOrderUrl } from "@/lib/site";
 import { hex, type Theme, type ThemeColor } from "@/lib/themes";
 
 const swatch = (c: ThemeColor) => `linear-gradient(135deg, ${hex(c.palette.paper)} 0 48%, ${hex(c.palette.primary)} 52% 100%)`;
@@ -65,8 +66,13 @@ export default function DemoBar({ theme, color, onPick }: { theme: Theme; color:
 
       <div className="mx-auto flex h-full max-w-[34rem] flex-col justify-center gap-1.5 md:max-w-6xl md:flex-row md:items-center md:justify-between md:gap-5 [@media(max-height:480px)]:max-w-none [@media(max-height:480px)]:flex-row [@media(max-height:480px)]:items-center [@media(max-height:480px)]:justify-between">
         <div className="flex items-center justify-between gap-3 md:gap-6">
-          <p className="whitespace-nowrap text-[0.98rem] leading-none md:text-[1.1rem]">
-            Aapke naam ke saath, <b className="text-[1.12em] font-medium text-[#F1C98A]">{inr(BUSINESS.priceSite)}</b>
+          <p className="whitespace-nowrap leading-none md:flex md:items-baseline md:gap-3">
+            <span className="block text-[0.8rem] text-[#C9C0B1] md:text-[1.05rem] [@media(max-height:480px)]:hidden">Aapke naam ke saath</span>
+            <span className="mt-1 flex items-center gap-2 text-[1.12rem] md:mt-0 md:text-[1.2rem]">
+              <b className="font-medium text-[#F1C98A]">{inr(BUSINESS.priceSite)}</b>
+              {OFF > 0 && <s className="text-[0.92rem] text-[#9A9184]"><span className="sr-only">was </span>{inr(BUSINESS.priceWas)}</s>}
+              <Off className="text-[0.76rem]" />
+            </span>
           </p>
           <button
             type="button"
