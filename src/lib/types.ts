@@ -148,6 +148,6 @@ export type Wedding = {
   events: WeddingEvent[];
   closingMessage: string;
   closingMessageHi: string;
-  /** background song in /public (e.g. "/audio/rohan-ananya.mp3"); without one, a soft generated tanpura plays */
+  /** background song in /public (e.g. "/audio/rohan-ananya.m4a"); without one, a soft generated tanpura plays */
   music?: string;
 };

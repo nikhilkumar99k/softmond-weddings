@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site/Chrome";
-import { siteFonts } from "@/lib/siteFonts";
+import { Bodoni_Moda, Geist } from "next/font/google";
 import { whatsappOrderUrl } from "@/lib/site";
+
+// Next.js counts this page as part of every other one, so its fonts must not be preloaded: invitations would download them too
+const didone = Bodoni_Moda({ subsets: ["latin"], weight: "400", style: "normal", variable: "--font-didone", display: "swap", preload: false });
+const ui = Geist({ subsets: ["latin"], variable: "--font-ui", display: "swap", preload: false });
+const siteFonts = `${didone.variable} ${ui.variable}`;
 
 export const metadata = { title: "Page not found · Softmond Weddings", robots: { index: false } };
 export const viewport = { themeColor: "#0C0B0A" };

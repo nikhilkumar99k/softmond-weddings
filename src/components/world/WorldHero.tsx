@@ -5,6 +5,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { isLatin } from "@/lib/format";
 import { Names, When } from "../scene/SceneHero";
 import { useOpened } from "../scene/useOpened";
+import FirstPicture from "../FirstPicture";
 import { T } from "../Lang";
 import { useGuest, useTheme, useWedding } from "../WeddingContext";
 import RoadScene from "./RoadScene";
@@ -59,10 +60,7 @@ export default function WorldHero() {
     <div style={{ "--to": scene!.to, "--to-wide": scene!.toWide, "--at": scene!.at } as CSSProperties}>
       <Walk
         back={
-          <picture>
-            <source media="(min-aspect-ratio: 1/1)" srcSet={`/worlds/${scene!.art}-wide.webp`} />
-            <img src={`/worlds/${scene!.art}.webp`} alt={scene!.alt} fetchPriority="high" className="world-painting h-full w-full object-cover" />
-          </picture>
+          <FirstPicture src={`/worlds/${scene!.art}.webp`} wide={`/worlds/${scene!.art}-wide.webp`} alt={scene!.alt} className="world-painting h-full w-full object-cover" />
         }
         front={
           id === "forest" ? (

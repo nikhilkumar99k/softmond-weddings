@@ -49,7 +49,7 @@ Art that no painting exists for (chapel window, cross wreath, bells, phulkari) w
 
 1. Open the order email (or the Google Sheet row).
 2. In `src/data/couples.ts`, copy the example entry and fill it in. The slug is the page address (`rohan-weds-ananya`) and the theme is the one the couple chose.
-3. Optionally add the couple's song as `public/audio/<slug>.mp3` and set `music: "/audio/<slug>.mp3"`.
+3. Optionally add the couple's song as `public/audio/<slug>.m4a` (about 64 kbps, so it stays under 2 MB; .mp3 works too) and set `music: "/audio/<slug>.m4a"`.
 4. Run `npm run dev` and check `http://localhost:3100/<slug>` on phone size.
 5. Build and deploy, then use **Softmond → Mark delivered** in the sheet to email the link.
 

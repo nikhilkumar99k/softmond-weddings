@@ -7,10 +7,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
  * 1. If the couple has a song (`track`, a file in /public) it is used — only licensed / royalty-free music.
  * 2. Otherwise a gentle, generated tanpura drone with soft bell notes in Raag Yaman
  *    plays via the Web Audio API — no external file or licence needed.
- * Music only starts after a user gesture (opening the envelope / pressing play).
+ * Music only starts after a user gesture (opening the envelope / pressing play), and nothing of the song is downloaded before it.
  */
-
-
 type Ctx = { playing: boolean; started: boolean; start: () => void; toggle: () => void };
 const MusicContext = createContext<Ctx | null>(null);
 
@@ -183,7 +181,8 @@ function createFileEngine(audio: HTMLAudioElement): Engine {
 /** `track`: the couple's song in /public; without one (or if it fails to load) a generated tanpura plays. */
 export function MusicProvider({ children, track }: { children: ReactNode; track?: string }) {
   const engine = useRef<Engine | null>(null);
-  const fileAvailable = useRef<boolean | null>(null);
+  /** the song's file couldn't be played: the tanpura takes over */
+  const broken = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const unlockArmed = useRef(false);
@@ -191,21 +190,14 @@ export function MusicProvider({ children, track }: { children: ReactNode; track?
   const disarm = useRef<() => void>(() => {});
   const gone = useRef(false);
 
-  useEffect(() => {
-    if (!track) {
-      fileAvailable.current = false;
-      return;
-    }
-    fetch(track, { method: "HEAD" })
-      .then((r) => (fileAvailable.current = r.ok && (r.headers.get("content-type") ?? "").includes("audio")))
-      .catch(() => (fileAvailable.current = false));
-  }, [track]);
-
   const ensure = useCallback(() => {
     if (engine.current) return engine.current;
-    if (fileAvailable.current) {
-      const a = new Audio(track);
+    if (track && !broken.current) {
+      const a = new Audio();
+      a.preload = "none";
       a.loop = true;
+      a.onerror = () => (broken.current = true);
+      a.src = track;
       engine.current = createFileEngine(a);
     } else {
       engine.current = createSynth();
@@ -234,11 +226,22 @@ export function MusicProvider({ children, track }: { children: ReactNode; track?
 
   const start = useCallback(() => {
     if (gone.current) return;
+    // the doors opened by themselves: the browser would refuse the sound anyway, so wait for the first tap and download nothing yet
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+      setStarted(true);
+      return armUnlock();
+    }
     try {
       const p = ensure().play();
       setPlaying(true);
       setStarted(true);
       Promise.resolve(p).catch(() => {
+        if (broken.current && engine.current) {
+          // the file is missing or damaged: play the tanpura instead, still within the same tap
+          engine.current.stop();
+          engine.current = createSynth();
+          return Promise.resolve(engine.current.play()).catch(() => setPlaying(false));
+        }
         setPlaying(false);
         armUnlock();
       });

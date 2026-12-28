@@ -123,8 +123,8 @@ export const ROSE_FLOWERS: ArtName[] = ["single_pink_rose_drop_asset", "single_m
  * The song that plays when the doors open. Nikah, Christian and Modern designs keep the soft generated tanpura;
  * the Punjabi and festive ones get "Kudmayi"; the rest get "Aaj Sajeya".
  */
-export const WEDDING_SONG = "/audio/wedding-song.mp3";
-export const KUDMAYI = "/audio/kudmayi.mp3";
+export const WEDDING_SONG = "/audio/wedding-song.m4a";
+export const KUDMAYI = "/audio/kudmayi.m4a";
 const KUDMAYI_THEMES = ["varmala", "kaleera", "phulkari", "haldi-marigold"];
 export const songFor = (t: Theme) =>
   t.tags.some((g) => g === "Muslim" || g === "Nikah" || g === "Christian") || (t.tags.includes("Modern") && !t.tags.includes("Hindu")) ? undefined : KUDMAYI_THEMES.includes(t.id) ? KUDMAYI : WEDDING_SONG;

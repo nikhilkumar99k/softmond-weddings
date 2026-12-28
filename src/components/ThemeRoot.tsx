@@ -55,7 +55,7 @@ export default function ThemeRoot({ themeId, color, demo, children }: { themeId:
           {/* on phones the music button sits here (globals.css), so it is never over the names or the date */}
           <p className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[0.9rem] tracking-[-0.01em] max-sm:w-9">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/site/mark-gold.png" alt="Softmond Weddings" width={24} height={24} className="h-6 w-6 max-sm:hidden" />
+            <img src="/site/mark-gold.png" alt="Softmond Weddings" width={24} height={24} loading="lazy" className="h-6 w-6 max-sm:hidden" />
             <span aria-hidden="true" className="max-sm:hidden">
               Softmond<span className="text-[#9A9184]"> Weddings</span>
             </span>

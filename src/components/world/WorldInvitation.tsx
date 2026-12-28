@@ -5,12 +5,13 @@ import OpeningShowcase from "../OpeningShowcase";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { fromEvent } from "@/lib/calendar";
+import { PHONE } from "@/lib/firstPicture";
 import { fileId } from "@/lib/format";
 import type { WeddingEvent } from "@/lib/types";
 import AddToCalendar from "../AddToCalendar";
 import { T } from "../Lang";
 import { Reveal } from "../ui";
-import { useTheme, useWedding } from "../WeddingContext";
+import { useDemo, useTheme, useWedding } from "../WeddingContext";
 import { Closing, Countdown, EventBody, Family, Marked, Title, Venue } from "../scene/SceneInvitation";
 import Ambient from "./Ambient";
 import RoadScene, { Car } from "./RoadScene";
@@ -25,16 +26,25 @@ const useWorld = () => {
   return { id, ...WORLDS[id] };
 };
 
-const wideOf = (w: World) => (w.scene ? `/worlds/${w.scene.art}-wide.webp` : "");
+/** the scene's picture further down the page: a demo on a phone reuses the one from its first screen instead of downloading the wide one */
+function Backdrop() {
+  const w = useWorld();
+  const demo = useDemo();
+  if (!w.scene) return null;
+  return (
+    <picture>
+      {demo && <source media={PHONE} srcSet={`/phone/worlds/${w.scene.art}.webp`} />}
+      <img src={`/worlds/${w.scene.art}-wide.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
+    </picture>
+  );
+}
 
 function Piece({ name, className = "" }: { name: World["story"]; className?: string }) {
-  const world = useWorld();
   if (name === "road") return <RoadScene moving className={`road-card relative mx-auto ${className}`} />;
   if (name === "window")
     return (
       <div className={`world-window relative mx-auto ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={wideOf(world)} alt="" loading="lazy" className="h-full w-full object-cover" />
+        <Backdrop />
       </div>
     );
   return <Sprite name={name} className={`world-piece mx-auto h-auto ${className}`} />;
@@ -55,13 +65,12 @@ function Interlude() {
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], still ? ["0%", "0%"] : ["-14%", "14%"]);
-  const img = world.id === "temple" ? "/scene/mandir.webp" : wideOf(world);
   if (world.id === "road") return <Countdown />;
   return (
     <div ref={ref} className="world-interlude relative isolate flex min-h-[74svh] items-center justify-center overflow-hidden">
       <motion.div aria-hidden="true" className="absolute inset-x-0 -inset-y-[16%] -z-10" style={{ y }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
+        {world.id === "temple" ? <img src="/scene/mandir.webp" alt="" loading="lazy" className="h-full w-full object-cover" /> : <Backdrop />}
       </motion.div>
       <div aria-hidden="true" className="world-veil absolute inset-0 -z-10" />
       <div className="w-full"><Countdown /></div>

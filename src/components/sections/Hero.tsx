@@ -5,7 +5,7 @@ import { useRef, type CSSProperties } from "react";
 import { ChevronDown, Navigation } from "lucide-react";
 import { dots, isLatin, mainEventOf, names, splitPair, venueOf } from "@/lib/format";
 import { useDemo, useGuest, useTheme, useWedding } from "../WeddingContext";
-import Art, { GoldDivider, artRatio, type ArtName } from "../Art";
+import Art, { FrameArt, GoldDivider, artRatio, type ArtName } from "../Art";
 import { T } from "../Lang";
 import { Mandala } from "../Ornaments";
 
@@ -89,15 +89,15 @@ export default function Hero() {
       {/* the theme's hangings at the top corners (kaleere, mogra curtains…) */}
       {art.hang && (
         <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ y: yHang }}>
-          <Art name={art.hang} priority sizes="200px" className="absolute left-0 top-14 h-auto w-12 origin-top animate-sway sm:left-3 sm:top-16 sm:w-20 lg:left-8 lg:w-28" />
-          <Art name={art.hang} priority sizes="200px" className="absolute right-0 top-14 h-auto w-12 origin-top -scale-x-100 animate-sway [animation-delay:-2.5s] sm:right-3 sm:top-16 sm:w-20 lg:right-8 lg:w-28" />
+          <Art name={art.hang} priority={!demo} sizes="200px" className="absolute left-0 top-14 h-auto w-12 origin-top animate-sway sm:left-3 sm:top-16 sm:w-20 lg:left-8 lg:w-28" />
+          <Art name={art.hang} priority={!demo} sizes="200px" className="absolute right-0 top-14 h-auto w-12 origin-top -scale-x-100 animate-sway [animation-delay:-2.5s] sm:right-3 sm:top-16 sm:w-20 lg:right-8 lg:w-28" />
         </motion.div>
       )}
       {/* or a toran across the top */}
       {art.toran && (
         <motion.div aria-hidden="true" className="hero-toran pointer-events-none absolute inset-x-0 top-14 -z-10 flex justify-center sm:top-16" style={{ y: yHang }}>
           <div className="shrink-0" style={{ width: demo ? "var(--toran-w)" : toran?.w }}>
-            <Art name={art.toran} priority sizes="(min-width: 1024px) 900px, 110vw" className="h-auto w-full opacity-95" />
+            <Art name={art.toran} priority={!demo} sizes="(min-width: 1024px) 900px, 110vw" className="h-auto w-full opacity-95" />
           </div>
         </motion.div>
       )}
@@ -165,7 +165,7 @@ export default function Hero() {
         <motion.div {...fade(0.1)} className="flex flex-col items-center">
           {invocation && (
             <>
-              {invocation.art !== null && <Art name={(invocation.art ?? "golden_ganesha_motif") as ArtName} priority sizes="96px" className={`hero-sign h-16 w-auto lg:h-20 ${demo ? "max-xl:h-11" : ""}`} />}
+              {invocation.art !== null && <Art name={(invocation.art ?? "golden_ganesha_motif") as ArtName} priority={!demo} sizes="96px" className={`hero-sign h-16 w-auto lg:h-20 ${demo ? "max-xl:h-11" : ""}`} />}
               <p className={`mt-3 ${isLatin(invocation.title) ? "font-serif italic" : "font-deva"} text-lg text-maroon lg:text-xl ${demo ? "max-xl:mt-1" : ""}`}>{invocation.title}</p>
               {demo ? (
                 <div className="flex flex-col items-center max-xl:hidden">
@@ -203,7 +203,7 @@ export default function Hero() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, delay: 0.35, ease }}
             >
-              <Art name={frame.art} priority sizes="(min-width: 1280px) 680px, (min-width: 500px) 640px, 128vw" className="absolute inset-0 h-full w-full" />
+              <FrameArt name={frame.art} className="absolute inset-0 h-full w-full" />
               {(() => {
                 const [l, t, bw, bh] = frame.box;
                 const pos = { left: `${l}%`, top: `${t}%`, width: `${bw}%`, height: `${bh}%` };
@@ -240,7 +240,7 @@ export default function Hero() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.2, delay: 0.35, ease }}
             >
-              <Art name={frame.art} priority sizes="600px" className={`h-auto w-[92%] ${frame.photo ? "is-photo" : ""} ${frame.photo ? "rounded-[1.5rem] border border-gold/40 shadow-card" : ""}`} />
+              <FrameArt name={frame.art} className={`h-auto w-[92%] ${frame.photo ? "is-photo" : ""} ${frame.photo ? "rounded-[1.5rem] border border-gold/40 shadow-card" : ""}`} />
               <h1 className="mt-1 pb-3 font-script leading-[1.15] text-maroon">
                 <motion.span className="block [font-size:13cqw]" {...fade(0.6, 20)}>
                   <T en={first.en} hi={first.hi} />

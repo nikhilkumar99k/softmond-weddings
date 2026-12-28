@@ -7,26 +7,29 @@ import { TRACKED } from "@/lib/track";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
 
-const serif = EB_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+// Nothing here is preloaded: a page downloads a face only when it shows text in it. The invitations ask for their main faces
+// early (src/lib/inviteFonts.ts), Softmond's own pages for theirs (src/lib/siteFonts.ts).
+const serif = EB_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap", preload: false });
 // Curvy, light calligraphy for names & headings
-const script = Parisienne({ subsets: ["latin"], weight: "400", variable: "--font-script", display: "swap" });
+const script = Parisienne({ subsets: ["latin"], weight: "400", variable: "--font-script", display: "swap", preload: false });
 // Parisienne's capital S reads like a loop, so only the letter "S" comes from Great Vibes (clear, still calligraphic)
 const scriptS = localFont({
-  src: "./fonts/GreatVibes-latin.woff2",
+  src: "./fonts/GreatVibes-S.woff2",
   variable: "--font-script-s",
   display: "swap",
+  preload: false,
   adjustFontFallback: false, // no fallback face: it would cover every letter and hide Parisienne
   declarations: [{ prop: "unicode-range", value: "U+0053" }],
 });
 // Clean modern sans for small labels & buttons
 // variable font (covers 300–500): Google serves plain .woff2 files for it, which the build needs
-const display = Jost({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const display = Jost({ subsets: ["latin"], variable: "--font-display", display: "swap", preload: false });
 // Calligraphic Devanagari to match Parisienne in Hindi mode
-const scriptHi = Amita({ subsets: ["devanagari", "latin"], weight: ["400", "700"], variable: "--font-script-hi", display: "swap" });
+const scriptHi = Amita({ subsets: ["devanagari", "latin"], weight: ["400", "700"], variable: "--font-script-hi", display: "swap", preload: false });
 // Gurmukhi for Punjabi invitations: a book serif for text, a rounded display face for names & headings
-const guru = Noto_Serif_Gurmukhi({ subsets: ["gurmukhi"], weight: ["400", "500"], variable: "--font-guru", display: "swap" });
-const scriptPa = Baloo_Paaji_2({ subsets: ["gurmukhi"], weight: ["500"], variable: "--font-script-pa", display: "swap" });
-const deva = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "400", variable: "--font-deva", display: "swap" });
+const guru = Noto_Serif_Gurmukhi({ subsets: ["gurmukhi"], weight: ["400", "500"], variable: "--font-guru", display: "swap", preload: false });
+const scriptPa = Baloo_Paaji_2({ subsets: ["gurmukhi"], weight: ["500"], variable: "--font-script-pa", display: "swap", preload: false });
+const deva = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "400", variable: "--font-deva", display: "swap", preload: false });
 
 // One voice for the names and headings of each world (src/components/world); a browser fetches only the one it shows
 const rozha = Rozha_One({ subsets: ["latin", "devanagari"], weight: "400", variable: "--font-rozha", display: "swap", preload: false });

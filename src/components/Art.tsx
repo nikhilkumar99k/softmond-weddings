@@ -1,4 +1,5 @@
 import Image from "next/image";
+import FirstPicture from "./FirstPicture";
 
 /**
  * Hand-painted wedding artwork (public/art/*.webp, transparent backgrounds).
@@ -152,6 +153,12 @@ export type ArtName = keyof typeof art;
 export function artRatio(name: ArtName) {
   const [w, h] = art[name];
   return h / w;
+}
+
+/** a design's frame on the first screen: the same artwork, loaded first (see FirstPicture) */
+export function FrameArt({ name, className = "" }: { name: ArtName; className?: string }) {
+  const [w, h] = art[name];
+  return <FirstPicture src={`/art/${name}.webp`} width={w} height={h} aria-hidden className={`pointer-events-none select-none ${className}`} />;
 }
 
 export default function Art({

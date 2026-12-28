@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { isLatin, mainEventOf, names, venueOf } from "@/lib/format";
 import type { SceneSpec } from "@/lib/themes";
 import { useGuest, useTheme, useWedding } from "../WeddingContext";
+import FirstPicture from "../FirstPicture";
 import { T } from "../Lang";
-import SceneImage from "./SceneImage";
+import { SIZES } from "./SceneImage";
 import { useOpened } from "./useOpened";
 
 /** The couple's names, written from left to right once the curtains part. */
@@ -103,7 +104,7 @@ function PaintingHero({ scene }: { scene: Extract<SceneSpec, { kind: "painting" 
   return (
     <section id="home" aria-label="Invitation" className="scene-painting relative isolate overflow-hidden lg:grid lg:min-h-[calc(100svh-var(--demo-bar,0px)-var(--demo-foot,0px))] lg:grid-cols-[auto_1fr] lg:items-stretch" style={{ "--rise": `${scene.rise}%`, "--rise-n": scene.rise / 100, "--picture": `url(/scene/${scene.art}.webp)` } as React.CSSProperties}>
       <div className="scene-canvas relative mx-auto lg:mx-0">
-        <SceneImage name={scene.art} alt={scene.alt} priority className="scene-picture block h-auto w-full lg:h-full lg:w-auto lg:max-w-none" />
+        <FirstPicture src={`/scene/${scene.art}.webp`} width={SIZES[scene.art][0]} height={SIZES[scene.art][1]} alt={scene.alt} className="scene-picture block h-auto w-full select-none lg:h-full lg:w-auto lg:max-w-none" />
         {scene.mist && (
           <div aria-hidden="true" className="absolute inset-x-0 top-[24%] h-[26%] overflow-hidden">
             <span className="scene-mist" />

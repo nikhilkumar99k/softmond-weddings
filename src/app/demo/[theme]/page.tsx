@@ -2,6 +2,8 @@ import type { Viewport } from "next";
 import { notFound } from "next/navigation";
 import Invitation from "@/components/Invitation";
 import { demos } from "@/data/demos";
+import { firstPicture, PHONE } from "@/lib/firstPicture";
+import { inviteFonts } from "@/lib/inviteFonts";
 import { demoMetadata } from "@/lib/meta";
 import { themeById, themes } from "@/lib/themes";
 import type { ThemeId } from "@/lib/types";
@@ -26,11 +28,13 @@ export default async function DemoPage({ params }: { params: Promise<{ theme: st
   const { theme } = await params;
   const w = demos[theme as ThemeId];
   if (!w) notFound();
+  const picture = firstPicture(themeById(w.theme)!);
   return (
-    <>
+    <div className={`contents ${inviteFonts}`}>
       {/* inside a frame (the home page's hero phone plays this demo in one), the Softmond row and the order bar stay hidden */}
       <script dangerouslySetInnerHTML={{ __html: "try{if(window.self!==window.top)document.documentElement.dataset.framed=''}catch(e){document.documentElement.dataset.framed=''}" }} />
+      {picture && <link rel="preload" as="image" href={`/phone${picture}`} media={PHONE} fetchPriority="high" />}
       <Invitation wedding={w} demo />
-    </>
+    </div>
   );
 }

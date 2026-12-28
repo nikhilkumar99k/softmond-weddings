@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 /** Pictures of the film and painting designs (public/scene); sources and how they were made: wip/curtain-theme/README.md */
-const SIZES = {
+export const SIZES = {
   "dance-dip": [1199, 1312], "dance-above": [1086, 1448],
   shiv: [940, 1672], krishna: [950, 1656], mandir: [941, 1672], ram: [941, 1672],
   "shiv-5": [543, 466], "shiv-6": [522, 473], "shiv-7": [596, 563], "shiv-8": [514, 486],
