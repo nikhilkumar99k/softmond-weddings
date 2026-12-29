@@ -57,14 +57,14 @@ export default function Start() {
           </div>
         </section>
 
+        <Reviews />
+
         <section id="process" aria-labelledby="process-h" className="mt-14 border-t border-bone/10 py-14 sm:mt-20 sm:py-20">
           <HowItWorks />
           <div className="mx-auto mt-8 grid max-w-[88rem] px-5 sm:px-8 md:grid-cols-12">
             <TrustList className="md:col-span-9 md:col-start-4" />
           </div>
         </section>
-
-        <Reviews />
 
         <section id="faq" data-place="faq" className="border-t border-bone/10 py-14 sm:py-20">
           <Head label="Questions" title="Good to know." />

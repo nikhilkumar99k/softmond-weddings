@@ -81,9 +81,12 @@ export default function Home() {
           <span id="themes" className="block scroll-mt-16" />
           <div className="mx-auto max-w-[88rem] px-4 sm:px-8">
             <h2 id="designs-h" className="sr-only">All {themes.length} designs</h2>
-            <Gallery first={8} />
+            <Gallery />
           </div>
         </section>
+
+        {/* ---------- reviews: hidden until there are real ones (src/data/reviews.ts) ---------- */}
+        <Reviews />
 
         {/* ---------- pricing ---------- */}
         <section id="pricing" data-place="pricing" data-track-view="saw_pricing" className="relative isolate overflow-clip mt-16 border-t border-bone/10 py-16 sm:mt-24 sm:py-24">
@@ -117,9 +120,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        {/* ---------- reviews: hidden until there are real ones (src/data/reviews.ts) ---------- */}
-        <Reviews />
 
         {/* ---------- how it works ---------- */}
         <section id="process" aria-labelledby="process-h" className="border-t border-bone/10 py-16 sm:py-24">
