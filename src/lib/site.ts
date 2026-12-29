@@ -22,7 +22,7 @@ export const BUSINESS = {
   priceVideo: 500,
   /** the earlier website price, shown crossed out next to the price (0 = don't show) */
   priceWas: 1500,
-  deliveryDays: 7,
+  deliveryDays: 3,
 };
 
 /**
