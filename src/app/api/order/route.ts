@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 import { clientIp, json, sameSite, tooMany } from "@/lib/api";
-import { emptyOrder, type Order } from "@/lib/order";
+import { emptyOrder, isEmail, type Order } from "@/lib/order";
 import { customerMail, detailsMail } from "@/lib/orderMail";
 import { orderRow } from "@/lib/orderSheet";
 import { checkPayment } from "@/lib/razorpay";
@@ -101,7 +101,8 @@ function cleanOrder(raw: unknown): Order | null {
   };
   if (!/^SM-\d{6}-\d{4}$/.test(o.id)) return null;
   if (!o.customer.name || o.customer.whatsapp.replace(/\D/g, "").length < 10) return null;
-  if (o.customer.email && !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-z]{2,}$/i.test(o.customer.email)) o.customer.email = "";
+  // the form asks for the email before payment; if one still arrives without it, a paid order is kept and goes to Softmond alone
+  if (o.customer.email && !isEmail(o.customer.email)) o.customer.email = "";
   if (!o.groom.name || !o.bride.name || !o.events.length) return null;
   return o;
 }

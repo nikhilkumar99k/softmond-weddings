@@ -160,6 +160,10 @@ const person = (label: string, p: OrderPerson): [string, string][] => [
 
 export { fmtDate as longDate };
 
+/** what counts as an email address: the form and the server use the same rule, so an address the form accepts is never dropped */
+export const EMAIL_PATTERN = '[^\\s@<>\\(\\),;:"]+@[^\\s@<>\\(\\),;:"]+\\.[A-Za-z]{2,}';
+export const isEmail = (v: string) => new RegExp(`^(?:${EMAIL_PATTERN})$`).test(v);
+
 /** The order as labelled sections, without the answers still to come: used in the emails, the PDF and the WhatsApp message. */
 export function summary(o: Order): { title: string; rows: [string, string][] }[] {
   const theme = themeById(o.theme);

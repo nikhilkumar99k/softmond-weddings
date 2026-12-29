@@ -22,7 +22,7 @@ export function Optional({ children = "Optional" }: { children?: ReactNode }) {
  * A labelled field: a star when it must be filled, "Optional" when it can be left empty. `pv` names the part of the invitation it fills (home, events, venue, family):
  * focusing it scrolls the live preview there, so the customer sees their words land.
  */
-export function Field({ label, hint, required, pv, className = "", children }: { label: string; hint?: string; required?: boolean; pv?: string; className?: string; children: ReactNode }) {
+export function Field({ label, hint, err = "Please fill this in", required, pv, className = "", children }: { label: string; hint?: string; err?: string; required?: boolean; pv?: string; className?: string; children: ReactNode }) {
   return (
     <label className={`of-field block ${className}`} data-pv={pv}>
       <span className="mb-1.5 flex items-baseline justify-between gap-2 font-display text-[0.7rem] uppercase tracking-[0.16em] text-gold-deep">
@@ -33,7 +33,7 @@ export function Field({ label, hint, required, pv, className = "", children }: {
         {!required && <Optional />}
       </span>
       {children}
-      <span className="of-err mt-1 hidden font-serif text-sm text-maroon">Please fill this in</span>
+      <span className="of-err mt-1 hidden font-serif text-sm text-maroon">{err}</span>
       {hint && <span className="mt-1 block font-serif text-sm italic text-ink-soft">{hint}</span>}
     </label>
   );

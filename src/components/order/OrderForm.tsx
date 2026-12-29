@@ -17,7 +17,7 @@ import { track, trackOnce } from "@/lib/track";
 import { downloadOrderPdf, makeOrderPdf } from "@/lib/pdf";
 import { colorOf, hex, themes, themeById } from "@/lib/themes";
 import type { ThemeId } from "@/lib/types";
-import { amount, coupleNames, emptyEvent, emptyOrder, faithDefaults, longDate, mainEvent, nameMainEvent, newOrderId, orderAsk, orderPdfHtml, orderWhatsapp, paidOnline, weddingDate, type Order } from "@/lib/order";
+import { EMAIL_PATTERN, amount, coupleNames, emptyEvent, emptyOrder, faithDefaults, isEmail, longDate, mainEvent, nameMainEvent, newOrderId, orderAsk, orderPdfHtml, orderWhatsapp, paidOnline, weddingDate, type Order } from "@/lib/order";
 
 /**
  * The order form, in two steps: 1. names, WhatsApp number, wedding date and design · 2. check and pay.
@@ -234,7 +234,6 @@ function Review({ o, set, agree, setAgree, mail, onEdit, onPreview }: StepProps 
   const paid = paidOnline(o);
   const t = themeById(o.theme) ?? themes[0];
   const c = colorOf(t, o.color);
-  const [noEmail, setNoEmail] = useState(false);
   useEffect(() => {
     loadCheckout(); // ready before they tap Pay
   }, []);
@@ -270,6 +269,12 @@ function Review({ o, set, agree, setAgree, mail, onEdit, onPreview }: StepProps 
           )}
         </div>
       </div>
+
+      <Card>
+        <Field label="Your email" required err={o.customer.email ? "Please check your email address" : "Please enter your email address"} hint={mail ? "Your confirmation and order summary come here" : undefined}>
+          <Text type="email" value={o.customer.email} onChange={(v) => set((x) => void (x.customer.email = v.trim()))} pattern={EMAIL_PATTERN} autoComplete="email" autoCapitalize="none" placeholder="name@gmail.com" maxLength={120} required />
+        </Field>
+      </Card>
 
       <Card>
         {!paid && (
@@ -315,32 +320,6 @@ function Review({ o, set, agree, setAgree, mail, onEdit, onPreview }: StepProps 
             .
           </span>
         </label>
-      </Card>
-      <Card>
-        {noEmail ? (
-          <p className="flex items-center justify-between gap-3 font-serif text-base text-ink-soft">
-            Email skipped. We&apos;ll use WhatsApp.
-            <button type="button" onClick={() => setNoEmail(false)} className={`${small} shrink-0 whitespace-nowrap`}>
-              Add email
-            </button>
-          </p>
-        ) : (
-          <div className="flex items-start gap-2.5">
-            <Field label="Email" hint={mail ? "Your confirmation and order summary come here" : undefined} className="min-w-0 flex-1">
-              <Text type="email" value={o.customer.email} onChange={(v) => set((x) => void (x.customer.email = v.trim()))} autoComplete="email" />
-            </Field>
-            <button
-              type="button"
-              onClick={() => {
-                set((x) => void (x.customer.email = ""));
-                setNoEmail(true);
-              }}
-              className="btn-outline mt-[1.55rem] !min-h-[3.2rem] !px-4"
-            >
-              Skip
-            </button>
-          </div>
-        )}
       </Card>
       {!paid && <p className="px-1 font-serif text-base leading-snug text-ink-soft">Pay with Google Pay, PhonePe, Paytm or any UPI app, a card or netbanking. You add the parents&apos; names, events, venues and photos after this, here or on WhatsApp.</p>}
     </div>
@@ -453,7 +432,7 @@ const TEXTY = "input:not([type=checkbox]):not([type=radio]):not([type=file]):not
 /* ---------------- the form ---------------- */
 
 const STEPS = [
-  { label: "Your details", title: "Order your invitation", sub: "Four answers, then you pay. Parents, events and photos come later." },
+  { label: "Your details", title: "Order your invitation", sub: "Four answers, then email and payment. Family, events and photos come later." },
   { label: "Pay", title: "Review & pay", sub: "" },
 ];
 /** Google Analytics event of each step (the first keeps the name it always had) */
@@ -627,7 +606,8 @@ export default function OrderForm() {
   /** what the review step still needs, all in one message */
   const payGaps = useCallback(() => {
     const g: string[] = [];
-    if (o.customer.email.trim() && !/^\S+@\S+\.\S+$/.test(o.customer.email.trim())) g.push("check your email address (or leave it empty)");
+    if (!o.customer.email) g.push("enter your email address");
+    else if (!isEmail(o.customer.email)) g.push("check your email address");
     if (!agree) g.push("tick the box to accept the refund, privacy & terms");
     return g.length ? `Please ${g.join(" and ")}.` : null;
   }, [o.customer, agree]);
@@ -665,10 +645,7 @@ export default function OrderForm() {
       return flag(gap);
     }
     const last = payGaps();
-    if (last) {
-      setTried(true);
-      return say(last);
-    }
+    if (last) return flag(last);
     setError("");
     setFailed(false);
     let order: Order = { ...o, createdAt: new Date().toISOString(), customer: { ...o.customer, name: coupleNames(o) }, source: orderSource() };
