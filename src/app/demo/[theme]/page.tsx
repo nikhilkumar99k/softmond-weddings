@@ -30,7 +30,8 @@ export default async function DemoPage({ params }: { params: Promise<{ theme: st
   if (!w) notFound();
   const picture = firstPicture(themeById(w.theme)!);
   return (
-    <div className={`contents ${inviteFonts}`}>
+    // a plain box, not "contents": Next.js looks at this element to bring a page opened from a link to its top
+    <div className={inviteFonts}>
       {/* inside a frame (the home page's hero phone plays this demo in one), the Softmond row and the order bar stay hidden */}
       <script dangerouslySetInnerHTML={{ __html: "try{if(window.self!==window.top)document.documentElement.dataset.framed=''}catch(e){document.documentElement.dataset.framed=''}" }} />
       {picture && <link rel="preload" as="image" href={`/phone${picture}`} media={PHONE} fetchPriority="high" />}

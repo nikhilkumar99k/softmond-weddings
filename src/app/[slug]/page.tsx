@@ -22,7 +22,8 @@ export default async function CouplePage({ params }: { params: Promise<{ slug: s
   const w = couples.find((c) => c.slug === slug);
   if (!w) notFound();
   return (
-    <div className={`contents ${inviteFonts}`}>
+    // a plain box, not "contents": Next.js looks at this element to bring a page opened from a link to its top
+    <div className={inviteFonts}>
       <Invitation wedding={w} />
     </div>
   );

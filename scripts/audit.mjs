@@ -212,12 +212,31 @@ async function glitter() {
   await mic.close();
 }
 
+/** a demo opened from a page that was scrolled down starts at its top, on phones and desktop */
+async function fromTheTop([w, h]) {
+  const { ctx, page } = await open(w, h, "en");
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  await page.waitForTimeout(600);
+  const card = page.locator("#designs article").nth(8).locator("a").first();
+  await card.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(400);
+  const from = await page.evaluate(() => scrollY);
+  await card.click();
+  await page.waitForURL(/\/demo\//);
+  await page.waitForTimeout(900);
+  const y = await page.evaluate(() => scrollY);
+  if (from < 100) report(`home ${w}`, "was not scrolled, so this check says nothing");
+  if (y > 0) report(`demo from the home page ${w}`, `opens ${Math.round(y)}px down instead of at its top`);
+  await ctx.close();
+}
+
 const jobs = themes.flatMap((t) => [
   () => demo(t), () => opening(t, false), () => opening(t, true),
   ...t.colors.map((c) => () => layout(t, c, [390, 844, "en"])),
   ...[[320, 640, "en"], [390, 844, "hi"], [768, 1024, "hi"], [1440, 900, "en"]].map((v) => () => layout(t, t.colors[0], v)),
 ]);
 if (themes.some((t) => t.id === "first-dance")) jobs.unshift(glitter);
+if (themes.length) jobs.unshift(() => fromTheTop([390, 844]), () => fromTheTop([1440, 900]));
 const couples = [...fs.readFileSync("src/data/couples.ts", "utf8").matchAll(/^\s*slug: "([a-z0-9-]+)"/gm)].map((m) => m[1]);
 jobs.unshift(...couples.filter((s) => !only.length || only.includes(s)).map((s) => () => couple(s)));
 const total = jobs.length;
